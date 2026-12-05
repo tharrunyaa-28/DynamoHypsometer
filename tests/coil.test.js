@@ -69,3 +69,22 @@ test("Coil consumption cannot make stored energy negative", () => {
 test("Coil rejects construction without its flywheel", () => {
   assert.throws(() => new Coil({}), /requires a flywheel/);
 });
+
+test("Charging coil renders animated electrical sparks", () => {
+  const { flywheel, coil, player } = createSystem();
+  coil.interact(player);
+  flywheel.angularVelocity = flywheel.maximumAngularVelocity;
+  coil.update(0.1);
+  const sparks = [];
+  coil.render({
+    circle() {},
+    rectangle() {},
+    text() {},
+    line(...coordinates) {
+      sparks.push(coordinates);
+    },
+  });
+
+  assert.equal(coil.charging, true);
+  assert.equal(sparks.length, 4);
+});

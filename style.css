@@ -358,6 +358,14 @@ button {
   accent-color: #27b9e8;
 }
 
+.audio-settings-panel .audio-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #85908a;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
 .environment-header {
   position: absolute;
   top: 28px;
@@ -512,6 +520,27 @@ h1 span {
   font-family: "Barlow Condensed", Impact, sans-serif;
   font-size: clamp(32px, 7vw, 52px);
   letter-spacing: 0.1em;
+}
+
+.victory-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  margin: 0 auto;
+  border: 2px solid #27b9e8;
+  border-radius: 50%;
+  color: #27b9e8;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  animation: victory-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes victory-pulse {
+  50% {
+    box-shadow: 0 0 24px rgb(39 185 232 / 55%);
+    transform: scale(1.08);
+  }
 }
 
 .level-complete-screen > p:not(.panel-label) {
@@ -852,5 +881,9 @@ h1 span {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .victory-mark {
+    animation: none;
   }
 }

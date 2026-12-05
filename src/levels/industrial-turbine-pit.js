@@ -24,6 +24,7 @@ export class IndustrialTurbinePitState {
     backButton,
     onReturnToTitle,
     inputManager,
+    audioManager = null,
     gameplayHud,
     levelIndex,
     levelHeading,
@@ -86,6 +87,7 @@ export class IndustrialTurbinePitState {
     this.backButton = backButton;
     this.onReturnToTitle = onReturnToTitle;
     this.inputManager = inputManager;
+    this.audioManager = audioManager;
     this.gameplayHud = gameplayHud;
     this.player = new Player(spawn);
     this.flywheel = new Flywheel(flywheelOptions);
@@ -129,6 +131,8 @@ export class IndustrialTurbinePitState {
     this.reverseWasHeld = false;
     this.coilWasHeld = false;
     this.measureWasHeld = false;
+    this.coilWasCharging = false;
+    this.lastTorqueAudioState = this.torqueHazard.state;
     this.onBack = () => this.onReturnToTitle();
     this.onRestart = () => this.restartLevel();
     this.onCompleteCancel = (event) => event.preventDefault();
@@ -185,6 +189,13 @@ export class IndustrialTurbinePitState {
     }
 
     this.torqueHazard.update(deltaTime);
+    if (
+      this.lastTorqueAudioState !== "WARNING" &&
+      this.torqueHazard.state === "WARNING"
+    ) {
+      this.audioManager?.play("torqueWarning");
+    }
+    this.lastTorqueAudioState = this.torqueHazard.state;
     this.player.update(
       deltaTime,
       this.inputManager,
@@ -193,11 +204,15 @@ export class IndustrialTurbinePitState {
     );
     this.flywheel.update(deltaTime);
     this.coil.update(deltaTime);
+    this.updateAudioEffects();
     this.updateMeasurementSystems(deltaTime);
+    this.audioManager?.updateMovement(this.player, deltaTime);
 
     const interactionHeld = this.inputManager.isPressed("KeyE");
     if (interactionHeld && !this.interactionWasHeld) {
-      this.flywheel.interact(this.player);
+      if (this.flywheel.interact(this.player)) {
+        this.audioManager?.play("flywheelActivation");
+      }
     }
     this.interactionWasHeld = interactionHeld;
 
@@ -215,7 +230,9 @@ export class IndustrialTurbinePitState {
 
     const measureHeld = this.inputManager.isPressed("KeyM");
     if (measureHeld && !this.measureWasHeld) {
-      this.startMeasurement();
+      if (this.startMeasurement()) {
+        this.audioManager?.play("measurement");
+      }
     }
     this.measureWasHeld = measureHeld;
     this.updateBlockInteraction();
@@ -237,6 +254,13 @@ export class IndustrialTurbinePitState {
     return this.hypsometer.startMeasurement();
   }
 
+  updateAudioEffects() {
+    if (this.coil.charging !== this.coilWasCharging) {
+      this.audioManager?.setCharging(this.coil.charging);
+      this.coilWasCharging = this.coil.charging;
+    }
+  }
+
   updateBridge(deltaTime, safe) {
     this.bridgeState = validateBridge(
       this.polarityBlocks,
@@ -249,6 +273,7 @@ export class IndustrialTurbinePitState {
         formationDuration: GAME_CONFIG.environment.bridge.formationDuration,
         thickness: GAME_CONFIG.environment.bridge.thickness,
       });
+      this.audioManager?.play("bridgeFormation");
     }
     if (!this.bridge) {
       return;
@@ -342,6 +367,10 @@ export class IndustrialTurbinePitState {
     this.flywheel.reset();
     this.torqueHazard.reset();
     this.coil.reset();
+    this.audioManager?.setCharging(false);
+    this.audioManager?.resetMovement();
+    this.coilWasCharging = false;
+    this.lastTorqueAudioState = this.torqueHazard.state;
     this.hypsometer.reset();
     this.bridge = null;
     this.completedBridgeObjectives.clear();
@@ -460,6 +489,7 @@ export class IndustrialTurbinePitState {
       if (selectedBlock) {
         this.draggedBlock = selectedBlock;
         this.blockFeedback = "DRAG BLOCK TO A TERMINAL";
+        this.audioManager?.play("blockSelection");
       }
     }
 
@@ -593,6 +623,8 @@ export class IndustrialTurbinePitState {
     this.levelScreen.hidden = true;
     this.titleScreen.hidden = false;
     this.gameplayHud?.hide();
+    this.audioManager?.setCharging(false);
+    this.audioManager?.resetMovement();
     if (this.levelCompleteDialog.open) {
       this.levelCompleteDialog.close();
     }

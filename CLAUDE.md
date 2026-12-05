@@ -21,6 +21,7 @@ Phase 15 adds the split-lane dual-target challenge. Phase 16 adds centralized
 main-menu, level-select, playing, pause, level-complete, and Game Over states,
 with persistent level unlock progress. Game Over remains available without an
 automatic failure trigger.
+Phase 17 adds user-gesture-gated Web Audio and Canvas-based gameplay effects.
 Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
@@ -34,8 +35,8 @@ Implement later phase mechanics only when explicitly requested.
 ## Structure
 
 - `src/config.js` holds centralized game configuration.
-- `src/core/` owns the game controller, loop, input, assets, state, progress,
-  camera, Canvas drawing utilities, and layered renderer.
+- `src/core/` owns the game controller, loop, input, assets, audio, state,
+  progress, camera, Canvas drawing utilities, and layered renderer.
 - `src/ui/` owns title/menu, level selection, navigation screens, and HUD controls.
 - `src/entities/` holds reusable scene components; `src/systems/` holds environment
   rendering; `src/levels/` holds level states; `src/utils/` holds shared helpers.
@@ -72,3 +73,5 @@ the level-complete screen, restart/title navigation, and free-play compatibility
 For state navigation, verify level locks and persistent unlocks, pause/resume
 without gameplay updates, restart behavior, completion navigation, and that
 Game Over has no automatic trigger.
+For audio and effects, verify user-gesture activation, mute/volume controls,
+gameplay cues, pause/resume behavior, and graceful operation without Web Audio.

@@ -221,10 +221,12 @@ export class PolarityBlock {
       font: "8px monospace",
       align: "center",
     });
-    if (this.selected) {
-      draw.circle(this.x + this.width / 2, this.y + this.height / 2, 30, {
-        stroke: "#d3ff45",
-        lineWidth: 2,
+    if (this.selected || this.connectionId) {
+      const glowColor = this.selected ? "#d3ff45" : accent;
+      draw.circle(this.x + this.width / 2, this.y + this.height / 2, 28, {
+        fill: this.selected ? "rgba(211, 255, 69, 0.12)" : `${glowColor}22`,
+        stroke: glowColor,
+        lineWidth: this.selected ? 3 : 2,
       });
     }
   }

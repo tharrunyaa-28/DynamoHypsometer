@@ -15,7 +15,7 @@ export class TitleScreenState {
       audioVolume,
       audioVolumeValue,
     },
-    { onStartGame, onLevelSelect, audioSettings },
+    { onStartGame, onLevelSelect, audioSettings, onAudioSettingsChange },
   ) {
     this.startButton = startButton;
     this.levelSelectButton = levelSelectButton;
@@ -33,6 +33,7 @@ export class TitleScreenState {
     this.onStartGame = onStartGame;
     this.onOpenLevelSelect = onLevelSelect;
     this.audioSettings = audioSettings;
+    this.onAudioSettingsChange = onAudioSettingsChange;
     this.active = false;
     this.returnFocusOnEnter = false;
     this.onStart = () => this.startLevel("guided-starter");
@@ -99,6 +100,7 @@ export class TitleScreenState {
   toggleMute() {
     this.audioSettings.muted = !this.audioSettings.muted;
     this.updateAudioSettings();
+    this.onAudioSettingsChange();
   }
 
   setVolume(volume) {
@@ -107,6 +109,7 @@ export class TitleScreenState {
     }
     this.audioSettings.volume = volume;
     this.updateAudioSettings();
+    this.onAudioSettingsChange();
   }
 
   updateAudioSettings() {

@@ -25,6 +25,9 @@ scans, polarity pairs, measured bridges, and an exit gated on both routes.
 Phase 16 adds centralized main-menu, level-select, playing, pause, level-complete,
 and Game Over navigation. Level 2 unlocks after Level 1 completion and that
 progress is saved locally; Game Over has no automatic trigger yet.
+Phase 17 adds synthesized Web Audio ambience and gameplay cues, accessible mute
+and volume controls, plus Canvas effects for machine operation, scanning,
+polarity, torque warnings, bridge formation, and victory.
 
 ## Run locally
 
@@ -35,8 +38,8 @@ HTTP server. The project has no package or runtime dependencies.
 
 - `index.html`, `style.css` — accessible title screen and responsive layout
 - `src/config.js` — centralized display and loop configuration
-- `src/core/` — game controller, loop, input, assets, state, progress, camera,
-  and Canvas rendering utilities
+- `src/core/` — game controller, loop, input, assets, audio, state, progress,
+  camera, and Canvas rendering utilities
 - `src/entities/` — reusable player, machinery, polarity blocks, and bridge
 - `src/systems/` — reusable industrial environment rendering functions
 - `src/levels/` — free-play, guided, and dual-target level states, tutorials, and platform layouts
@@ -74,8 +77,9 @@ Press **Escape** to pause or resume; pause also offers restart and return to the
 main menu. A completed level offers restart, next-level navigation when
 available, and main-menu navigation. Game Over is registered for future use but
 does not currently trigger automatically. **Instructions** opens the
-title-screen field notes, and **Audio Settings** controls the stored mute and
-volume preferences for the audio system.
+title-screen field notes, and **Audio Settings** controls mute and master volume.
+Audio is synthesized with Web Audio
+after a user gesture and does not require external audio files.
 Movement uses acceleration and friction; the explorer lands on platforms,
 collides with their sides and undersides, and respawns after falling out of the
 level.

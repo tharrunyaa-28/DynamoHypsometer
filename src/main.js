@@ -40,6 +40,7 @@ const audioSettingsPanel = document.querySelector("#audio-settings-panel");
 const muteAudioButton = document.querySelector("#mute-audio-button");
 const audioVolume = document.querySelector("#audio-volume");
 const audioVolumeValue = document.querySelector("#audio-volume-value");
+const audioStatus = document.querySelector("#audio-status");
 
 if (
   !(canvas instanceof HTMLCanvasElement) ||
@@ -81,7 +82,8 @@ if (
   !(audioSettingsPanel instanceof HTMLElement) ||
   !(muteAudioButton instanceof HTMLButtonElement) ||
   !(audioVolume instanceof HTMLInputElement) ||
-  !(audioVolumeValue instanceof HTMLElement)
+  !(audioVolumeValue instanceof HTMLElement) ||
+  !(audioStatus instanceof HTMLElement)
 ) {
   throw new Error("The Dynamo Hypsometer interface is missing required elements.");
 }
@@ -129,6 +131,7 @@ const createGame = () => {
       muteAudioButton,
       audioVolume,
       audioVolumeValue,
+      audioStatus,
     },
   });
   game.initialize();

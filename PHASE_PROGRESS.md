@@ -139,3 +139,12 @@
 - [x] Keep Game Over available without adding an automatic failure trigger.
 - [x] Add accessible audio preference controls for mute and master volume.
 - [x] Verify state transitions, pause/resume, restart, persistence, browser layout, and tests.
+
+## Phase 17 — Audio and Visual Effects
+
+- [x] Add a Web Audio manager with user-gesture activation and procedural industrial ambience.
+- [x] Add flywheel, coil, measurement, block, bridge, torque, movement, and completion cues.
+- [x] Connect mute and master-volume controls and handle unsupported audio contexts.
+- [x] Enhance flywheel motion, coil sparks, scan beams, block glow, torque warning flashes, and victory feedback.
+- [x] Keep effects lightweight and avoid external runtime audio/image dependencies.
+- [x] Verify audio controls, effect hooks, pause behavior, responsive display, and automated tests.

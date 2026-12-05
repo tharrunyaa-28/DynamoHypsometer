@@ -52,6 +52,7 @@ export class TorqueHazard {
   reset() {
     this.cycleElapsed = 0;
     this.totalElapsed = 0;
+    this.animationTime = 0;
     this.state = this.enabled ? "SAFE" : "DISABLED";
     this.flywheel.setTorqueBackspin(false, this.backspinRatio);
   }
@@ -60,6 +61,7 @@ export class TorqueHazard {
     if (!Number.isFinite(deltaTime) || deltaTime < 0) {
       throw new RangeError("TorqueHazard deltaTime must be a non-negative finite number.");
     }
+    this.animationTime += deltaTime;
     if (!this.enabled) {
       this.state = "DISABLED";
       this.flywheel.setTorqueBackspin(false, this.backspinRatio);
@@ -144,9 +146,13 @@ export class TorqueHazard {
         : this.state === "WARNING"
           ? palette.energyOrange
           : palette.electricBlue;
-    draw.circle(x, y, radius + 15, {
+    const warningPulse =
+      this.state === "WARNING"
+        ? (Math.sin(this.animationTime * 14) + 1) / 2
+        : 0;
+    draw.circle(x, y, radius + 15 + warningPulse * 4, {
       stroke: color,
-      lineWidth: this.state === "BACKSPIN" ? 4 : 2,
+      lineWidth: this.state === "BACKSPIN" ? 4 : 2 + warningPulse * 2,
     });
     const label =
       this.state === "WARNING"

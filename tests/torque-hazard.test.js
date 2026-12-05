@@ -148,5 +148,25 @@ test("Torque warnings render around the configured flywheel position", () => {
 
   hazard.update(hazard.safeDuration);
   hazard.render(draw);
-  assert.deepEqual(circles[0], { x: 123, y: 234, radius: 35 });
+  assert.equal(circles[0].x, 123);
+  assert.equal(circles[0].y, 234);
+  assert.ok(circles[0].radius >= 35 && circles[0].radius <= 39);
+});
+
+test("Torque warning ring visibly pulses over time", () => {
+  const { hazard } = createHazard();
+  const radii = [];
+  const draw = {
+    circle(_x, _y, radius) {
+      radii.push(radius);
+    },
+    text() {},
+  };
+
+  hazard.update(hazard.safeDuration);
+  hazard.render(draw);
+  hazard.update(0.1);
+  hazard.render(draw);
+
+  assert.notEqual(radii[0], radii[1]);
 });

@@ -148,6 +148,28 @@ export class Coil {
       stroke: palette.steelLight,
       lineWidth: 2,
     });
+    if (energized) {
+      for (let spark = 0; spark < 4; spark += 1) {
+        const angle = this.animationTime + (spark * Math.PI) / 2;
+        const innerRadius = radius + 7 + Math.sin(this.animationTime + spark) * 2;
+        const outerRadius = innerRadius + 7;
+        const startX = x + Math.cos(angle) * innerRadius;
+        const startY = y + Math.sin(angle) * innerRadius;
+        draw.line(
+          startX,
+          startY,
+          x + Math.cos(angle) * outerRadius,
+          y + Math.sin(angle) * outerRadius,
+          { color: palette.electricBlue, lineWidth: 2 },
+        );
+        draw.circle(
+          x + Math.cos(angle) * outerRadius,
+          y + Math.sin(angle) * outerRadius,
+          2,
+          { fill: palette.steelLight },
+        );
+      }
+    }
 
     const barWidth = 68;
     draw.rectangle(x - barWidth / 2, y + radius + 9, barWidth, 7, {

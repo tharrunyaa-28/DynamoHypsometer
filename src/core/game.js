@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../config.js";
 import { AssetManager } from "./asset-manager.js";
+import { AudioManager } from "./audio-manager.js";
 import { GameLoop } from "./game-loop.js";
 import { InputManager } from "./input-manager.js";
 import { PlayingState } from "./playing-state.js";
@@ -26,6 +27,12 @@ export class Game {
     this.gameplayHud = new GameplayHud(controls.gameplayHud);
     this.progressStore = new ProgressStore(window.localStorage);
     this.audioSettings = { muted: false, volume: 0.6 };
+    this.audioManager = new AudioManager({
+      settings: this.audioSettings,
+      onStatus: (status) => {
+        controls.audioStatus.textContent = status;
+      },
+    });
     this.stateManager = new StateManager();
     this.gameLoop = new GameLoop({
       update: (deltaTime, elapsedTime) => this.update(deltaTime, elapsedTime),
@@ -44,6 +51,7 @@ export class Game {
       backButton: controls.backButton,
       onReturnToTitle: () => this.stateManager.changeTo("MAIN_MENU"),
       inputManager: this.inputManager,
+      audioManager: this.audioManager,
       gameplayHud: this.gameplayHud,
       levelCompleteDialog: controls.levelCompleteDialog,
       restartButton: controls.restartButton,
@@ -68,6 +76,7 @@ export class Game {
       onStartGame: (levelName) => this.startLevel(levelName),
       onLevelSelect: () => this.stateManager.changeTo("LEVEL_SELECT"),
       audioSettings: this.audioSettings,
+      onAudioSettingsChange: () => this.audioManager.applySettings(),
     });
     this.levelSelectState = new LevelSelectState({
       screen: controls.levelSelectScreen,
@@ -94,6 +103,7 @@ export class Game {
       restartButton: controls.pauseRestartButton,
       menuButton: controls.pauseMenuButton,
       playingState: this.playingState,
+      audioManager: this.audioManager,
       onMainMenu: () => this.stateManager.changeTo("MAIN_MENU"),
     });
     this.levelCompleteState = new LevelCompleteState({
@@ -154,6 +164,7 @@ export class Game {
       return this;
     }
 
+    this.audioManager.attachTo(window);
     window.addEventListener("keydown", this.onGlobalKeyDown);
     this.stateManager.changeTo("MAIN_MENU");
     this.gameLoop.start();
@@ -169,6 +180,7 @@ export class Game {
   }
 
   completeLevel(levelName) {
+    this.audioManager.play("levelComplete");
     this.progressStore.markCompleted(levelName);
     this.levelCompleteState.setCompletedLevel(levelName);
     this.stateManager.changeTo("LEVEL_COMPLETE");
@@ -205,6 +217,7 @@ export class Game {
     this.gameLoop.stop();
     this.stateManager.dispose();
     this.playingState.discardCurrentLevel(false);
+    this.audioManager.dispose();
     this.inputManager.dispose();
     this.assetManager.dispose();
     this.renderer.dispose();

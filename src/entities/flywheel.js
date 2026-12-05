@@ -172,6 +172,24 @@ export class Flywheel {
       stroke: this.active ? palette.energyOrange : palette.steel,
       lineWidth: 3,
     });
+    if (this.active && Math.abs(this.angularVelocity) > 0.05) {
+      context.save();
+      try {
+        context.translate(x, y);
+        context.rotate(-this.angle * 1.5);
+        context.globalAlpha = Math.min(0.75, Math.abs(this.angularVelocity) / 4);
+        context.strokeStyle = palette.energyOrange;
+        context.lineWidth = 2;
+        context.setLineDash([6, 9]);
+        context.lineDashOffset = this.angle * 18;
+        context.beginPath();
+        context.arc(0, 0, radius + 8, 0.2, 1.15);
+        context.arc(0, 0, radius + 8, Math.PI + 0.2, Math.PI + 1.15);
+        context.stroke();
+      } finally {
+        context.restore();
+      }
+    }
     draw.text("FLYWHEEL", x, y + radius + 16, {
       color: palette.steelLight,
       font: "9px monospace",

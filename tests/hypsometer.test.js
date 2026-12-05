@@ -82,3 +82,20 @@ test("Hypsometer rejects overlapping scans and preserves completed results", () 
   assert.equal(hypsometer.results.length, 0);
   assert.equal(hypsometer.status, "IDLE");
 });
+
+test("Scanning Hypsometer renders a pulsing beam and scan-end markers", () => {
+  const { coil, hypsometer } = createSystem();
+  coil.energy = hypsometer.energyCost;
+  assert.equal(hypsometer.startMeasurement(), true);
+  const scanLines = [];
+  hypsometer.render({
+    rectangle() {},
+    text() {},
+    line(...args) {
+      scanLines.push(args);
+    },
+  });
+
+  assert.equal(scanLines.length, 4);
+  assert.match(scanLines[0][4].color, /rgba/);
+});

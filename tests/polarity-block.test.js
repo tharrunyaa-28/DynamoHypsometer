@@ -105,6 +105,22 @@ test("Polarity block compatibility only permits opposite polarities", () => {
   assert.throws(() => createBlock("invalid", "neutral"), /positive or negative/);
 });
 
+test("Connected polarity blocks render an energy glow", () => {
+  const block = createBlock("positive", "positive");
+  block.connectionId = west.id;
+  const glowCircles = [];
+  block.render({
+    rectangle() {},
+    text() {},
+    circle(...args) {
+      glowCircles.push(args);
+    },
+  });
+
+  assert.equal(glowCircles.length, 1);
+  assert.equal(glowCircles[0][2], 28);
+});
+
 test("Bridge requires snapped opposite-polarity blocks and a matching measurement", () => {
   const positive = createBlock("positive", "positive");
   const negative = createBlock("negative", "negative", 900);

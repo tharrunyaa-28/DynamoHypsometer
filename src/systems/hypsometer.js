@@ -266,8 +266,21 @@ export class Hypsometer {
       const scanX =
         this.scanLine.xStart +
         (this.scanLine.xEnd - this.scanLine.xStart) * this.progress;
+      const pulse = 0.55 + (Math.sin(this.progress * Math.PI * 12) + 1) * 0.2;
+      draw.line(scanX, this.scanLine.yStart, scanX, this.scanLine.yEnd, {
+        color: `rgba(39, 185, 232, ${pulse * 0.4})`,
+        lineWidth: 8,
+      });
       draw.line(scanX, this.scanLine.yStart, scanX, this.scanLine.yEnd, {
         color: palette.electricBlue,
+        lineWidth: 2,
+      });
+      draw.line(scanX - 5, this.scanLine.yStart, scanX + 5, this.scanLine.yStart, {
+        color: palette.steelLight,
+        lineWidth: 2,
+      });
+      draw.line(scanX - 5, this.scanLine.yEnd, scanX + 5, this.scanLine.yEnd, {
+        color: palette.steelLight,
         lineWidth: 2,
       });
     }

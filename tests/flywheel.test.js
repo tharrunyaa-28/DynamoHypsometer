@@ -72,14 +72,16 @@ test("Flywheel backspins under torque and restores its commanded direction", () 
 test("Flywheel rendering rotates its eight spokes around the axle", () => {
   const calls = [];
   const context = {};
-  for (const method of ["save", "restore", "translate", "rotate", "beginPath", "arc", "fill", "stroke", "moveTo", "lineTo", "fillText"]) {
+  for (const method of ["save", "restore", "translate", "rotate", "beginPath", "arc", "fill", "stroke", "moveTo", "lineTo", "fillText", "setLineDash"]) {
     context[method] = (...args) => calls.push([method, ...args]);
   }
   const flywheel = new Flywheel({ x: 50, y: 40 });
+  flywheel.interact(nearbyPlayer);
   flywheel.update(0.25);
   flywheel.render(new CanvasDraw(context));
 
   assert.ok(calls.some(([method, angle]) => method === "rotate" && angle === flywheel.angle));
   assert.equal(calls.filter(([method]) => method === "lineTo").length, 8);
+  assert.ok(calls.some(([method]) => method === "setLineDash"));
   assert.ok(calls.some(([method, text]) => method === "fillText" && text.includes("RPM")));
 });

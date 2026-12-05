@@ -3,12 +3,21 @@ const NEXT_LEVEL = new Map([
 ]);
 
 export class PausedState {
-  constructor({ screen, resumeButton, restartButton, menuButton, playingState, onMainMenu }) {
+  constructor({
+    screen,
+    resumeButton,
+    restartButton,
+    menuButton,
+    playingState,
+    audioManager,
+    onMainMenu,
+  }) {
     this.screen = screen;
     this.resumeButton = resumeButton;
     this.restartButton = restartButton;
     this.menuButton = menuButton;
     this.playingState = playingState;
+    this.audioManager = audioManager;
     this.onMainMenu = onMainMenu;
     this.active = false;
     this.onResume = () => this.playingState.resume();
@@ -21,6 +30,7 @@ export class PausedState {
 
   enter() {
     this.screen.hidden = false;
+    this.audioManager.pauseGameplay();
     if (this.active) {
       return;
     }
@@ -37,6 +47,7 @@ export class PausedState {
 
   exit() {
     this.screen.hidden = true;
+    this.audioManager.resumeGameplay();
     if (!this.active) {
       return;
     }

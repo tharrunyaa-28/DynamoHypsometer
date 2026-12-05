@@ -59,6 +59,7 @@ function createState(callbacks = {}) {
     onStartGame: callbacks.onStartGame ?? (() => {}),
     onLevelSelect: callbacks.onLevelSelect ?? (() => {}),
     audioSettings,
+    onAudioSettingsChange: callbacks.onAudioSettingsChange ?? (() => {}),
   });
   return { controls, state, audioSettings };
 }

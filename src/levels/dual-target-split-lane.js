@@ -109,6 +109,7 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
           formationDuration: GAME_CONFIG.environment.bridge.formationDuration,
           thickness: GAME_CONFIG.environment.bridge.thickness,
         });
+        this.audioManager?.play("bridgeFormation");
       }
       if (!objective.bridge) {
         continue;
