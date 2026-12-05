@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111719">
+    <meta
+      name="description"
+      content="Dynamo Hypsometer: G1487 arcade puzzle."
+    >
+    <title>Dynamo Hypsometer | G1487 Arcade Puzzle</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="masthead" aria-label="Game identification">
+        <p class="project-code">G1487 <span>///</span> FIELD SYSTEM</p>
+        <p class="system-status"><span aria-hidden="true"></span> SYSTEM ONLINE</p>
+      </header>
+
+      <section class="game-frame" aria-labelledby="game-title">
+        <canvas
+          class="game-canvas"
+          id="game-canvas"
+          width="1280"
+          height="720"
+          aria-hidden="true"
+        ></canvas>
+
+        <div class="title-screen">
+          <p class="eyebrow">OPTICAL RANGEFINDING UNIT <span>•</span> EST. 1487</p>
+          <h1 id="game-title">DYNAMO<br><span>HYPSOMETER</span></h1>
+          <p class="edition">G1487 <span>—</span> ARCADE PUZZLE</p>
+
+          <div class="menu-actions">
+            <button class="button button-primary" id="start-button" type="button">
+              <span class="button-icon" aria-hidden="true">▶</span>
+              START GAME
+            </button>
+            <button
+              class="button button-secondary"
+              id="instructions-button"
+              type="button"
+              aria-expanded="false"
+              aria-controls="instructions-panel"
+            >
+              INSTRUCTIONS
+            </button>
+          </div>
+
+          <p class="screen-message" id="screen-message" role="status" aria-live="polite">
+            A NEW SIGNAL AWAITS
+          </p>
+
+          <div class="instructions-panel" id="instructions-panel" hidden>
+            <p class="panel-label">FIELD NOTES / 01</p>
+            <p>Gameplay and controls will be introduced in a later phase.</p>
+          </div>
+        </div>
+
+        <p class="frame-coordinate coordinate-top">DH // 01.00</p>
+        <p class="frame-coordinate coordinate-bottom">1280 × 720 <span>·</span> REV 01</p>
+      </section>
+
+      <footer class="footer">
+        <span>INSTRUMENT DIVISION <span class="footer-separator">/</span> G1487</span>
+        <span>PHASE 01 <span class="footer-separator">/</span> INITIALIZATION</span>
+      </footer>
+    </main>
+  </body>
+</html>
