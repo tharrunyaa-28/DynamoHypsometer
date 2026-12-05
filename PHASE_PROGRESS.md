@@ -129,3 +129,13 @@
 - [x] Manually complete both scans, form both bridges, cross the split lane, and finish Level 2 in a browser.
 - [x] Verify responsive 16:9 rendering and no browser runtime errors.
 - [x] Commit and push Phase 15 to `main`.
+
+## Phase 16 — Game States and Navigation
+
+- [x] Register MAIN_MENU, LEVEL_SELECT, PLAYING, PAUSED, LEVEL_COMPLETE, and GAME_OVER.
+- [x] Add level selection with lock and completion status; persist Level 2 unlock progress.
+- [x] Add pause/resume, restart, main-menu, next-level, retry, and completion routes.
+- [x] Stop gameplay updates while paused and preserve the active level when resuming.
+- [x] Keep Game Over available without adding an automatic failure trigger.
+- [x] Add accessible audio preference controls for mute and master volume.
+- [x] Verify state transitions, pause/resume, restart, persistence, browser layout, and tests.

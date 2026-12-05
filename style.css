@@ -134,7 +134,9 @@ button {
 .title-screen[hidden],
 .level-screen[hidden],
 .menu-actions[hidden],
-.level-selection[hidden] {
+.level-select-screen[hidden],
+.pause-screen[hidden],
+.audio-settings-panel[hidden] {
   display: none;
 }
 
@@ -230,6 +232,130 @@ button {
   z-index: 1;
   inset: 0;
   pointer-events: none;
+}
+
+.navigation-screen {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 18px;
+  background: rgb(10 16 18 / 94%);
+  text-align: center;
+}
+
+.navigation-screen h2,
+.navigation-panel h2 {
+  margin: 8px 0 20px;
+  color: var(--accent);
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: clamp(32px, 6vw, 52px);
+  letter-spacing: 0.1em;
+}
+
+.navigation-screen .panel-label,
+.navigation-panel .panel-label {
+  margin: 0;
+  color: var(--accent);
+}
+
+.navigation-actions {
+  display: flex;
+  width: min(390px, 100%);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.navigation-actions .button {
+  width: 100%;
+}
+
+.navigation-actions .button:disabled {
+  border-color: #3b4647;
+  color: #78827b;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+.navigation-actions .button small {
+  margin-left: auto;
+  color: #a9b5b7;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.navigation-actions .button:disabled small {
+  color: #e34a40;
+}
+
+.pause-screen[hidden] {
+  display: none;
+}
+
+.pause-screen {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(4 8 9 / 78%);
+  backdrop-filter: blur(3px);
+}
+
+.navigation-panel {
+  width: min(420px, 100%);
+  padding: clamp(22px, 5vw, 40px);
+  border: 1px solid #687880;
+  background: #111719;
+  text-align: center;
+}
+
+.audio-settings-panel {
+  display: grid;
+  width: min(360px, 100%);
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #59654d;
+  background: rgb(17 23 25 / 96%);
+  text-align: left;
+}
+
+.audio-settings-panel .panel-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--accent);
+}
+
+.audio-settings-panel .button {
+  min-width: 90px;
+  min-height: 36px;
+}
+
+.audio-settings-panel label {
+  grid-column: 1 / -1;
+  color: #a9b5b7;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.audio-settings-panel output {
+  float: right;
+  color: #27b9e8;
+}
+
+.audio-settings-panel input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #27b9e8;
 }
 
 .environment-header {
@@ -364,28 +490,6 @@ h1 span {
   gap: 12px;
 }
 
-.level-selection {
-  display: flex;
-  width: min(360px, 100%);
-  flex-direction: column;
-  align-items: stretch;
-  gap: 9px;
-  margin-top: 12px;
-  padding: 14px;
-  border: 1px solid #59654d;
-  background: rgb(17 23 25 / 96%);
-}
-
-.level-selection .panel-label {
-  margin: 0 0 4px;
-  color: var(--accent);
-}
-
-.level-selection .button {
-  width: 100%;
-  min-height: 40px;
-}
-
 .level-complete-screen {
   width: min(560px, calc(100% - 32px));
   max-width: none;
@@ -422,6 +526,18 @@ h1 span {
   justify-content: center;
   gap: 10px;
   margin-top: 24px;
+}
+
+.objective-summary {
+  margin: 18px 0 0;
+  color: #a9b5b7;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.objective-summary strong {
+  color: #27b9e8;
+  font-weight: 500;
 }
 
 .button {
@@ -647,14 +763,15 @@ h1 span {
     gap: 8px;
   }
 
-  .level-selection {
-    width: min(320px, 100%);
-    gap: 6px;
-    margin-top: 8px;
-    padding: 8px;
+  .navigation-screen {
+    padding: 20px 12px;
   }
 
-  .level-selection .button {
+  .navigation-actions {
+    gap: 6px;
+  }
+
+  .navigation-actions .button {
     min-height: 34px;
   }
 
@@ -715,13 +832,15 @@ h1 span {
 }
 
 @media (max-width: 700px) {
-  .level-selection {
-    gap: 6px;
-    margin-top: 8px;
-    padding: 10px;
+  .navigation-screen {
+    padding: 24px 16px;
   }
 
-  .level-selection .button {
+  .navigation-actions {
+    gap: 6px;
+  }
+
+  .navigation-actions .button {
     min-height: 36px;
     padding: 0 12px;
   }

@@ -17,6 +17,10 @@ windows with automatic recovery. Phase 13 adds a DOM-based, real-time industrial
 HUD that remains separate from world rendering. Phase 14 adds a guided starter
 level with sequential tutorial objectives, calm machinery, bridge traversal,
 and a gated exit while preserving turbine-pit free play.
+Phase 15 adds the split-lane dual-target challenge. Phase 16 adds centralized
+main-menu, level-select, playing, pause, level-complete, and Game Over states,
+with persistent level unlock progress. Game Over remains available without an
+automatic failure trigger.
 Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
@@ -30,9 +34,9 @@ Implement later phase mechanics only when explicitly requested.
 ## Structure
 
 - `src/config.js` holds centralized game configuration.
-- `src/core/` owns the game controller, loop, input, assets, state, camera, Canvas
-  drawing utilities, and layered renderer.
-- `src/ui/` owns title-screen state and menu controls.
+- `src/core/` owns the game controller, loop, input, assets, state, progress,
+  camera, Canvas drawing utilities, and layered renderer.
+- `src/ui/` owns title/menu, level selection, navigation screens, and HUD controls.
 - `src/entities/` holds reusable scene components; `src/systems/` holds environment
   rendering; `src/levels/` holds level states; `src/utils/` holds shared helpers.
 - `src/main.js` initializes the app and connects lifecycle cleanup.
@@ -65,3 +69,6 @@ readability, and compatibility with each level state.
 For the guided starter level, verify sequential tutorial progression,
 measurement and bridge completion, locked-exit gating, full player traversal,
 the level-complete screen, restart/title navigation, and free-play compatibility.
+For state navigation, verify level locks and persistent unlocks, pause/resume
+without gameplay updates, restart behavior, completion navigation, and that
+Game Over has no automatic trigger.

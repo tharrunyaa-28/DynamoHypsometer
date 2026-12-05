@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { TitleScreenState } from "../src/ui/title-screen-state.js";
 
-function createElement() {
+function createElement(value = "") {
   const listeners = new Map();
   const attributes = new Map();
   return {
     hidden: false,
     textContent: "",
+    value,
     focused: false,
     addEventListener(type, listener) {
       listeners.set(type, listener);
@@ -29,54 +30,80 @@ function createElement() {
     click() {
       listeners.get("click")?.();
     },
+    input() {
+      listeners.get("input")?.();
+    },
   };
 }
 
-function createState(onStart) {
+function createState(callbacks = {}) {
   const controls = Object.fromEntries(
     [
       "startButton",
+      "levelSelectButton",
       "menuActions",
       "instructionsButton",
       "instructionsPanel",
       "screenMessage",
       "titleScreen",
       "levelScreen",
-      "levelSelection",
-      "guidedStartButton",
-      "turbinePitButton",
-      "dualTargetButton",
-      "levelSelectBackButton",
-    ].map((name) => [name, createElement()]),
+      "audioSettingsButton",
+      "audioSettingsPanel",
+      "muteAudioButton",
+      "audioVolume",
+      "audioVolumeValue",
+    ].map((name) => [name, createElement(name === "audioVolume" ? "0.6" : "")]),
   );
-  return {
-    controls,
-    state: new TitleScreenState(controls, onStart),
-  };
+  const audioSettings = { muted: false, volume: 0.6 };
+  const state = new TitleScreenState(controls, {
+    onStartGame: callbacks.onStartGame ?? (() => {}),
+    onLevelSelect: callbacks.onLevelSelect ?? (() => {}),
+    audioSettings,
+  });
+  return { controls, state, audioSettings };
 }
 
-test("TitleScreenState provides a keyboard-ready level selector and restores menu focus", () => {
-  const selectedLevels = [];
-  const { controls, state } = createState((level) => selectedLevels.push(level));
+test("TitleScreenState starts the guided level and opens Level Select", () => {
+  const startedLevels = [];
+  let levelSelectOpened = false;
+  const { controls, state } = createState({
+    onStartGame: (level) => startedLevels.push(level),
+    onLevelSelect: () => {
+      levelSelectOpened = true;
+    },
+  });
 
   state.enter();
   controls.startButton.click();
-  assert.equal(controls.menuActions.hidden, true);
-  assert.equal(controls.levelSelection.hidden, false);
-  assert.equal(controls.guidedStartButton.focused, true);
+  assert.deepEqual(startedLevels, ["guided-starter"]);
+  assert.equal(state.returnFocusOnEnter, true);
 
-  controls.levelSelectBackButton.click();
-  assert.equal(controls.levelSelection.hidden, true);
-  assert.equal(controls.menuActions.hidden, false);
-  assert.equal(controls.startButton.focused, true);
-
-  controls.startButton.click();
-  controls.turbinePitButton.click();
-  controls.startButton.click();
-  controls.dualTargetButton.click();
-  assert.deepEqual(selectedLevels, ["turbine-pit", "dual-target"]);
+  controls.levelSelectButton.click();
+  assert.equal(levelSelectOpened, true);
   state.exit();
   state.enter();
   assert.equal(controls.startButton.focused, true);
-  assert.equal(controls.levelSelection.hidden, true);
+});
+
+test("TitleScreenState toggles instructions and audio preferences", () => {
+  const { controls, state, audioSettings } = createState();
+  state.enter();
+
+  controls.instructionsButton.click();
+  assert.equal(controls.instructionsPanel.hidden, false);
+  assert.equal(controls.instructionsButton.getAttribute("aria-expanded"), "true");
+  controls.instructionsButton.click();
+  assert.equal(controls.instructionsPanel.hidden, true);
+
+  controls.audioSettingsButton.click();
+  assert.equal(controls.audioSettingsPanel.hidden, false);
+  controls.muteAudioButton.click();
+  assert.equal(audioSettings.muted, true);
+  assert.equal(controls.muteAudioButton.getAttribute("aria-pressed"), "true");
+  controls.audioVolume.value = "0.35";
+  controls.audioVolume.input();
+  assert.equal(audioSettings.volume, 0.35);
+  assert.equal(controls.audioVolumeValue.textContent, "35%");
+
+  state.exit();
 });

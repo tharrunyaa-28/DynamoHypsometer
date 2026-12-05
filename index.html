@@ -38,11 +38,13 @@
               class="button button-primary"
               id="start-button"
               type="button"
-              aria-controls="level-selection"
-              aria-expanded="false"
+              aria-controls="level-screen"
             >
               <span class="button-icon" aria-hidden="true">▶</span>
               START GAME
+            </button>
+            <button class="button button-secondary" id="level-select-button" type="button">
+              LEVEL SELECT
             </button>
             <button
               class="button button-secondary"
@@ -53,27 +55,14 @@
             >
               INSTRUCTIONS
             </button>
-          </div>
-
-          <div
-            class="level-selection"
-            id="level-selection"
-            role="group"
-            aria-label="Select a game mode"
-            hidden
-          >
-            <p class="panel-label">SELECT A ROUTE</p>
-            <button class="button button-primary" id="guided-start-button" type="button">
-              LEVEL 1 / GUIDED STARTER
-            </button>
-            <button class="button button-secondary" id="turbine-pit-button" type="button">
-              TURBINE PIT / FREE PLAY
-            </button>
-            <button class="button button-secondary" id="dual-target-button" type="button">
-              LEVEL 2 / DUAL-TARGET CHALLENGE
-            </button>
-            <button class="button button-secondary" id="level-select-back-button" type="button">
-              BACK
+            <button
+              class="button button-secondary"
+              id="audio-settings-button"
+              type="button"
+              aria-expanded="false"
+              aria-controls="audio-settings-panel"
+            >
+              AUDIO SETTINGS
             </button>
           </div>
 
@@ -81,11 +70,54 @@
             A NEW SIGNAL AWAITS
           </p>
 
+          <div class="audio-settings-panel" id="audio-settings-panel" hidden>
+            <p class="panel-label">AUDIO OUTPUT</p>
+            <button
+              class="button button-secondary"
+              id="mute-audio-button"
+              type="button"
+              aria-pressed="false"
+            >
+              MUTE
+            </button>
+            <label for="audio-volume">MASTER VOLUME <output id="audio-volume-value">60%</output></label>
+            <input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.6">
+          </div>
+
           <div class="instructions-panel" id="instructions-panel" hidden>
             <p class="panel-label">FIELD NOTES / 01</p>
             <p>In the turbine pit, use A / D or arrow keys to move. Jump with W, Up Arrow, or Space.</p>
           </div>
         </div>
+
+        <section
+          class="navigation-screen level-select-screen"
+          id="level-select-screen"
+          aria-labelledby="level-select-heading"
+          hidden
+        >
+          <p class="panel-label">MISSION ARCHIVE / ACCESS STATUS</p>
+          <h2 id="level-select-heading">LEVEL SELECT</h2>
+          <div class="navigation-actions">
+            <button class="button button-primary" id="guided-start-button" type="button">
+              <span>LEVEL 1 / GUIDED STARTER</span>
+              <small id="guided-status">UNLOCKED</small>
+            </button>
+            <button class="button button-secondary" id="dual-target-button" type="button">
+              <span>LEVEL 2 / DUAL-TARGET CHALLENGE</span>
+              <small id="dual-target-status">LOCKED</small>
+            </button>
+            <button class="button button-secondary" id="turbine-pit-button" type="button">
+              TURBINE PIT / FREE PLAY
+            </button>
+            <button class="button button-secondary" id="level-select-back-button" type="button">
+              MAIN MENU
+            </button>
+          </div>
+          <p class="screen-message" role="status" aria-live="polite">
+            LEVEL 2 UNLOCKS AFTER COMPLETING LEVEL 1
+          </p>
+        </section>
 
         <div
           class="level-screen"
@@ -193,8 +225,56 @@
             <button class="button button-primary" id="restart-level-button" type="button">
               RESTART LEVEL
             </button>
+            <button class="button button-secondary" id="next-level-button" type="button" hidden>
+              NEXT LEVEL
+            </button>
             <button class="button button-secondary" id="complete-title-button" type="button">
-              BACK TO TITLE
+              MAIN MENU
+            </button>
+          </div>
+          <p class="objective-summary">
+            OBJECTIVES COMPLETED: <strong id="completed-objectives-summary">—</strong>
+          </p>
+        </dialog>
+
+        <section
+          class="pause-screen"
+          id="pause-screen"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pause-heading"
+          hidden
+        >
+          <div class="navigation-panel">
+            <p class="panel-label">SYSTEM HOLD</p>
+            <h2 id="pause-heading">PAUSED</h2>
+            <div class="navigation-actions">
+              <button class="button button-primary" id="resume-button" type="button">
+                RESUME
+              </button>
+              <button class="button button-secondary" id="pause-restart-button" type="button">
+                RESTART
+              </button>
+              <button class="button button-secondary" id="pause-menu-button" type="button">
+                MAIN MENU
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <dialog
+          class="level-complete-screen game-over-screen"
+          id="game-over-dialog"
+          aria-labelledby="game-over-heading"
+          aria-describedby="game-over-description"
+        >
+          <p class="panel-label">SYSTEM FAILURE</p>
+          <h2 id="game-over-heading">GAME OVER</h2>
+          <p id="game-over-description">The current run has ended. Retry to start this level again.</p>
+          <div class="level-complete-actions">
+            <button class="button button-primary" id="retry-button" type="button">RETRY</button>
+            <button class="button button-secondary" id="game-over-menu-button" type="button">
+              MAIN MENU
             </button>
           </div>
         </dialog>
@@ -205,7 +285,7 @@
 
       <footer class="footer">
         <span>INSTRUMENT DIVISION <span class="footer-separator">/</span> G1487</span>
-        <span>PHASE 15 <span class="footer-separator">/</span> DUAL-TARGET CHALLENGE</span>
+        <span>PHASE 16 <span class="footer-separator">/</span> STATE NAVIGATION</span>
       </footer>
     </main>
   </body>

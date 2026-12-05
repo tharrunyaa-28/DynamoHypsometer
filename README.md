@@ -22,6 +22,9 @@ with progressive objectives, a measurement-gated bridge, a locked exit, and a
 completion screen; the original turbine pit remains available as free play.
 Phase 15 adds a faster split-lane challenge with two independent elevation
 scans, polarity pairs, measured bridges, and an exit gated on both routes.
+Phase 16 adds centralized main-menu, level-select, playing, pause, level-complete,
+and Game Over navigation. Level 2 unlocks after Level 1 completion and that
+progress is saved locally; Game Over has no automatic trigger yet.
 
 ## Run locally
 
@@ -32,19 +35,20 @@ HTTP server. The project has no package or runtime dependencies.
 
 - `index.html`, `style.css` — accessible title screen and responsive layout
 - `src/config.js` — centralized display and loop configuration
-- `src/core/` — game controller, loop, input, assets, state, camera, and Canvas
-  rendering utilities
+- `src/core/` — game controller, loop, input, assets, state, progress, camera,
+  and Canvas rendering utilities
 - `src/entities/` — reusable player, machinery, polarity blocks, and bridge
 - `src/systems/` — reusable industrial environment rendering functions
 - `src/levels/` — free-play, guided, and dual-target level states, tutorials, and platform layouts
-- `src/ui/` — title-screen interactions and gameplay HUD
+- `src/ui/` — menu, level selection, navigation screens, and gameplay HUD
 - `src/utils/` — shared collision and geometry helpers
 - `src/main.js` — application initialization and lifecycle cleanup
 - `assets/` — image and audio assets
 - `tests/` — architecture, environment, rendering, and player tests (`node --test`)
 
-Choose **Start Game** to select the guided starter, turbine-pit free play, or
-the Level 2 dual-target challenge.
+Choose **Start Game** for the guided starter or **Level Select** for the guided
+starter, turbine-pit free play, or the unlocked Level 2 dual-target challenge.
+Level 2 unlocks after completing Level 1 and remains unlocked across visits.
 Both modes use **A/D** or **Left/Right Arrow** to move and **W**, **Up Arrow**,
 or **Space** to jump. Press **E** near the flywheel to start or stop it, **R**
 nearby to reverse its direction, and **F** near the coil to enable or disable
@@ -66,8 +70,12 @@ In Level 2, measure the lower and upper targets separately, snap each target's
 own opposite-polarity blocks, and complete both bridges before heading to the
 exit. Its shorter safe windows require each scan to finish before the next
 torque warning.
-**Back to Title** returns to the title screen. **Instructions** opens the
-title-screen field notes.
+Press **Escape** to pause or resume; pause also offers restart and return to the
+main menu. A completed level offers restart, next-level navigation when
+available, and main-menu navigation. Game Over is registered for future use but
+does not currently trigger automatically. **Instructions** opens the
+title-screen field notes, and **Audio Settings** controls the stored mute and
+volume preferences for the audio system.
 Movement uses acceleration and friction; the explorer lands on platforms,
 collides with their sides and undersides, and respawns after falling out of the
 level.

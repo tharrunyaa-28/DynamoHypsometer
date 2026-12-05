@@ -2,62 +2,67 @@ export class TitleScreenState {
   constructor(
     {
       startButton,
+      levelSelectButton,
       menuActions,
       instructionsButton,
       instructionsPanel,
       screenMessage,
       titleScreen,
       levelScreen,
-      levelSelection,
-      guidedStartButton,
-      turbinePitButton,
-      dualTargetButton,
-      levelSelectBackButton,
+      audioSettingsButton,
+      audioSettingsPanel,
+      muteAudioButton,
+      audioVolume,
+      audioVolumeValue,
     },
-    onStart,
+    { onStartGame, onLevelSelect, audioSettings },
   ) {
     this.startButton = startButton;
+    this.levelSelectButton = levelSelectButton;
     this.menuActions = menuActions;
     this.instructionsButton = instructionsButton;
     this.instructionsPanel = instructionsPanel;
     this.screenMessage = screenMessage;
     this.titleScreen = titleScreen;
     this.levelScreen = levelScreen;
-    this.levelSelection = levelSelection;
-    this.guidedStartButton = guidedStartButton;
-    this.turbinePitButton = turbinePitButton;
-    this.dualTargetButton = dualTargetButton;
-    this.levelSelectBackButton = levelSelectBackButton;
-    this.onStartGame = onStart;
+    this.audioSettingsButton = audioSettingsButton;
+    this.audioSettingsPanel = audioSettingsPanel;
+    this.muteAudioButton = muteAudioButton;
+    this.audioVolume = audioVolume;
+    this.audioVolumeValue = audioVolumeValue;
+    this.onStartGame = onStartGame;
+    this.onOpenLevelSelect = onLevelSelect;
+    this.audioSettings = audioSettings;
     this.active = false;
     this.returnFocusOnEnter = false;
-    this.onStart = () => this.showLevelSelection();
-    this.onStartGuided = () => this.startLevel("guided-starter");
-    this.onStartTurbinePit = () => this.startLevel("turbine-pit");
-    this.onStartDualTarget = () => this.startLevel("dual-target");
-    this.onBackToMenu = () => this.showMenu();
+    this.onStart = () => this.startLevel("guided-starter");
+    this.onLevelSelect = () => this.openLevelSelect();
     this.onToggleInstructions = () => this.toggleInstructions();
+    this.onToggleAudioSettings = () => this.toggleAudioSettings();
+    this.onToggleMute = () => this.toggleMute();
+    this.onVolumeChange = () => this.setVolume(Number(this.audioVolume.value));
   }
 
   enter() {
     this.titleScreen.hidden = false;
     this.levelScreen.hidden = true;
-    this.levelSelection.hidden = true;
     this.menuActions.hidden = false;
     this.instructionsPanel.hidden = true;
+    this.audioSettingsPanel.hidden = true;
     this.instructionsButton.setAttribute("aria-expanded", "false");
-    this.startButton.setAttribute("aria-expanded", "false");
+    this.audioSettingsButton.setAttribute("aria-expanded", "false");
     this.screenMessage.textContent = "A NEW SIGNAL AWAITS";
     if (this.active) {
       return;
     }
 
     this.startButton.addEventListener("click", this.onStart);
-    this.guidedStartButton.addEventListener("click", this.onStartGuided);
-    this.turbinePitButton.addEventListener("click", this.onStartTurbinePit);
-    this.dualTargetButton?.addEventListener("click", this.onStartDualTarget);
-    this.levelSelectBackButton.addEventListener("click", this.onBackToMenu);
+    this.levelSelectButton.addEventListener("click", this.onLevelSelect);
     this.instructionsButton.addEventListener("click", this.onToggleInstructions);
+    this.audioSettingsButton.addEventListener("click", this.onToggleAudioSettings);
+    this.muteAudioButton.addEventListener("click", this.onToggleMute);
+    this.audioVolume.addEventListener("input", this.onVolumeChange);
+    this.updateAudioSettings();
     this.active = true;
     if (this.returnFocusOnEnter) {
       this.startButton.focus();
@@ -65,26 +70,12 @@ export class TitleScreenState {
     }
   }
 
-  showLevelSelection() {
-    this.instructionsPanel.hidden = true;
-    this.instructionsButton.setAttribute("aria-expanded", "false");
-    this.menuActions.hidden = true;
-    this.levelSelection.hidden = false;
-    this.startButton.setAttribute("aria-expanded", "true");
-    this.screenMessage.textContent = "SELECT A TRAINING ROUTE";
-    this.guidedStartButton.focus();
-  }
-
-  showMenu() {
-    this.levelSelection.hidden = true;
-    this.menuActions.hidden = false;
-    this.startButton.setAttribute("aria-expanded", "false");
-    this.screenMessage.textContent = "A NEW SIGNAL AWAITS";
-    this.startButton.focus();
+  openLevelSelect() {
+    this.returnFocusOnEnter = true;
+    this.onOpenLevelSelect();
   }
 
   startLevel(levelName) {
-    this.levelSelection.hidden = true;
     this.returnFocusOnEnter = true;
     this.onStartGame(levelName);
   }
@@ -94,6 +85,35 @@ export class TitleScreenState {
     this.instructionsButton.setAttribute("aria-expanded", String(!isExpanded));
     this.instructionsPanel.hidden = isExpanded;
     this.screenMessage.textContent = isExpanded ? "A NEW SIGNAL AWAITS" : "FIELD NOTES OPEN";
+  }
+
+  toggleAudioSettings() {
+    const isExpanded = this.audioSettingsButton.getAttribute("aria-expanded") === "true";
+    this.audioSettingsButton.setAttribute("aria-expanded", String(!isExpanded));
+    this.audioSettingsPanel.hidden = isExpanded;
+    this.screenMessage.textContent = isExpanded
+      ? "A NEW SIGNAL AWAITS"
+      : "AUDIO SETTINGS OPEN";
+  }
+
+  toggleMute() {
+    this.audioSettings.muted = !this.audioSettings.muted;
+    this.updateAudioSettings();
+  }
+
+  setVolume(volume) {
+    if (!Number.isFinite(volume) || volume < 0 || volume > 1) {
+      throw new RangeError("Audio volume must be between zero and one.");
+    }
+    this.audioSettings.volume = volume;
+    this.updateAudioSettings();
+  }
+
+  updateAudioSettings() {
+    this.audioVolume.value = String(this.audioSettings.volume);
+    this.audioVolumeValue.textContent = `${Math.round(this.audioSettings.volume * 100)}%`;
+    this.muteAudioButton.textContent = this.audioSettings.muted ? "UNMUTE" : "MUTE";
+    this.muteAudioButton.setAttribute("aria-pressed", String(this.audioSettings.muted));
   }
 
   render(renderer) {
@@ -108,11 +128,11 @@ export class TitleScreenState {
     }
 
     this.startButton.removeEventListener("click", this.onStart);
-    this.guidedStartButton.removeEventListener("click", this.onStartGuided);
-    this.turbinePitButton.removeEventListener("click", this.onStartTurbinePit);
-    this.dualTargetButton?.removeEventListener("click", this.onStartDualTarget);
-    this.levelSelectBackButton.removeEventListener("click", this.onBackToMenu);
+    this.levelSelectButton.removeEventListener("click", this.onLevelSelect);
     this.instructionsButton.removeEventListener("click", this.onToggleInstructions);
+    this.audioSettingsButton.removeEventListener("click", this.onToggleAudioSettings);
+    this.muteAudioButton.removeEventListener("click", this.onToggleMute);
+    this.audioVolume.removeEventListener("input", this.onVolumeChange);
     this.active = false;
   }
 }

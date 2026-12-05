@@ -80,6 +80,14 @@ export class InputManager {
     return this.pressedKeys.has(code);
   }
 
+  clear() {
+    this.pressedKeys.clear();
+    this.pointerReleasePosition =
+      this.pointerDown && this.mousePosition ? { ...this.mousePosition } : null;
+    this.pointerDown = false;
+    this.pointerPressPosition = null;
+  }
+
   isPointerDown() {
     return this.pointerDown;
   }

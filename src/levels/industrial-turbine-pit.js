@@ -33,6 +33,7 @@ export class IndustrialTurbinePitState {
     levelCompleteDialog,
     restartButton,
     completeTitleButton,
+    onLevelComplete = null,
     levelName = "TURBINE PIT",
     subtitle = "INITIAL LEVEL ENVIRONMENT",
     warning = "TURBINE LOCKOUT / STANDBY",
@@ -68,6 +69,7 @@ export class IndustrialTurbinePitState {
     this.levelCompleteDialog = levelCompleteDialog;
     this.restartButton = restartButton;
     this.completeTitleButton = completeTitleButton;
+    this.onLevelComplete = onLevelComplete;
     this.levelName = levelName;
     this.subtitle = subtitle;
     this.warning = warning;
@@ -132,11 +134,12 @@ export class IndustrialTurbinePitState {
     this.onCompleteCancel = (event) => event.preventDefault();
     this.onCompleteTitle = () => this.onReturnToTitle();
     this.onGameplaySpace = (event) => {
+      const target = event.target;
+      const isInteractiveTarget =
+        target instanceof Element && target.closest("button, input, select, textarea");
       if (
         ["Space", "ArrowLeft", "ArrowRight", "ArrowUp"].includes(event.code) &&
-        event.target !== this.backButton &&
-        event.target !== this.restartButton &&
-        event.target !== this.completeTitleButton
+        !isInteractiveTarget
       ) {
         event.preventDefault();
       }
@@ -166,9 +169,11 @@ export class IndustrialTurbinePitState {
       return;
     }
     this.backButton.addEventListener("click", this.onBack);
-    this.restartButton.addEventListener("click", this.onRestart);
-    this.completeTitleButton.addEventListener("click", this.onCompleteTitle);
-    this.levelCompleteDialog.addEventListener("cancel", this.onCompleteCancel);
+    if (!this.onLevelComplete) {
+      this.restartButton.addEventListener("click", this.onRestart);
+      this.completeTitleButton.addEventListener("click", this.onCompleteTitle);
+      this.levelCompleteDialog.addEventListener("cancel", this.onCompleteCancel);
+    }
     window.addEventListener("keydown", this.onGameplaySpace);
     this.active = true;
     this.levelScreen.focus();
@@ -319,8 +324,12 @@ export class IndustrialTurbinePitState {
     this.levelComplete = true;
     this.levelScreen.hidden = true;
     this.gameplayHud.hide();
-    this.levelCompleteDialog.showModal();
-    this.restartButton.focus();
+    if (this.onLevelComplete) {
+      this.onLevelComplete(this);
+    } else {
+      this.levelCompleteDialog.showModal();
+      this.restartButton.focus();
+    }
   }
 
   restartLevel() {

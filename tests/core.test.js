@@ -80,6 +80,10 @@ test("InputManager tracks and clears pressed keys and removes listeners on dispo
   target.dispatchEvent(keyDown);
   assert.equal(manager.isPressed("Space"), true);
 
+  manager.clear();
+  assert.equal(manager.isPressed("Space"), false);
+  target.dispatchEvent(keyDown);
+  assert.equal(manager.isPressed("Space"), true);
   target.dispatchEvent(new Event("blur"));
   assert.equal(manager.isPressed("Space"), false);
 
