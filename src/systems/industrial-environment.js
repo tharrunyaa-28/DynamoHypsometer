@@ -7,6 +7,7 @@ import {
   drawTurbine,
   drawWarningIndicator,
 } from "../entities/industrial-machinery.js";
+import { TURBINE_PIT_LAYOUT } from "../levels/turbine-pit-layout.js";
 
 const { width, height } = GAME_CONFIG.canvas;
 const palette = GAME_CONFIG.environment.palette;
@@ -108,10 +109,9 @@ function drawBackground(draw) {
 }
 
 function drawWorld(draw) {
-  drawMetalPlatform(draw, 72, 524, 370, 28);
-  drawMetalPlatform(draw, 838, 524, 370, 28);
-  drawMetalPlatform(draw, 432, 426, 416, 22);
-  drawMetalPlatform(draw, 372, 574, 536, 28);
+  for (const platform of TURBINE_PIT_LAYOUT.platforms) {
+    drawMetalPlatform(draw, platform.x, platform.y, platform.width, platform.depth);
+  }
 
   drawIndustrialMachine(draw, {
     x: 106,
@@ -197,8 +197,9 @@ function drawForeground(draw) {
   }
 }
 
-export function renderIndustrialTurbinePit(renderer) {
+export function renderIndustrialTurbinePit(renderer, renderActors = () => {}) {
   renderer.renderBackground(drawBackground);
   renderer.renderWorld(drawWorld);
+  renderer.renderWorld(renderActors);
   renderer.renderForeground(drawForeground);
 }

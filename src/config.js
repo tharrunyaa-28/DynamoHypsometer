@@ -31,6 +31,14 @@ export const GAME_CONFIG = Object.freeze({
       energyOrange: "#ff963d",
       warningRed: "#e34a40",
     }),
+    player: Object.freeze({
+      width: 38,
+      height: 58,
+      movementSpeed: 240,
+      jumpVelocity: 600,
+      gravity: 1650,
+      maxFallSpeed: 900,
+    }),
   }),
 });
 

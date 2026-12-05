@@ -71,7 +71,7 @@ test("turbine pit renderer invokes background, world, and foreground layers in o
 
   renderIndustrialTurbinePit(renderer);
 
-  assert.deepEqual(layers, ["background", "world", "foreground"]);
+  assert.deepEqual(layers, ["background", "world", "world", "foreground"]);
   assert.ok(calls.length > 500, "the environment should contain detailed scene geometry");
   assert.ok(calls.some(([method, text]) => method === "fillText" && text === "RUN STATE: STANDBY"));
 });

@@ -29,6 +29,7 @@ export class Game {
         levelScreen: controls.levelScreen,
         backButton: controls.backButton,
         onReturnToTitle: () => this.stateManager.changeTo("title-screen"),
+        inputManager: this.inputManager,
       }),
     );
     this.initialized = false;

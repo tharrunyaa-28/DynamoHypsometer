@@ -34,3 +34,11 @@
 - [x] Apply the charcoal, steel, electric blue, energy orange, and warning red palette.
 - [x] Compose a static, single-screen environment level and preserve title-screen navigation.
 - [x] Verify environment rendering, geometry, visibility, responsive layout, and browser console.
+
+## Phase 05 — Player Character
+
+- [x] Create a reusable industrial explorer Player class and Canvas artwork.
+- [x] Implement position, dimensions, facing, and idle/walking/jumping/falling states.
+- [x] Implement left/right movement, jumping input, gravity, and screen boundaries.
+- [x] Integrate player input and rendering with the turbine-pit level.
+- [x] Verify rendering, movement, facing, state changes, and input handling.

@@ -5,8 +5,9 @@
 Dynamo Hypsometer (G1487) is a browser-based arcade puzzle game. Phase 01
 establishes the title screen; Phase 02 adds modular core architecture; Phase 03
 adds Canvas drawing, layered rendering, and fixed-camera coordinate mapping;
-Phase 04 adds the static hydroelectric turbine-pit environment. Do not introduce
-gameplay or player physics until a later phase requests them.
+Phase 04 adds the hydroelectric turbine-pit environment; Phase 05 adds a player
+character with basic movement and jumping. Do not introduce additional gameplay
+or player mechanics beyond the current phase's scope.
 
 ## Constraints
 
@@ -33,4 +34,5 @@ gameplay or player physics until a later phase requests them.
 Run `node --test` for core tests. Run the app in a modern browser and verify
 initialization, animation loop operation, module imports, title-screen controls,
 responsive 16:9 Canvas scaling, pointer coordinates, debug rendering, cleanup,
-environment geometry and visibility, and browser console before completing a phase.
+environment geometry and visibility, player movement and state changes, and
+player rendering, responsive layout, and browser console before completing a phase.
