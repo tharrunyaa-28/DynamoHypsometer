@@ -23,7 +23,7 @@ identified in those checks.
 | Complete manual Level 1 playthrough | NOT RUN | Browser check stopped after startup/tutorial/control and navigation checks |
 | Complete manual Level 2 playthrough | NOT RUN | Automated scenario coverage exists; manual completion was not performed |
 | Production build | NOT APPLICABLE | No package manifest or production build tool/command exists |
-| Asset audit | PASS | No external runtime assets are required; asset folders contain placeholders only |
+| Asset audit | PASS WITH NOTE | No game runtime assets are required; asset folders contain placeholders only. The static server logged a 404 for the browser-default `/favicon.ico` request; no game module or gameplay asset failed to load. |
 | Debug/secret audit | PASS | No debug logging, debugger statements, TODO/FIXME markers, or likely secret literals found in searched project files |
 
 ## Environment and repository
@@ -52,8 +52,11 @@ Existing focused tests cover:
 
 ## Skips and limitations
 
-No automated or manual test failure was observed. The complete end-to-end
-completion flow of both levels and exhaustive browser validation of every
-individual mechanic remain unverified. Game Over has no automatic trigger by
-design; its navigation/retry controls are covered by unit tests. No production
-build exists to test.
+No automated or manual test failure was observed, and no page exceptions or
+game-module load failures occurred. The static server did record a 404 for the
+browser's default `/favicon.ico` request; the project does not define a favicon,
+and this does not affect gameplay. The complete end-to-end completion flow of
+both levels and exhaustive browser validation of every individual mechanic
+remain unverified. Game Over has no automatic trigger by design; its
+navigation/retry controls are covered by unit tests. No production build exists
+to test.

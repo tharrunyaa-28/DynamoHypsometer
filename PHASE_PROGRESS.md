@@ -162,9 +162,9 @@
 
 - [x] Run the complete automated suite: 69 passed, 0 failed, 0 skipped.
 - [x] Verify browser startup, title/instructions navigation, guided-level startup, movement/jump tutorial steps, pause/resume, restart, return confirmation, and Level 2 lock before Level 1 completion.
-- [x] Verify responsive Canvas ratio at 375×812 and 1280×720; no browser console/page errors during observed flows.
+- [x] Verify responsive Canvas ratio at 375×812 and 1280×720; no page exceptions or game-module load failures during observed flows.
 - [x] Review test coverage for elevation, energy, polarity, bridge formation, torque, objectives, state navigation, and reset behavior.
-- [x] Audit repository for debug logging, TODO/FIXME markers, secrets, assets, and build setup; no production build is configured.
+- [x] Audit repository for debug logging, TODO/FIXME markers, secrets, assets, and build setup; no production build is configured. Record the non-blocking default `/favicon.ico` 404 in the report.
 - [x] Record manual-playthrough gaps and test evidence in `PHASE_19_TEST_REPORT.md`.
 - [x] No critical or high-priority defects were identified in executed checks; no gameplay code changes were needed.
 - [ ] Full manual completion of both levels and exhaustive per-mechanic browser interaction remain unverified.
