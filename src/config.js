@@ -61,6 +61,11 @@ export const GAME_CONFIG = Object.freeze({
       maximumGenerationRate: 18,
       maximumEnergy: 100,
     }),
+    bridge: Object.freeze({
+      formationDuration: 1.8,
+      thickness: 20,
+      maximumSlopeRatio: 1.5,
+    }),
   }),
 });
 

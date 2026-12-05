@@ -145,6 +145,34 @@ test("Player resolves side and underside platform collisions and cannot tunnel",
   controls.input.dispose();
 });
 
+test("Player crosses a stable bridge using its sloped collision surface", () => {
+  const unsupportedPlayer = createPlayer();
+  const controls = createInput();
+  const levelPlatforms = [
+    { x: 0, y: 100, width: 110, depth: 20 },
+    { x: 300, y: 60, width: 200, depth: 20 },
+  ];
+  controls.press("KeyD");
+  for (let frame = 0; frame < 100; frame += 1) {
+    unsupportedPlayer.update(1 / 120, controls.input, levelPlatforms);
+  }
+  assert.equal(unsupportedPlayer.onGround, false);
+  assert.equal(unsupportedPlayer.onBridge, false);
+  assert.ok(unsupportedPlayer.x < 300);
+
+  const player = createPlayer();
+  const bridgeSurfaces = [{ x1: 100, y1: 100, x2: 300, y2: 60 }];
+  for (let frame = 0; frame < 240; frame += 1) {
+    player.update(1 / 120, controls.input, levelPlatforms, bridgeSurfaces);
+  }
+
+  assert.ok(player.x >= 300);
+  assert.equal(player.onGround, true);
+  assert.ok(Math.abs(player.y - 2) < 0.1);
+  assert.equal(player.onBridge, false);
+  controls.input.dispose();
+});
+
 test("Player respawns at its start after falling below the level", () => {
   const player = createPlayer();
   const controls = createInput();

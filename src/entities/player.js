@@ -10,6 +10,30 @@ const LEFT_KEYS = ["KeyA", "ArrowLeft"];
 const RIGHT_KEYS = ["KeyD", "ArrowRight"];
 const JUMP_KEYS = ["KeyW", "ArrowUp", "Space"];
 
+function validateBridgeSurfaces(surfaces) {
+  if (!Array.isArray(surfaces)) {
+    throw new TypeError("Player bridge surfaces must be an array.");
+  }
+  for (const surface of surfaces) {
+    if (
+      !surface ||
+      !Number.isFinite(surface.x1) ||
+      !Number.isFinite(surface.y1) ||
+      !Number.isFinite(surface.x2) ||
+      !Number.isFinite(surface.y2) ||
+      surface.x2 <= surface.x1
+    ) {
+      throw new TypeError("Player bridge surfaces require finite, left-to-right endpoints.");
+    }
+  }
+  return surfaces;
+}
+
+function bridgeSurfaceY(surface, x) {
+  const ratio = (x - surface.x1) / (surface.x2 - surface.x1);
+  return surface.y1 + (surface.y2 - surface.y1) * ratio;
+}
+
 export class Player {
   constructor({
     x,
@@ -98,10 +122,12 @@ export class Player {
     this.state = "idle";
     this.animationTime = 0;
     this.jumpWasHeld = false;
+    this.jumpCount = 0;
+    this.onBridge = false;
     this.respawnCount = 0;
   }
 
-  update(deltaTime, input, platforms) {
+  update(deltaTime, input, platforms, bridgeSurfaces = []) {
     if (!Number.isFinite(deltaTime) || deltaTime < 0) {
       throw new RangeError("Player deltaTime must be a non-negative finite number.");
     }
@@ -110,6 +136,7 @@ export class Player {
     }
 
     const rectangles = platforms.map(toCollisionRectangle);
+    const surfaces = validateBridgeSurfaces(bridgeSurfaces);
     const movingLeft = LEFT_KEYS.some((key) => input.isPressed(key));
     const movingRight = RIGHT_KEYS.some((key) => input.isPressed(key));
     const horizontalInput = Number(movingRight) - Number(movingLeft);
@@ -122,27 +149,41 @@ export class Player {
     if (jumpPressed) {
       this.velocityY = -this.jumpVelocity;
       this.onGround = false;
+      this.jumpCount += 1;
     }
 
     const stepCount = Math.max(1, Math.ceil(deltaTime / this.maxPhysicsStep));
     const stepDelta = deltaTime / stepCount;
     for (let step = 0; step < stepCount; step += 1) {
+      const previousY = this.y;
+      const wasGrounded = this.onGround;
+      const wasOnBridge = this.onBridge;
+      this.onBridge = false;
       this.updateHorizontalVelocity(horizontalInput, stepDelta);
-      this.moveHorizontally(horizontalInput, stepDelta, rectangles);
+      this.moveHorizontally(
+        horizontalInput,
+        stepDelta,
+        rectangles,
+        surfaces,
+        wasOnBridge,
+      );
 
+      if (wasGrounded && this.followBridgeSurface(surfaces)) {
+        continue;
+      }
       if (this.onGround && this.hasGroundSupport(rectangles)) {
         this.velocityY = 0;
         continue;
       }
 
       this.onGround = false;
-      const previousY = this.y;
       this.velocityY = Math.min(
         this.velocityY + this.gravity * stepDelta,
         this.maxFallSpeed,
       );
       this.y += this.velocityY * stepDelta;
       this.resolveVerticalCollision(previousY, rectangles);
+      this.resolveBridgeSurface(previousY, surfaces);
 
       if (this.y > this.fallThreshold) {
         this.respawn();
@@ -157,6 +198,47 @@ export class Player {
       this.state = this.velocityY < 0 ? "jumping" : "falling";
     }
     this.animationTime += deltaTime * (this.state === "walking" ? 9 : 2);
+  }
+
+  followBridgeSurface(surfaces) {
+    const playerCenterX = this.x + this.width / 2;
+    for (const surface of surfaces) {
+      if (playerCenterX < surface.x1 || playerCenterX > surface.x2) {
+        continue;
+      }
+      const surfaceY = bridgeSurfaceY(surface, playerCenterX);
+      if (Math.abs(this.y + this.height - surfaceY) > 32) {
+        continue;
+      }
+      this.y = surfaceY - this.height;
+      this.velocityY = 0;
+      this.onGround = true;
+      this.onBridge = true;
+      return true;
+    }
+    return false;
+  }
+
+  resolveBridgeSurface(previousY, surfaces) {
+    if (this.velocityY < 0) {
+      return;
+    }
+    const previousBottom = previousY + this.height;
+    const currentBottom = this.y + this.height;
+    const centerX = this.x + this.width / 2;
+    for (const surface of surfaces) {
+      if (centerX < surface.x1 || centerX > surface.x2) {
+        continue;
+      }
+      const surfaceY = bridgeSurfaceY(surface, centerX);
+      if (previousBottom <= surfaceY && currentBottom >= surfaceY) {
+        this.y = surfaceY - this.height;
+        this.velocityY = 0;
+        this.onGround = true;
+        this.onBridge = true;
+        return;
+      }
+    }
   }
 
   updateHorizontalVelocity(direction, deltaTime) {
@@ -176,7 +258,13 @@ export class Player {
     );
   }
 
-  moveHorizontally(direction, deltaTime, platforms) {
+  moveHorizontally(
+    direction,
+    deltaTime,
+    platforms,
+    bridgeSurfaces = [],
+    wasOnBridge = false,
+  ) {
     if (direction === 0 && this.velocityX === 0) {
       return;
     }
@@ -189,6 +277,20 @@ export class Player {
     const movingRight = this.velocityX > 0;
 
     for (const platform of platforms) {
+      const bridgeLeadsToPlatform =
+        wasOnBridge &&
+        bridgeSurfaces.some((surface) => {
+          const centerX = this.x + this.width / 2;
+          return (
+            centerX >= surface.x1 &&
+            centerX <= surface.x2 &&
+            Math.abs(bridgeSurfaceY(surface, centerX) - platform.y) <= 32
+          );
+        });
+      if (bridgeLeadsToPlatform) {
+        continue;
+      }
+
       const verticalOverlap =
         this.y < platform.y + platform.height &&
         this.y + this.height > platform.y;
@@ -281,6 +383,7 @@ export class Player {
     this.state = "idle";
     this.animationTime = 0;
     this.jumpWasHeld = false;
+    this.onBridge = false;
     this.respawnCount += 1;
   }
 

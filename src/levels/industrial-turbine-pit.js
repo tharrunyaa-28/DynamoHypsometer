@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../config.js";
 import { renderIndustrialTurbinePit } from "../systems/industrial-environment.js";
+import { Bridge } from "../entities/bridge.js";
 import { Coil } from "../entities/coil.js";
 import { Flywheel } from "../entities/flywheel.js";
 import { PolarityBlock } from "../entities/polarity-block.js";
@@ -24,6 +25,8 @@ export class IndustrialTurbinePitState {
       coil: this.coil,
       ...TURBINE_PIT_LAYOUT.elevation,
     });
+    this.bridge = null;
+    this.completedBridgeObjectives = new Set();
     this.polarityBlocks = [
       new PolarityBlock({
         id: "positive-block",
@@ -60,6 +63,8 @@ export class IndustrialTurbinePitState {
     this.flywheel.reset();
     this.coil.reset();
     this.hypsometer.reset();
+    this.bridge = null;
+    this.completedBridgeObjectives.clear();
     this.polarityBlocks.forEach((block) => block.reset());
     this.draggedBlock = null;
     this.blockFeedback = "";
@@ -80,7 +85,12 @@ export class IndustrialTurbinePitState {
   }
 
   update(deltaTime) {
-    this.player.update(deltaTime, this.inputManager, TURBINE_PIT_LAYOUT.platforms);
+    this.player.update(
+      deltaTime,
+      this.inputManager,
+      TURBINE_PIT_LAYOUT.platforms,
+      this.bridge?.collisionSurfaces ?? [],
+    );
     this.flywheel.update(deltaTime);
     this.coil.update(deltaTime);
     this.hypsometer.update(deltaTime);
@@ -109,11 +119,29 @@ export class IndustrialTurbinePitState {
     }
     this.measureWasHeld = measureHeld;
     this.updateBlockInteraction();
+    this.updateBridge(deltaTime);
+  }
+
+  updateBridge(deltaTime) {
     this.bridgeState = validateBridge(
       this.polarityBlocks,
       this.hypsometer,
       this.bridgeValidationOptions(),
     );
+    if (this.bridgeState.valid && !this.bridge) {
+      this.bridge = new Bridge({
+        validation: this.bridgeState,
+        formationDuration: GAME_CONFIG.environment.bridge.formationDuration,
+        thickness: GAME_CONFIG.environment.bridge.thickness,
+      });
+    }
+    if (!this.bridge) {
+      return;
+    }
+    this.bridge.update(deltaTime, { validated: this.bridgeState.valid });
+    if (this.bridge.isComplete) {
+      this.completedBridgeObjectives.add(this.bridge.id);
+    }
   }
 
   bridgeValidationOptions() {
@@ -123,6 +151,9 @@ export class IndustrialTurbinePitState {
       targetConnectionId: target.id,
       sourceElevationId: source.elevationId,
       targetElevationId: target.elevationId,
+      sourceConnection: source,
+      targetConnection: target,
+      maximumSlopeRatio: GAME_CONFIG.environment.bridge.maximumSlopeRatio,
     };
   }
 
@@ -175,6 +206,7 @@ export class IndustrialTurbinePitState {
       this.flywheel.render(draw);
       this.coil.render(draw);
       this.hypsometer.render(draw);
+      this.bridge?.render(draw);
       this.player.render(draw);
       for (const point of TURBINE_PIT_LAYOUT.bridgeConnections) {
         draw.circle(point.x, point.y, 10, {
@@ -195,33 +227,24 @@ export class IndustrialTurbinePitState {
       for (const block of this.polarityBlocks) {
         block.render(draw);
       }
-      if (this.bridgeState.valid) {
-        const [source, target] = TURBINE_PIT_LAYOUT.bridgeConnections;
-        draw.line(source.x, source.y - 24, target.x, target.y - 24, {
-          color: palette.deepBlue,
-          lineWidth: 12,
-        });
-        draw.line(source.x, source.y - 24, target.x, target.y - 24, {
-          color: palette.electricBlue,
-          lineWidth: 3,
-        });
-      }
-      const statusText = this.bridgeState.valid
-        ? "BRIDGE VALIDATED / OPPOSITE POLARITY"
-        : this.bridgeState.reason === "measurement-required"
+      const statusText = this.bridgeState.reason === "measurement-required"
           ? "MEASURE THE ELEVATION DIFFERENCE FIRST"
           : this.bridgeState.reason === "same-polarity"
             ? "INVALID PAIR / OPPOSITE POLARITY REQUIRED"
-            : this.blockFeedback || "DRAG POLARITY BLOCKS TO THE TERMINALS";
-      draw.text(statusText, 640, 345, {
-        color: this.bridgeState.valid
-          ? palette.electricBlue
-          : this.bridgeState.reason === "same-polarity"
+            : this.bridgeState.reason === "elevation-incompatible" ||
+                this.bridgeState.reason === "measurement-mismatch" ||
+                this.bridgeState.reason === "slope-too-steep"
+              ? "MEASUREMENT DOES NOT MATCH CONNECTION ELEVATIONS"
+              : this.blockFeedback || "DRAG POLARITY BLOCKS TO THE TERMINALS";
+      if (!this.bridge) {
+        draw.text(statusText, 640, 345, {
+          color: this.bridgeState.reason === "same-polarity"
             ? palette.warningRed
             : palette.energyOrange,
-        font: "9px monospace",
-        align: "center",
-      });
+          font: "9px monospace",
+          align: "center",
+        });
+      }
       if (this.flywheel.canPlayerInteract(this.player)) {
         draw.text("E / DRIVE    R / REVERSE", this.flywheel.x, this.flywheel.y - 54, {
           color: "#d3ff45",

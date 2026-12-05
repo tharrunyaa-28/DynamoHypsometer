@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { Bridge } from "../src/entities/bridge.js";
+import { Coil } from "../src/entities/coil.js";
+import { Flywheel } from "../src/entities/flywheel.js";
 import { PolarityBlock } from "../src/entities/polarity-block.js";
+import { Hypsometer } from "../src/systems/hypsometer.js";
 import { validateBridge } from "../src/systems/bridge-validation.js";
 import { TURBINE_PIT_LAYOUT } from "../src/levels/turbine-pit-layout.js";
 
@@ -22,6 +26,30 @@ function dragToConnection(block, point, options = {}) {
     platforms,
     ...options,
   });
+}
+
+function bridgeOptions(source = west, target = east) {
+  return {
+    sourceConnectionId: source.id,
+    targetConnectionId: target.id,
+    sourceElevationId: source.elevationId,
+    targetElevationId: target.elevationId,
+    sourceConnection: source,
+    targetConnection: target,
+  };
+}
+
+function createMeasuredHypsometer() {
+  const flywheel = new Flywheel();
+  const coil = new Coil({ flywheel });
+  const hypsometer = new Hypsometer({
+    coil,
+    ...TURBINE_PIT_LAYOUT.elevation,
+  });
+  coil.energy = hypsometer.energyCost;
+  assert.equal(hypsometer.startMeasurement(), true);
+  hypsometer.update(hypsometer.scanDuration);
+  return hypsometer;
 }
 
 test("Polarity blocks select, drag, snap to terminals, and reject invalid drops", () => {
@@ -80,40 +108,101 @@ test("Polarity block compatibility only permits opposite polarities", () => {
 test("Bridge requires snapped opposite-polarity blocks and a matching measurement", () => {
   const positive = createBlock("positive", "positive");
   const negative = createBlock("negative", "negative", 900);
-  const hypsometer = {
-    hasSuccessfulMeasurement(sourceId, targetId) {
-      return sourceId === west.elevationId && targetId === east.elevationId;
-    },
-  };
+  const hypsometer = createMeasuredHypsometer();
   assert.equal(
-    validateBridge([positive, negative], hypsometer).reason,
+    validateBridge([positive, negative], hypsometer, bridgeOptions()).reason,
     "blocks-not-snapped",
   );
 
   dragToConnection(positive, west);
   dragToConnection(negative, east, { otherBlocks: [positive] });
-  assert.deepEqual(validateBridge([positive, negative], hypsometer, {
-    sourceConnectionId: west.id,
-    targetConnectionId: east.id,
-    sourceElevationId: west.elevationId,
-    targetElevationId: east.elevationId,
-  }), { valid: true, reason: "bridge-validated" });
+  const validation = validateBridge(
+    [positive, negative],
+    hypsometer,
+    bridgeOptions(),
+  );
+  assert.equal(validation.valid, true);
+  assert.equal(validation.reason, "bridge-validated");
+  assert.equal(validation.span, Math.hypot(east.x - west.x, east.y - west.y));
+  assert.equal(validation.differenceMeters, 9.8);
 
   const samePolarity = createBlock("same", "positive", 900);
   dragToConnection(samePolarity, east, { otherBlocks: [positive] });
-  assert.equal(validateBridge([positive, samePolarity], hypsometer, {
-    sourceConnectionId: west.id,
-    targetConnectionId: east.id,
-    sourceElevationId: west.elevationId,
-    targetElevationId: east.elevationId,
-  }).reason, "same-polarity");
+  assert.equal(
+    validateBridge([positive, samePolarity], hypsometer, bridgeOptions()).reason,
+    "same-polarity",
+  );
 
-  assert.equal(validateBridge([positive, negative], {
-    hasSuccessfulMeasurement: () => false,
-  }, {
-    sourceConnectionId: west.id,
-    targetConnectionId: east.id,
-    sourceElevationId: west.elevationId,
-    targetElevationId: east.elevationId,
-  }).reason, "measurement-required");
+  const unmeasured = new Hypsometer({
+    coil: new Coil({ flywheel: new Flywheel() }),
+    ...TURBINE_PIT_LAYOUT.elevation,
+  });
+  assert.equal(
+    validateBridge([positive, negative], unmeasured, bridgeOptions()).reason,
+    "measurement-required",
+  );
+});
+
+test("Bridge validates elevation geometry and only provides collision after formation", () => {
+  const positive = createBlock("positive", "positive");
+  const negative = createBlock("negative", "negative", 900);
+  const hypsometer = createMeasuredHypsometer();
+  dragToConnection(positive, west);
+  dragToConnection(negative, east, { otherBlocks: [positive] });
+
+  const incompatibleTarget = { ...east, y: east.y - 20 };
+  assert.equal(
+    validateBridge(
+      [positive, negative],
+      hypsometer,
+      bridgeOptions(west, incompatibleTarget),
+    ).reason,
+    "elevation-incompatible",
+  );
+  const steepTarget = { ...east, x: west.x + 40 };
+  assert.equal(
+    validateBridge(
+      [positive, negative],
+      hypsometer,
+      bridgeOptions(west, steepTarget),
+    ).reason,
+    "slope-too-steep",
+  );
+  const corruptedMeasurement = createMeasuredHypsometer();
+  corruptedMeasurement.results[0] = {
+    ...corruptedMeasurement.results[0],
+    differenceMeters: Number.NaN,
+  };
+  assert.equal(
+    validateBridge(
+      [positive, negative],
+      corruptedMeasurement,
+      bridgeOptions(),
+    ).reason,
+    "measurement-mismatch",
+  );
+  assert.throws(
+    () => new Bridge({
+      validation: { valid: false, reason: "measurement-required" },
+    }),
+    /requires validated connections/,
+  );
+
+  const bridge = new Bridge({
+    validation: validateBridge([positive, negative], hypsometer, bridgeOptions()),
+    formationDuration: 1,
+  });
+  assert.equal(bridge.state, "forming");
+  assert.equal(bridge.collisionSurfaces.length, 0);
+  bridge.update(0.5);
+  assert.equal(bridge.progress, 0.5);
+  assert.equal(bridge.collisionSurfaces.length, 0);
+  bridge.update(0.5);
+  assert.equal(bridge.isStable, true);
+  assert.equal(bridge.collisionSurfaces.length, 1);
+  bridge.update(0.1, { safe: false });
+  assert.equal(bridge.state, "unstable");
+  assert.equal(bridge.collisionSurfaces.length, 0);
+  bridge.update(0.1);
+  assert.equal(bridge.isStable, true);
 });

@@ -83,3 +83,12 @@
 - [x] Validate opposite-polarity pairs and require a successful matching measurement.
 - [x] Display compatibility feedback and render a validated bridge connection.
 - [x] Verify block selection, movement, snapping, polarity, collision, and measurement gating.
+
+## Phase 11 — Stable Bridge Formation
+
+- [x] Add a reusable bridge created only from validated blocks and a matching measurement.
+- [x] Validate terminal identities, measured elevations, slope compatibility, and bridge span.
+- [x] Animate formation and distinguish forming, stable, and unstable states.
+- [x] Provide slope collision only while stable and allow player traversal.
+- [x] Track bridge objectives and show stability feedback.
+- [x] Verify valid/invalid formation, collision gating, stability recovery, and player traversal.

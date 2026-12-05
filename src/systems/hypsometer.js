@@ -145,9 +145,13 @@ export class Hypsometer {
   }
 
   hasSuccessfulMeasurement(sourceId, targetId) {
-    return this.results.some(
+    return this.getSuccessfulMeasurement(sourceId, targetId) !== null;
+  }
+
+  getSuccessfulMeasurement(sourceId, targetId) {
+    return this.results.find(
       (result) => result.sourceId === sourceId && result.targetId === targetId,
-    );
+    ) ?? null;
   }
 
   render(draw) {

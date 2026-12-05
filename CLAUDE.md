@@ -10,7 +10,8 @@ character with basic movement and jumping. Do not introduce additional gameplay
 or player mechanics beyond the current phase's scope. Phase 06 adds player
 physics and collision; Phase 07 adds an interactive flywheel; Phase 08 adds a
 connected energy coil; Phase 09 adds energy-gated hypsometer measurements;
-Phase 10 adds polarity blocks and measurement-gated bridge validation.
+Phase 10 adds polarity blocks and measurement-gated bridge validation. Phase 11
+adds validated bridge formation, stability states, and walkable slope collision.
 Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
@@ -50,3 +51,5 @@ For measurements, verify meter-based elevation calculations, scan progress,
 energy gating and consumption, result storage, and invalid input rejection.
 For polarity blocks, verify pointer selection and dragging, terminal snapping,
 collision rejection, opposite-polarity validation, and the measurement gate.
+For bridges, verify measurement/elevation compatibility, animated formation,
+stable-only collision, unstable recovery, and player traversal.

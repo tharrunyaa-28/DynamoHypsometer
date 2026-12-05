@@ -11,7 +11,8 @@ canvas. Phase 06 adds delta-time-based player physics, platform collision, and
 fall respawn. Phase 07 adds the interactive, configurable flywheel. Phase 08
 connects an energy coil to flywheel speed. Phase 09 adds energy-gated elevation
 scanning and records successful measurement results. Phase 10 adds draggable,
-polarity-checked bridge blocks.
+polarity-checked bridge blocks. Phase 11 forms a measured, opposite-polarity
+bridge with an animated stable state and player collision surface.
 
 ## Run locally
 
@@ -24,7 +25,7 @@ HTTP server. The project has no package or runtime dependencies.
 - `src/config.js` — centralized display and loop configuration
 - `src/core/` — game controller, loop, input, assets, state, camera, and Canvas
   rendering utilities
-- `src/entities/` — reusable player character and industrial machinery drawings
+- `src/entities/` — reusable player, machinery, polarity blocks, and bridge
 - `src/systems/` — reusable industrial environment rendering functions
 - `src/levels/` — turbine-pit state and shared platform layout
 - `src/ui/` — title-screen state and menu interactions
@@ -37,12 +38,13 @@ HTTP server. The project has no package or runtime dependencies.
 and **W**, **Up Arrow**, or **Space** to jump. Press **E** near the flywheel to
 start or stop it, **R** nearby to reverse its direction, and **F** near the coil
 to enable or disable charging. Energy accumulates only while the connected
-flywheel exceeds the coil's minimum operating speed. **Back to Title** returns
-to the title screen. Press **M** to measure the configured west-deck to
-upper-east-shelf elevation difference after charging the coil. Drag the positive
-and negative blocks to the west/east terminals to validate the measured bridge;
-same-polarity pairs and unmeasured connections are rejected. **Instructions**
-opens the title-screen field notes.
+flywheel exceeds the coil's minimum operating speed. Press **M** to measure the
+configured west-deck to upper-east-shelf elevation difference after charging
+the coil. Drag opposite-polarity blocks to the west/east terminals; the
+measurement must match both terminal elevations. Wait for bridge formation to
+finish before crossing. Incomplete or unstable bridges do not provide player
+collision. **Back to Title** returns to the title screen. **Instructions** opens
+the title-screen field notes.
 Movement uses acceleration and friction; the explorer lands on platforms,
 collides with their sides and undersides, and respawns after falling out of the
 level.
