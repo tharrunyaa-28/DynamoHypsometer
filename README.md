@@ -9,7 +9,8 @@ hydroelectric turbine-pit environment; Phase 05 adds a Canvas-rendered explorer
 with basic platform movement and jumping. The project uses a logical 1280 × 720
 canvas. Phase 06 adds delta-time-based player physics, platform collision, and
 fall respawn. Phase 07 adds the interactive, configurable flywheel. Phase 08
-connects an energy coil to flywheel speed.
+connects an energy coil to flywheel speed. Phase 09 adds energy-gated elevation
+scanning and records successful measurement results.
 
 ## Run locally
 
@@ -36,7 +37,9 @@ and **W**, **Up Arrow**, or **Space** to jump. Press **E** near the flywheel to
 start or stop it, **R** nearby to reverse its direction, and **F** near the coil
 to enable or disable charging. Energy accumulates only while the connected
 flywheel exceeds the coil's minimum operating speed. **Back to Title** returns
-to the title screen. **Instructions** opens the title-screen field notes.
+to the title screen. Press **M** to measure the configured west-deck to
+upper-east-shelf elevation difference after charging the coil. **Instructions**
+opens the title-screen field notes.
 Movement uses acceleration and friction; the explorer lands on platforms,
 collides with their sides and undersides, and respawns after falling out of the
 level.

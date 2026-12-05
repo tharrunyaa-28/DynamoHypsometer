@@ -9,8 +9,8 @@ Phase 04 adds the hydroelectric turbine-pit environment; Phase 05 adds a player
 character with basic movement and jumping. Do not introduce additional gameplay
 or player mechanics beyond the current phase's scope. Phase 06 adds player
 physics and collision; Phase 07 adds an interactive flywheel; Phase 08 adds a
-connected energy coil. Implement later phase mechanics only when explicitly
-requested.
+connected energy coil; Phase 09 adds energy-gated hypsometer measurements.
+Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
 
@@ -45,3 +45,5 @@ For the flywheel, verify rotation, interaction distance, activation, direction
 changes, and displayed speed.
 For the coil, verify flywheel-linked generation, the minimum operating speed,
 capacity limits, energy consumption, and insufficient-energy feedback.
+For measurements, verify meter-based elevation calculations, scan progress,
+energy gating and consumption, result storage, and invalid input rejection.

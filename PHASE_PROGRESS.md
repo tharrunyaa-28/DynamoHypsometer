@@ -65,3 +65,12 @@
 - [x] Accumulate energy by rotational speed, enforce capacity, and prevent negative consumption.
 - [x] Show charging effects, stored energy, and insufficient-energy feedback.
 - [x] Verify generation, accumulation, consumption, capacity, and activation threshold.
+
+## Phase 09 — Hypsometer Measurement System
+
+- [x] Define platform elevations relative to a datum in meters per world unit.
+- [x] Calculate source/target elevations and signed elevation differences.
+- [x] Require and consume coil energy to start a timed measurement scan.
+- [x] Display scan progress and elevation readings, and store completed results.
+- [x] Reject invalid, overlapping, and underpowered measurements.
+- [x] Verify elevation calculations, energy consumption, and measurement validation.
