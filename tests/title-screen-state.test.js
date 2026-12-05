@@ -43,7 +43,7 @@ function createState(callbacks = {}) {
       "levelSelectButton",
       "menuActions",
       "instructionsButton",
-      "instructionsPanel",
+      "controlsButton",
       "screenMessage",
       "titleScreen",
       "levelScreen",
@@ -58,6 +58,8 @@ function createState(callbacks = {}) {
   const state = new TitleScreenState(controls, {
     onStartGame: callbacks.onStartGame ?? (() => {}),
     onLevelSelect: callbacks.onLevelSelect ?? (() => {}),
+    onInstructions: callbacks.onInstructions ?? (() => {}),
+    onControls: callbacks.onControls ?? (() => {}),
     audioSettings,
     onAudioSettingsChange: callbacks.onAudioSettingsChange ?? (() => {}),
   });
@@ -83,18 +85,20 @@ test("TitleScreenState starts the guided level and opens Level Select", () => {
   assert.equal(levelSelectOpened, true);
   state.exit();
   state.enter();
-  assert.equal(controls.startButton.focused, true);
+  assert.equal(controls.levelSelectButton.focused, true);
 });
 
-test("TitleScreenState toggles instructions and audio preferences", () => {
+test("TitleScreenState opens instructions and toggles audio preferences", () => {
   const { controls, state, audioSettings } = createState();
+  let instructionsOpened = false;
+  state.onOpenInstructions = () => {
+    instructionsOpened = true;
+  };
   state.enter();
 
   controls.instructionsButton.click();
-  assert.equal(controls.instructionsPanel.hidden, false);
-  assert.equal(controls.instructionsButton.getAttribute("aria-expanded"), "true");
-  controls.instructionsButton.click();
-  assert.equal(controls.instructionsPanel.hidden, true);
+  assert.equal(instructionsOpened, true);
+  assert.equal(state.returnFocusTarget, controls.instructionsButton);
 
   controls.audioSettingsButton.click();
   assert.equal(controls.audioSettingsPanel.hidden, false);
@@ -106,5 +110,23 @@ test("TitleScreenState toggles instructions and audio preferences", () => {
   assert.equal(audioSettings.volume, 0.35);
   assert.equal(controls.audioVolumeValue.textContent, "35%");
 
+  state.exit();
+});
+
+test("TitleScreenState opens controls and restores focus when returning", () => {
+  let controlsOpened = false;
+  const { controls, state } = createState({
+    onControls: () => {
+      controlsOpened = true;
+    },
+  });
+
+  state.enter();
+  controls.controlsButton.click();
+  assert.equal(controlsOpened, true);
+  assert.equal(state.returnFocusTarget, controls.controlsButton);
+  state.exit();
+  state.enter();
+  assert.equal(controls.controlsButton.focused, true);
   state.exit();
 });

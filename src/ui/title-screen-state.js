@@ -5,7 +5,7 @@ export class TitleScreenState {
       levelSelectButton,
       menuActions,
       instructionsButton,
-      instructionsPanel,
+      controlsButton,
       screenMessage,
       titleScreen,
       levelScreen,
@@ -15,13 +15,20 @@ export class TitleScreenState {
       audioVolume,
       audioVolumeValue,
     },
-    { onStartGame, onLevelSelect, audioSettings, onAudioSettingsChange },
+    {
+      onStartGame,
+      onLevelSelect,
+      onInstructions,
+      onControls,
+      audioSettings,
+      onAudioSettingsChange,
+    },
   ) {
     this.startButton = startButton;
     this.levelSelectButton = levelSelectButton;
     this.menuActions = menuActions;
     this.instructionsButton = instructionsButton;
-    this.instructionsPanel = instructionsPanel;
+    this.controlsButton = controlsButton;
     this.screenMessage = screenMessage;
     this.titleScreen = titleScreen;
     this.levelScreen = levelScreen;
@@ -32,13 +39,17 @@ export class TitleScreenState {
     this.audioVolumeValue = audioVolumeValue;
     this.onStartGame = onStartGame;
     this.onOpenLevelSelect = onLevelSelect;
+    this.onOpenInstructions = onInstructions;
+    this.onOpenControls = onControls;
     this.audioSettings = audioSettings;
     this.onAudioSettingsChange = onAudioSettingsChange;
     this.active = false;
     this.returnFocusOnEnter = false;
+    this.returnFocusTarget = null;
     this.onStart = () => this.startLevel("guided-starter");
     this.onLevelSelect = () => this.openLevelSelect();
-    this.onToggleInstructions = () => this.toggleInstructions();
+    this.onOpenInstructionsClick = () => this.openInstructions();
+    this.onOpenControlsClick = () => this.openControls();
     this.onToggleAudioSettings = () => this.toggleAudioSettings();
     this.onToggleMute = () => this.toggleMute();
     this.onVolumeChange = () => this.setVolume(Number(this.audioVolume.value));
@@ -48,9 +59,7 @@ export class TitleScreenState {
     this.titleScreen.hidden = false;
     this.levelScreen.hidden = true;
     this.menuActions.hidden = false;
-    this.instructionsPanel.hidden = true;
     this.audioSettingsPanel.hidden = true;
-    this.instructionsButton.setAttribute("aria-expanded", "false");
     this.audioSettingsButton.setAttribute("aria-expanded", "false");
     this.screenMessage.textContent = "A NEW SIGNAL AWAITS";
     if (this.active) {
@@ -59,33 +68,43 @@ export class TitleScreenState {
 
     this.startButton.addEventListener("click", this.onStart);
     this.levelSelectButton.addEventListener("click", this.onLevelSelect);
-    this.instructionsButton.addEventListener("click", this.onToggleInstructions);
+    this.instructionsButton.addEventListener("click", this.onOpenInstructionsClick);
+    this.controlsButton.addEventListener("click", this.onOpenControlsClick);
     this.audioSettingsButton.addEventListener("click", this.onToggleAudioSettings);
     this.muteAudioButton.addEventListener("click", this.onToggleMute);
     this.audioVolume.addEventListener("input", this.onVolumeChange);
     this.updateAudioSettings();
     this.active = true;
     if (this.returnFocusOnEnter) {
-      this.startButton.focus();
+      (this.returnFocusTarget ?? this.startButton).focus();
       this.returnFocusOnEnter = false;
+      this.returnFocusTarget = null;
     }
   }
 
   openLevelSelect() {
-    this.returnFocusOnEnter = true;
+    this.rememberFocus(this.levelSelectButton);
     this.onOpenLevelSelect();
   }
 
+  openControls() {
+    this.rememberFocus(this.controlsButton);
+    this.onOpenControls();
+  }
+
+  openInstructions() {
+    this.rememberFocus(this.instructionsButton);
+    this.onOpenInstructions();
+  }
+
   startLevel(levelName) {
-    this.returnFocusOnEnter = true;
+    this.rememberFocus(this.startButton);
     this.onStartGame(levelName);
   }
 
-  toggleInstructions() {
-    const isExpanded = this.instructionsButton.getAttribute("aria-expanded") === "true";
-    this.instructionsButton.setAttribute("aria-expanded", String(!isExpanded));
-    this.instructionsPanel.hidden = isExpanded;
-    this.screenMessage.textContent = isExpanded ? "A NEW SIGNAL AWAITS" : "FIELD NOTES OPEN";
+  rememberFocus(target) {
+    this.returnFocusOnEnter = true;
+    this.returnFocusTarget = target;
   }
 
   toggleAudioSettings() {
@@ -132,7 +151,8 @@ export class TitleScreenState {
 
     this.startButton.removeEventListener("click", this.onStart);
     this.levelSelectButton.removeEventListener("click", this.onLevelSelect);
-    this.instructionsButton.removeEventListener("click", this.onToggleInstructions);
+    this.instructionsButton.removeEventListener("click", this.onOpenInstructionsClick);
+    this.controlsButton.removeEventListener("click", this.onOpenControlsClick);
     this.audioSettingsButton.removeEventListener("click", this.onToggleAudioSettings);
     this.muteAudioButton.removeEventListener("click", this.onToggleMute);
     this.audioVolume.removeEventListener("input", this.onVolumeChange);

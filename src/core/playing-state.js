@@ -39,6 +39,7 @@ export class PlayingState {
       this.inputManager.clear();
       this.titleScreen.hidden = true;
       this.levelScreen.hidden = false;
+      this.levelScreen.focus();
       return;
     }
 
@@ -87,6 +88,22 @@ export class PlayingState {
 
     this.currentLevel.restartLevel();
     this.resume();
+  }
+
+  restart() {
+    if (
+      !this.currentLevel ||
+      !["PLAYING", "PAUSED"].includes(this.stateManager.currentName)
+    ) {
+      return;
+    }
+
+    this.currentLevel.restartLevel();
+    if (this.stateManager.currentName === "PAUSED") {
+      this.resume();
+      return;
+    }
+    this.inputManager.clear();
   }
 
   discardCurrentLevel(clearSelection = true) {

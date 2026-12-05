@@ -50,10 +50,17 @@
               class="button button-secondary"
               id="instructions-button"
               type="button"
-              aria-expanded="false"
-              aria-controls="instructions-panel"
+              aria-controls="instructions-screen"
             >
               INSTRUCTIONS
+            </button>
+            <button
+              class="button button-secondary"
+              id="controls-button"
+              type="button"
+              aria-controls="controls-screen"
+            >
+              CONTROLS
             </button>
             <button
               class="button button-secondary"
@@ -87,11 +94,51 @@
             </p>
           </div>
 
-          <div class="instructions-panel" id="instructions-panel" hidden>
-            <p class="panel-label">FIELD NOTES / 01</p>
-            <p>In the turbine pit, use A / D or arrow keys to move. Jump with W, Up Arrow, or Space.</p>
-          </div>
         </div>
+
+        <section
+          class="navigation-screen instructions-screen"
+          id="instructions-screen"
+          aria-labelledby="instructions-heading"
+          hidden
+        >
+          <p class="panel-label">FIELD NOTES / OPERATING SEQUENCE</p>
+          <h2 id="instructions-heading">INSTRUCTIONS</h2>
+          <div class="instructions-content">
+            <p><strong>01 / MOVE</strong> Traverse platforms with A / D or the arrow keys. Jump with W, Up Arrow, or Space.</p>
+            <p><strong>02 / GENERATE</strong> At the flywheel, use E to run it and F to activate the connected coil. Keep the wheel turning to build energy.</p>
+            <p><strong>03 / MEASURE</strong> Use M to scan an elevation target during a safe machine window. The measurement consumes coil energy.</p>
+            <p><strong>04 / CONNECT</strong> Drag opposite-polarity blocks to the marked terminals. A compatible measurement validates the bridge.</p>
+            <p><strong>05 / COMPLETE</strong> Cross only a stable bridge and follow the objective markers to the exit. In the guided level, each objective is introduced in sequence.</p>
+          </div>
+          <button class="button button-secondary" id="instructions-back-button" type="button">
+            ← BACK TO MENU
+          </button>
+        </section>
+
+        <section
+          class="navigation-screen controls-screen"
+          id="controls-screen"
+          aria-labelledby="controls-heading"
+          hidden
+        >
+          <p class="panel-label">FIELD MANUAL / INPUT MAP</p>
+          <h2 id="controls-heading">CONTROLS</h2>
+          <dl class="controls-list">
+            <div><dt>A / D · ← / →</dt><dd>Move left / right</dd></div>
+            <div><dt>W · ↑ · SPACE</dt><dd>Jump</dd></div>
+            <div><dt>E</dt><dd>Activate or interact with the flywheel</dd></div>
+            <div><dt>SHIFT + E</dt><dd>Reverse flywheel direction</dd></div>
+            <div><dt>F</dt><dd>Activate the coil</dd></div>
+            <div><dt>M</dt><dd>Start a hypsometer scan</dd></div>
+            <div><dt>MOUSE</dt><dd>Hover, select, and drag polarity blocks</dd></div>
+            <div><dt>ESCAPE</dt><dd>Pause / resume gameplay</dd></div>
+            <div><dt>R</dt><dd>Restart the current level immediately</dd></div>
+          </dl>
+          <button class="button button-secondary" id="controls-back-button" type="button">
+            ← BACK TO MENU
+          </button>
+        </section>
 
         <section
           class="navigation-screen level-select-screen"
@@ -140,7 +187,7 @@
             <span id="environment-warning">TURBINE LOCKOUT / STANDBY</span>
           </p>
           <p class="environment-note" id="environment-note">
-            A / D MOVE <span>·</span> W / SPACE JUMP <span>·</span> E DRIVE <span>·</span> R REVERSE <span>·</span> F COIL <span>·</span> M SCAN <span>·</span> DRAG BLOCKS <span>·</span> WAIT FOR BRIDGE
+            A / D MOVE <span>·</span> W / SPACE JUMP <span>·</span> E DRIVE <span>·</span> SHIFT + E REVERSE <span>·</span> F COIL <span>·</span> M SCAN <span>·</span> R RESTART
           </p>
           <button class="button button-secondary back-button" id="back-button" type="button">
             ← BACK TO TITLE
@@ -283,13 +330,34 @@
           </div>
         </dialog>
 
+        <dialog
+          class="level-complete-screen return-menu-screen"
+          id="return-menu-dialog"
+          aria-labelledby="return-menu-heading"
+          aria-describedby="return-menu-description"
+        >
+          <p class="panel-label">UNSAVED RUN / NAVIGATION</p>
+          <h2 id="return-menu-heading">RETURN TO MENU?</h2>
+          <p id="return-menu-description">
+            Leaving now ends the current run. Your level unlocks and completions will be kept.
+          </p>
+          <div class="level-complete-actions">
+            <button class="button button-secondary" id="cancel-return-menu-button" type="button">
+              KEEP PLAYING
+            </button>
+            <button class="button button-primary" id="confirm-return-menu-button" type="button">
+              LEAVE FOR MENU
+            </button>
+          </div>
+        </dialog>
+
         <p class="frame-coordinate coordinate-top">DH // 01.00</p>
         <p class="frame-coordinate coordinate-bottom">1280 × 720 <span>·</span> REV 01</p>
       </section>
 
       <footer class="footer">
         <span>INSTRUMENT DIVISION <span class="footer-separator">/</span> G1487</span>
-        <span>PHASE 17 <span class="footer-separator">/</span> AUDIO / VFX</span>
+        <span>PHASE 18 <span class="footer-separator">/</span> CONTROLS / UX</span>
       </footer>
     </main>
   </body>

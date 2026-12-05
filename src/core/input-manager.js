@@ -3,7 +3,9 @@ export class InputManager {
     this.target = target;
     this.canvas = canvas;
     this.camera = camera;
+    this.visibilityTarget = target.document ?? null;
     this.pressedKeys = new Set();
+    this.keyPresses = new Map();
     this.mousePosition = null;
     this.pointerDown = false;
     this.pointerPressPosition = null;
@@ -11,6 +13,14 @@ export class InputManager {
     this.disposed = false;
     this.onKeyDown = (event) => {
       if (typeof event.code === "string") {
+        if (!this.pressedKeys.has(event.code)) {
+          this.keyPresses.set(event.code, {
+            shiftKey: event.shiftKey === true,
+            altKey: event.altKey === true,
+            ctrlKey: event.ctrlKey === true,
+            metaKey: event.metaKey === true,
+          });
+        }
         this.pressedKeys.add(event.code);
       }
     };
@@ -19,13 +29,10 @@ export class InputManager {
         this.pressedKeys.delete(event.code);
       }
     };
-    this.onBlur = () => {
-      this.pressedKeys.clear();
-      if (this.pointerDown) {
-        this.pointerDown = false;
-        this.pointerReleasePosition = this.mousePosition
-          ? { ...this.mousePosition }
-          : null;
+    this.onBlur = () => this.clear();
+    this.onVisibilityChange = () => {
+      if (this.visibilityTarget?.hidden) {
+        this.clear();
       }
     };
     this.onPointerMove = (event) => {
@@ -57,6 +64,10 @@ export class InputManager {
     target.addEventListener("keydown", this.onKeyDown);
     target.addEventListener("keyup", this.onKeyUp);
     target.addEventListener("blur", this.onBlur);
+    this.visibilityTarget?.addEventListener(
+      "visibilitychange",
+      this.onVisibilityChange,
+    );
     canvas?.addEventListener("pointermove", this.onPointerMove);
     canvas?.addEventListener("pointerdown", this.onPointerDown);
     canvas?.addEventListener("pointerleave", this.onPointerLeave);
@@ -80,12 +91,22 @@ export class InputManager {
     return this.pressedKeys.has(code);
   }
 
+  consumeKeyPress(code) {
+    const press = this.keyPresses.get(code) ?? null;
+    this.keyPresses.delete(code);
+    return press;
+  }
+
   clear() {
     this.pressedKeys.clear();
-    this.pointerReleasePosition =
-      this.pointerDown && this.mousePosition ? { ...this.mousePosition } : null;
+    this.keyPresses.clear();
     this.pointerDown = false;
     this.pointerPressPosition = null;
+    this.pointerReleasePosition = null;
+    this.mousePosition = null;
+    if (this.canvas?.style) {
+      this.canvas.style.cursor = "";
+    }
   }
 
   isPointerDown() {
@@ -119,6 +140,10 @@ export class InputManager {
     this.target.removeEventListener("keydown", this.onKeyDown);
     this.target.removeEventListener("keyup", this.onKeyUp);
     this.target.removeEventListener("blur", this.onBlur);
+    this.visibilityTarget?.removeEventListener(
+      "visibilitychange",
+      this.onVisibilityChange,
+    );
     this.canvas?.removeEventListener("pointermove", this.onPointerMove);
     this.canvas?.removeEventListener("pointerdown", this.onPointerDown);
     this.canvas?.removeEventListener("pointerleave", this.onPointerLeave);
@@ -127,10 +152,14 @@ export class InputManager {
       this.target.removeEventListener("pointercancel", this.onPointerUp);
     }
     this.pressedKeys.clear();
+    this.keyPresses.clear();
     this.mousePosition = null;
     this.pointerDown = false;
     this.pointerPressPosition = null;
     this.pointerReleasePosition = null;
+    if (this.canvas?.style) {
+      this.canvas.style.cursor = "";
+    }
     this.disposed = true;
   }
 }

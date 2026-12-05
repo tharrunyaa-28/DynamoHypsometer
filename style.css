@@ -135,6 +135,8 @@ button {
 .level-screen[hidden],
 .menu-actions[hidden],
 .level-select-screen[hidden],
+.instructions-screen[hidden],
+.controls-screen[hidden],
 .pause-screen[hidden],
 .audio-settings-panel[hidden] {
   display: none;
@@ -291,6 +293,67 @@ button {
 
 .navigation-actions .button:disabled small {
   color: #e34a40;
+}
+
+.controls-screen {
+  overflow-y: auto;
+  justify-content: flex-start;
+  padding-top: clamp(24px, 5vh, 44px);
+}
+
+.instructions-screen {
+  overflow-y: auto;
+  justify-content: flex-start;
+  padding-top: clamp(24px, 5vh, 44px);
+}
+
+.instructions-content {
+  display: grid;
+  width: min(600px, 100%);
+  gap: 8px;
+  margin-bottom: 18px;
+  color: #c1c9c1;
+  font-size: clamp(8px, 1vw, 11px);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.instructions-content p {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #394445;
+  background: rgb(17 23 25 / 82%);
+}
+
+.instructions-content strong {
+  color: var(--accent);
+}
+
+.controls-list {
+  display: grid;
+  width: min(520px, 100%);
+  gap: 7px;
+  margin: 0 0 18px;
+  text-align: left;
+}
+
+.controls-list div {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.8fr) 1.2fr;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #394445;
+  background: rgb(17 23 25 / 82%);
+  font-size: clamp(8px, 1vw, 11px);
+}
+
+.controls-list dt {
+  color: var(--accent);
+}
+
+.controls-list dd {
+  margin: 0;
+  color: #c1c9c1;
 }
 
 .pause-screen[hidden] {
@@ -589,6 +652,11 @@ h1 span {
   transform: translateY(-2px);
 }
 
+.button:active:not(:disabled) {
+  filter: brightness(0.9);
+  transform: translateY(0);
+}
+
 .button:focus-visible {
   outline: 2px solid #f0f2ec;
   outline-offset: 4px;
@@ -622,32 +690,6 @@ h1 span {
   min-height: 14px;
   margin: 20px 0 0;
   color: #99a39b;
-}
-
-.instructions-panel {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
-  left: 24px;
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 14px 18px;
-  border: 1px solid #59654d;
-  background: rgb(17 23 25 / 94%);
-  color: #d6ddd7;
-  font-size: 11px;
-  line-height: 1.6;
-  pointer-events: none;
-}
-
-.instructions-panel p {
-  margin: 0;
-}
-
-.instructions-panel .panel-label {
-  margin-bottom: 5px;
-  color: var(--accent);
-  font-size: 9px;
 }
 
 .frame-coordinate {

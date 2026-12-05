@@ -22,7 +22,7 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
       levelName: "LEVEL 2 / SPLIT-LANE CHALLENGE",
       subtitle: "DUAL TARGET / INDEPENDENT MEASUREMENTS",
       warning: "TORQUE CYCLE / MEASURE WITHIN SAFE WINDOWS",
-      instructions: "A / D MOVE · W / SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG MATCHED BLOCKS",
+      instructions: "A / D MOVE · W / SPACE JUMP · E DRIVE · SHIFT + E REVERSE · F COIL · M SCAN · R RESTART · DRAG MATCHED BLOCKS",
       renderEnvironment: renderSplitLaneEnvironment,
       exitEnabled: true,
       levelIndexLabel: "LEVEL 02 /// DUAL-TARGET CHALLENGE",
@@ -201,7 +201,7 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
       bridgeStability: `${bridgeLabel(first)} · ${bridgeLabel(second)}`,
       completedObjectives: `${this.completedBridgeObjectives.size} / ${this.objectives.length} BRIDGES`,
       objective: objectiveText,
-      instructions: "A/D MOVE · SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG BLOCKS",
+      instructions: "A/D MOVE · SPACE JUMP · E DRIVE · SHIFT+E REVERSE · F COIL · M SCAN · R RESTART · DRAG BLOCKS",
     };
   }
 

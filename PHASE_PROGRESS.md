@@ -148,3 +148,12 @@
 - [x] Enhance flywheel motion, coil sparks, scan beams, block glow, torque warning flashes, and victory feedback.
 - [x] Keep effects lightweight and avoid external runtime audio/image dependencies.
 - [x] Verify audio controls, effect hooks, pause behavior, responsive display, and automated tests.
+
+## Phase 18 — Controls and UX Polish
+
+- [x] Add hover/active feedback for buttons and polarity blocks; preserve scaled pointer mapping.
+- [x] Add dedicated, keyboard-accessible instructions and controls screens.
+- [x] Bind R to immediate restart and Shift+E to flywheel reversal.
+- [x] Confirm before returning to the main menu and keep the active level paused while prompting.
+- [x] Pause active gameplay on browser focus loss and clear stale keyboard/pointer input.
+- [x] Verify keyboard and mouse controls, navigation, responsive layout, and regression tests.

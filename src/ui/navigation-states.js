@@ -22,14 +22,12 @@ export class PausedState {
     this.active = false;
     this.onResume = () => this.playingState.resume();
     this.onRestart = () => this.playingState.restartFromPause();
-    this.onMenu = () => {
-      this.playingState.discardCurrentLevel();
-      this.onMainMenu();
-    };
+    this.onMenu = () => this.onMainMenu();
   }
 
   enter() {
     this.screen.hidden = false;
+    this.playingState.levelScreen.inert = true;
     this.audioManager.pauseGameplay();
     if (this.active) {
       return;
@@ -47,6 +45,7 @@ export class PausedState {
 
   exit() {
     this.screen.hidden = true;
+    this.playingState.levelScreen.inert = false;
     this.audioManager.resumeGameplay();
     if (!this.active) {
       return;

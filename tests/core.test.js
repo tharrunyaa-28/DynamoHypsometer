@@ -93,6 +93,72 @@ test("InputManager tracks and clears pressed keys and removes listeners on dispo
   assert.equal(manager.isPressed("Space"), false);
 });
 
+test("InputManager records one-shot key presses and modifier state", () => {
+  const target = new EventTarget();
+  const manager = new InputManager(target);
+  const keyDown = (code, shiftKey = false) => {
+    const event = new Event("keydown");
+    Object.defineProperties(event, {
+      code: { value: code },
+      shiftKey: { value: shiftKey },
+    });
+    target.dispatchEvent(event);
+  };
+
+  keyDown("KeyE", true);
+  keyDown("KeyE", true);
+  assert.deepEqual(manager.consumeKeyPress("KeyE"), {
+    shiftKey: true,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+  });
+  assert.equal(manager.consumeKeyPress("KeyE"), null);
+
+  keyDown("KeyE");
+  manager.clear();
+  assert.equal(manager.consumeKeyPress("KeyE"), null);
+  manager.dispose();
+});
+
+test("InputManager clears pointer state on focus loss and document hiding", () => {
+  const target = new EventTarget();
+  const visibilityTarget = new EventTarget();
+  Object.defineProperty(visibilityTarget, "hidden", { value: false, writable: true });
+  target.document = visibilityTarget;
+  const canvas = new EventTarget();
+  canvas.style = { cursor: "grabbing" };
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
+  const manager = new InputManager(target, canvas, {
+    screenToWorld: (x, y) => ({ x, y }),
+  });
+  const keyDown = new Event("keydown");
+  Object.defineProperty(keyDown, "code", { value: "KeyA" });
+  const pointerDown = new Event("pointerdown");
+  Object.defineProperties(pointerDown, {
+    clientX: { value: 30 },
+    clientY: { value: 40 },
+    button: { value: 0 },
+  });
+
+  target.dispatchEvent(keyDown);
+  canvas.dispatchEvent(pointerDown);
+  target.dispatchEvent(new Event("blur"));
+  assert.equal(manager.isPressed("KeyA"), false);
+  assert.equal(manager.isPointerDown(), false);
+  assert.equal(manager.consumePointerRelease(), null);
+  assert.equal(manager.getMousePosition(), null);
+  assert.equal(canvas.style.cursor, "");
+
+  target.dispatchEvent(keyDown);
+  visibilityTarget.hidden = true;
+  visibilityTarget.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(manager.isPressed("KeyA"), false);
+  manager.dispose();
+  visibilityTarget.hidden = false;
+  visibilityTarget.dispatchEvent(new Event("visibilitychange"));
+});
+
 test("InputManager tracks logical pointer press, drag, and release positions", () => {
   const target = new EventTarget();
   const canvas = new EventTarget();

@@ -38,7 +38,7 @@ export class IndustrialTurbinePitState {
     levelName = "TURBINE PIT",
     subtitle = "INITIAL LEVEL ENVIRONMENT",
     warning = "TURBINE LOCKOUT / STANDBY",
-    instructions = "A / D MOVE · W / SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG BLOCKS · WAIT FOR BRIDGE",
+    instructions = "A / D MOVE · W / SPACE JUMP · E DRIVE · SHIFT + E REVERSE · F COIL · M SCAN · R RESTART · DRAG BLOCKS · WAIT FOR BRIDGE",
     layout = TURBINE_PIT_LAYOUT,
     spawn = layout.spawn,
     tutorial = null,
@@ -127,10 +127,7 @@ export class IndustrialTurbinePitState {
     );
     this.active = false;
     this.levelComplete = false;
-    this.interactionWasHeld = false;
-    this.reverseWasHeld = false;
-    this.coilWasHeld = false;
-    this.measureWasHeld = false;
+    this.hoveredBlock = null;
     this.coilWasCharging = false;
     this.lastTorqueAudioState = this.torqueHazard.state;
     this.onBack = () => this.onReturnToTitle();
@@ -208,33 +205,24 @@ export class IndustrialTurbinePitState {
     this.updateMeasurementSystems(deltaTime);
     this.audioManager?.updateMovement(this.player, deltaTime);
 
-    const interactionHeld = this.inputManager.isPressed("KeyE");
-    if (interactionHeld && !this.interactionWasHeld) {
+    const interactionPress = this.inputManager.consumeKeyPress("KeyE");
+    if (interactionPress?.shiftKey) {
+      this.flywheel.reverse(this.player);
+    } else if (interactionPress) {
       if (this.flywheel.interact(this.player)) {
         this.audioManager?.play("flywheelActivation");
       }
     }
-    this.interactionWasHeld = interactionHeld;
 
-    const reverseHeld = this.inputManager.isPressed("KeyR");
-    if (reverseHeld && !this.reverseWasHeld) {
-      this.flywheel.reverse(this.player);
-    }
-    this.reverseWasHeld = reverseHeld;
-
-    const coilHeld = this.inputManager.isPressed("KeyF");
-    if (coilHeld && !this.coilWasHeld) {
+    if (this.inputManager.consumeKeyPress("KeyF")) {
       this.coil.interact(this.player);
     }
-    this.coilWasHeld = coilHeld;
 
-    const measureHeld = this.inputManager.isPressed("KeyM");
-    if (measureHeld && !this.measureWasHeld) {
+    if (this.inputManager.consumeKeyPress("KeyM")) {
       if (this.startMeasurement()) {
         this.audioManager?.play("measurement");
       }
     }
-    this.measureWasHeld = measureHeld;
     this.updateBlockInteraction();
     this.updateBridge(deltaTime, !this.torqueHazard.isBackspinning);
     this.updateTutorial();
@@ -384,10 +372,6 @@ export class IndustrialTurbinePitState {
       this.hypsometer,
       this.bridgeValidationOptions(),
     );
-    this.interactionWasHeld = false;
-    this.reverseWasHeld = false;
-    this.coilWasHeld = false;
-    this.measureWasHeld = false;
     this.updateHud();
     if (this.active) {
       this.levelScreen.focus();
@@ -468,7 +452,7 @@ export class IndustrialTurbinePitState {
       torqueWarning: torqueStatus,
       objective,
       instructions: this.tutorial?.currentStep?.instructions ??
-        "A/D MOVE · W/SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG BLOCKS",
+        "A/D MOVE · W/SPACE JUMP · E DRIVE · SHIFT+E REVERSE · F COIL · M SCAN · R RESTART · DRAG BLOCKS",
     };
   }
 
@@ -494,6 +478,19 @@ export class IndustrialTurbinePitState {
     }
 
     const pointerPosition = this.inputManager.getMousePosition();
+    this.hoveredBlock = this.draggedBlock
+      ? null
+      : [...this.polarityBlocks]
+          .reverse()
+          .find((block) => !block.selected && block.containsPoint(pointerPosition)) ??
+        null;
+    if (this.inputManager.canvas?.style) {
+      this.inputManager.canvas.style.cursor = this.draggedBlock
+        ? "grabbing"
+        : this.hoveredBlock
+          ? "grab"
+          : "";
+    }
     if (this.draggedBlock && this.inputManager.isPointerDown() && pointerPosition) {
       this.draggedBlock.dragTo(pointerPosition);
     }
@@ -553,7 +550,7 @@ export class IndustrialTurbinePitState {
       });
     }
     for (const block of this.polarityBlocks) {
-      block.render(draw);
+      block.render(draw, { hovered: block === this.hoveredBlock });
     }
     this.renderExit(draw);
     const statusText = this.bridgeState.reason === "measurement-required"

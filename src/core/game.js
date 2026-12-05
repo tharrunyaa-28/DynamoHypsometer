@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from "../config.js";
+import { MenuPageState } from "../ui/menu-page-state.js";
 import { AssetManager } from "./asset-manager.js";
 import { AudioManager } from "./audio-manager.js";
 import { GameLoop } from "./game-loop.js";
@@ -14,6 +15,7 @@ import {
   LevelCompleteState,
   PausedState,
 } from "../ui/navigation-states.js";
+import { ReturnMenuConfirmation } from "../ui/return-menu-confirmation.js";
 import { TitleScreenState } from "../ui/title-screen-state.js";
 import { GuidedStarterLevelState } from "../levels/guided-starter-level.js";
 import { IndustrialTurbinePitState } from "../levels/industrial-turbine-pit.js";
@@ -49,7 +51,7 @@ export class Game {
       environmentWarning: controls.environmentWarning,
       environmentNote: controls.environmentNote,
       backButton: controls.backButton,
-      onReturnToTitle: () => this.stateManager.changeTo("MAIN_MENU"),
+      onReturnToTitle: () => this.requestMainMenu(),
       inputManager: this.inputManager,
       audioManager: this.audioManager,
       gameplayHud: this.gameplayHud,
@@ -75,8 +77,28 @@ export class Game {
     this.titleScreenState = new TitleScreenState(controls, {
       onStartGame: (levelName) => this.startLevel(levelName),
       onLevelSelect: () => this.stateManager.changeTo("LEVEL_SELECT"),
+      onInstructions: () => this.stateManager.changeTo("INSTRUCTIONS"),
+      onControls: () => this.stateManager.changeTo("CONTROLS"),
       audioSettings: this.audioSettings,
       onAudioSettingsChange: () => this.audioManager.applySettings(),
+    });
+    this.instructionsScreenState = new MenuPageState({
+      screen: controls.instructionsScreen,
+      backButton: controls.instructionsBackButton,
+      titleScreen: controls.titleScreen,
+      onBack: () => {
+        this.titleScreenState.rememberFocus(controls.instructionsButton);
+        this.stateManager.changeTo("MAIN_MENU");
+      },
+    });
+    this.controlsScreenState = new MenuPageState({
+      screen: controls.controlsScreen,
+      backButton: controls.controlsBackButton,
+      titleScreen: controls.titleScreen,
+      onBack: () => {
+        this.titleScreenState.rememberFocus(controls.controlsButton);
+        this.stateManager.changeTo("MAIN_MENU");
+      },
     });
     this.levelSelectState = new LevelSelectState({
       screen: controls.levelSelectScreen,
@@ -104,7 +126,7 @@ export class Game {
       menuButton: controls.pauseMenuButton,
       playingState: this.playingState,
       audioManager: this.audioManager,
-      onMainMenu: () => this.stateManager.changeTo("MAIN_MENU"),
+      onMainMenu: () => this.requestMainMenu(),
     });
     this.levelCompleteState = new LevelCompleteState({
       dialog: controls.levelCompleteDialog,
@@ -119,7 +141,7 @@ export class Game {
       levelSelectScreen: controls.levelSelectScreen,
       pauseScreen: controls.pauseScreen,
       gameplayHud: this.gameplayHud,
-      onMainMenu: () => this.stateManager.changeTo("MAIN_MENU"),
+      onMainMenu: () => this.requestMainMenu(),
     });
     this.gameOverState = new GameOverState({
       dialog: controls.gameOverDialog,
@@ -131,25 +153,60 @@ export class Game {
       levelSelectScreen: controls.levelSelectScreen,
       pauseScreen: controls.pauseScreen,
       gameplayHud: this.gameplayHud,
-      onMainMenu: () => this.stateManager.changeTo("MAIN_MENU"),
+      onMainMenu: () => this.requestMainMenu(),
     });
 
+    this.returnMenuConfirmation = new ReturnMenuConfirmation({
+      dialog: controls.returnMenuDialog,
+      confirmButton: controls.confirmReturnMenuButton,
+      cancelButton: controls.cancelReturnMenuButton,
+    });
     this.stateManager.register("MAIN_MENU", this.titleScreenState);
     this.stateManager.register("LEVEL_SELECT", this.levelSelectState);
+    this.stateManager.register("INSTRUCTIONS", this.instructionsScreenState);
+    this.stateManager.register("CONTROLS", this.controlsScreenState);
     this.stateManager.register("PLAYING", this.playingState);
     this.stateManager.register("PAUSED", this.pausedState);
     this.stateManager.register("LEVEL_COMPLETE", this.levelCompleteState);
     this.stateManager.register("GAME_OVER", this.gameOverState);
     this.onGlobalKeyDown = (event) => {
-      if (event.code !== "Escape") {
+      if (this.returnMenuConfirmation.isOpen) {
+        if (event.code === "Escape") {
+          event.preventDefault();
+          this.returnMenuConfirmation.cancel();
+        }
         return;
       }
-      if (this.stateManager.currentName === "PLAYING") {
+      if (event.code === "Escape" && this.stateManager.currentName === "PLAYING") {
         event.preventDefault();
         this.playingState.pause();
-      } else if (this.stateManager.currentName === "PAUSED") {
+      } else if (event.code === "Escape" && this.stateManager.currentName === "PAUSED") {
         event.preventDefault();
         this.playingState.resume();
+      } else if (
+        event.code === "KeyR" &&
+        !event.repeat &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        ["PLAYING", "PAUSED"].includes(this.stateManager.currentName)
+      ) {
+        event.preventDefault();
+        this.playingState.restart();
+      }
+    };
+    this.onWindowBlur = () => {
+      this.inputManager.clear();
+      if (
+        this.stateManager.currentName === "PLAYING" &&
+        !this.returnMenuConfirmation.isOpen
+      ) {
+        this.playingState.pause();
+      }
+    };
+    this.onVisibilityChange = () => {
+      if (document.hidden) {
+        this.onWindowBlur();
       }
     };
     this.initialized = false;
@@ -166,6 +223,8 @@ export class Game {
 
     this.audioManager.attachTo(window);
     window.addEventListener("keydown", this.onGlobalKeyDown);
+    window.addEventListener("blur", this.onWindowBlur);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
     this.stateManager.changeTo("MAIN_MENU");
     this.gameLoop.start();
     this.initialized = true;
@@ -199,7 +258,32 @@ export class Game {
   }
 
   update(deltaTime, elapsedTime) {
+    if (this.returnMenuConfirmation.isOpen) {
+      return;
+    }
     this.stateManager.update(deltaTime, elapsedTime);
+  }
+
+  requestMainMenu() {
+    const wasPlaying = this.stateManager.currentName === "PLAYING";
+    return this.returnMenuConfirmation.request({
+      onOpen: () => {
+        this.inputManager.clear();
+        if (wasPlaying) {
+          this.audioManager.pauseGameplay();
+        }
+      },
+      onCancel: () => {
+        this.inputManager.clear();
+        if (wasPlaying) {
+          this.audioManager.resumeGameplay();
+        }
+      },
+      onConfirm: () => {
+        this.playingState.discardCurrentLevel();
+        this.stateManager.changeTo("MAIN_MENU");
+      },
+    });
   }
 
   render() {
@@ -214,7 +298,10 @@ export class Game {
     }
 
     window.removeEventListener("keydown", this.onGlobalKeyDown);
+    window.removeEventListener("blur", this.onWindowBlur);
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
     this.gameLoop.stop();
+    this.returnMenuConfirmation.dispose();
     this.stateManager.dispose();
     this.playingState.discardCurrentLevel(false);
     this.audioManager.dispose();

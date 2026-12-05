@@ -5,7 +5,11 @@ const startButton = document.querySelector("#start-button");
 const levelSelectButton = document.querySelector("#level-select-button");
 const menuActions = document.querySelector("#menu-actions");
 const instructionsButton = document.querySelector("#instructions-button");
-const instructionsPanel = document.querySelector("#instructions-panel");
+const instructionsScreen = document.querySelector("#instructions-screen");
+const instructionsBackButton = document.querySelector("#instructions-back-button");
+const controlsButton = document.querySelector("#controls-button");
+const controlsScreen = document.querySelector("#controls-screen");
+const controlsBackButton = document.querySelector("#controls-back-button");
 const screenMessage = document.querySelector("#screen-message");
 const titleScreen = document.querySelector("#title-screen");
 const levelScreen = document.querySelector("#level-screen");
@@ -35,6 +39,9 @@ const pauseMenuButton = document.querySelector("#pause-menu-button");
 const gameOverDialog = document.querySelector("#game-over-dialog");
 const retryButton = document.querySelector("#retry-button");
 const gameOverMenuButton = document.querySelector("#game-over-menu-button");
+const returnMenuDialog = document.querySelector("#return-menu-dialog");
+const confirmReturnMenuButton = document.querySelector("#confirm-return-menu-button");
+const cancelReturnMenuButton = document.querySelector("#cancel-return-menu-button");
 const audioSettingsButton = document.querySelector("#audio-settings-button");
 const audioSettingsPanel = document.querySelector("#audio-settings-panel");
 const muteAudioButton = document.querySelector("#mute-audio-button");
@@ -48,7 +55,11 @@ if (
   !(levelSelectButton instanceof HTMLButtonElement) ||
   !(menuActions instanceof HTMLElement) ||
   !(instructionsButton instanceof HTMLButtonElement) ||
-  !(instructionsPanel instanceof HTMLElement) ||
+  !(instructionsScreen instanceof HTMLElement) ||
+  !(instructionsBackButton instanceof HTMLButtonElement) ||
+  !(controlsButton instanceof HTMLButtonElement) ||
+  !(controlsScreen instanceof HTMLElement) ||
+  !(controlsBackButton instanceof HTMLButtonElement) ||
   !(screenMessage instanceof HTMLElement) ||
   !(titleScreen instanceof HTMLElement) ||
   !(levelScreen instanceof HTMLElement) ||
@@ -78,6 +89,9 @@ if (
   !(gameOverDialog instanceof HTMLDialogElement) ||
   !(retryButton instanceof HTMLButtonElement) ||
   !(gameOverMenuButton instanceof HTMLButtonElement) ||
+  !(returnMenuDialog instanceof HTMLDialogElement) ||
+  !(confirmReturnMenuButton instanceof HTMLButtonElement) ||
+  !(cancelReturnMenuButton instanceof HTMLButtonElement) ||
   !(audioSettingsButton instanceof HTMLButtonElement) ||
   !(audioSettingsPanel instanceof HTMLElement) ||
   !(muteAudioButton instanceof HTMLButtonElement) ||
@@ -96,7 +110,11 @@ const createGame = () => {
       levelSelectButton,
       menuActions,
       instructionsButton,
-      instructionsPanel,
+      instructionsScreen,
+      instructionsBackButton,
+      controlsButton,
+      controlsScreen,
+      controlsBackButton,
       screenMessage,
       titleScreen,
       levelScreen,
@@ -126,6 +144,9 @@ const createGame = () => {
       gameOverDialog,
       retryButton,
       gameOverMenuButton,
+      returnMenuDialog,
+      confirmReturnMenuButton,
+      cancelReturnMenuButton,
       audioSettingsButton,
       audioSettingsPanel,
       muteAudioButton,

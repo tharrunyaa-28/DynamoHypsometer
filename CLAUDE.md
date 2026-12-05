@@ -22,6 +22,9 @@ main-menu, level-select, playing, pause, level-complete, and Game Over states,
 with persistent level unlock progress. Game Over remains available without an
 automatic failure trigger.
 Phase 17 adds user-gesture-gated Web Audio and Canvas-based gameplay effects.
+Phase 18 adds keyboard/mouse UX polish, dedicated instructions and controls
+screens, restart and flywheel reversal shortcuts, menu-return confirmation, and
+safe focus-loss handling.
 Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
@@ -75,3 +78,6 @@ without gameplay updates, restart behavior, completion navigation, and that
 Game Over has no automatic trigger.
 For audio and effects, verify user-gesture activation, mute/volume controls,
 gameplay cues, pause/resume behavior, and graceful operation without Web Audio.
+For controls and UX, verify the instructions and controls screens and keyboard
+focus, R restart, Shift+E flywheel reversal, menu-return confirmation, scaled
+pointer hover/drag, browser focus-loss pause, and cleared input state.

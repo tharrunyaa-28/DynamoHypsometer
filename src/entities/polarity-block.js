@@ -199,13 +199,13 @@ export class PolarityBlock {
     return Boolean(other && POLARITIES.has(other.polarity) && this.polarity !== other.polarity);
   }
 
-  render(draw) {
+  render(draw, { hovered = false } = {}) {
     const positive = this.polarity === "positive";
     const accent = positive ? palette.electricBlue : palette.energyOrange;
     draw.rectangle(this.x, this.y, this.width, this.height, {
       fill: positive ? palette.deepBlue : "#713b20",
-      stroke: this.selected ? "#d3ff45" : accent,
-      lineWidth: this.selected ? 4 : 2,
+      stroke: this.selected || hovered ? "#d3ff45" : accent,
+      lineWidth: this.selected ? 4 : hovered ? 3 : 2,
     });
     draw.rectangle(this.x + 5, this.y + 7, this.width - 10, 4, {
       fill: accent,

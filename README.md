@@ -28,6 +28,9 @@ progress is saved locally; Game Over has no automatic trigger yet.
 Phase 17 adds synthesized Web Audio ambience and gameplay cues, accessible mute
 and volume controls, plus Canvas effects for machine operation, scanning,
 polarity, torque warnings, bridge formation, and victory.
+Phase 18 adds dedicated instructions and controls screens, keyboard restart and
+flywheel reversal bindings, confirmation before leaving a run, and focus-loss
+input cleanup.
 
 ## Run locally
 
@@ -53,10 +56,11 @@ Choose **Start Game** for the guided starter or **Level Select** for the guided
 starter, turbine-pit free play, or the unlocked Level 2 dual-target challenge.
 Level 2 unlocks after completing Level 1 and remains unlocked across visits.
 Both modes use **A/D** or **Left/Right Arrow** to move and **W**, **Up Arrow**,
-or **Space** to jump. Press **E** near the flywheel to start or stop it, **R**
-nearby to reverse its direction, and **F** near the coil to enable or disable
-charging. Energy accumulates only while the connected flywheel exceeds the
-coil's minimum operating speed. Press **M** to measure the configured west-deck
+or **Space** to jump. Press **E** near the flywheel to start or stop it,
+**Shift+E** nearby to reverse its direction, and **F** near the coil to enable
+or disable charging. Press **R** to restart the current level. Energy
+accumulates only while the connected flywheel exceeds the coil's minimum
+operating speed. Press **M** to measure the configured west-deck
 to upper-east-shelf elevation difference after charging the coil. Drag
 opposite-polarity blocks to the west/east terminals; the measurement must match
 both terminal elevations. Wait for bridge formation to finish before crossing.
@@ -74,10 +78,13 @@ own opposite-polarity blocks, and complete both bridges before heading to the
 exit. Its shorter safe windows require each scan to finish before the next
 torque warning.
 Press **Escape** to pause or resume; pause also offers restart and return to the
-main menu. A completed level offers restart, next-level navigation when
-available, and main-menu navigation. Game Over is registered for future use but
-does not currently trigger automatically. **Instructions** opens the
-title-screen field notes, and **Audio Settings** controls mute and master volume.
+main menu. Returning to the menu during a run asks for confirmation. Losing
+browser focus clears held input and pauses active gameplay. A completed level
+offers restart, next-level navigation when available, and main-menu navigation.
+Game Over is registered for future use but does not currently trigger
+automatically. **Instructions** opens the gameplay guide, **Controls** opens the
+full keyboard and mouse map, and **Audio Settings** controls mute and master
+volume.
 Audio is synthesized with Web Audio
 after a user gesture and does not require external audio files.
 Movement uses acceleration and friction; the explorer lands on platforms,

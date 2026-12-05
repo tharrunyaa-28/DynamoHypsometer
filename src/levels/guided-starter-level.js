@@ -12,7 +12,7 @@ export class GuidedStarterLevelState extends IndustrialTurbinePitState {
       levelName: "LEVEL 1 / GUIDED STARTER",
       subtitle: "CALM TUTORIAL ENVIRONMENT",
       warning: "TRAINING MODE / TORQUE HAZARDS DISABLED",
-      instructions: "A / D MOVE · W / SPACE JUMP · E DRIVE · F COIL · M SCAN · DRAG BLOCKS",
+      instructions: "A / D MOVE · W / SPACE JUMP · E DRIVE · SHIFT + E REVERSE · F COIL · M SCAN · R RESTART · DRAG BLOCKS",
       spawn,
       tutorial: createGuidedStarterTutorial(
         spawn.x,

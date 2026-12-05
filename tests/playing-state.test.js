@@ -25,12 +25,18 @@ test("PlayingState pauses updates without exiting the level and resumes its stat
     },
   };
   const inputManager = { clears: 0, clear() { this.clears += 1; } };
+  const levelScreen = {
+    hidden: true,
+    focus() {
+      this.focused = true;
+    },
+  };
   const playingState = new PlayingState({
     stateManager,
     levelStates: new Map([["guided-starter", level]]),
     inputManager,
     titleScreen: { hidden: false },
-    levelScreen: { hidden: true },
+    levelScreen,
     onLevelComplete() {},
   });
   stateManager.register("PLAYING", playingState);
@@ -49,6 +55,7 @@ test("PlayingState pauses updates without exiting the level and resumes its stat
   assert.equal(updates, 2);
   assert.equal(entries, 1);
   assert.equal(exits, 0);
+  assert.equal(levelScreen.focused, true);
 
   playingState.pause();
   playingState.restartFromPause();

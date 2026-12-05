@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { LevelSelectState } from "../src/ui/level-select-state.js";
-import { GameOverState, LevelCompleteState } from "../src/ui/navigation-states.js";
+import {
+  GameOverState,
+  LevelCompleteState,
+  PausedState,
+} from "../src/ui/navigation-states.js";
 
 function createElement() {
   const listeners = new Map();
@@ -44,6 +48,41 @@ function createElement() {
     },
   };
 }
+
+test("PausedState blocks the underlying gameplay controls until resumed", () => {
+  const screen = createElement();
+  const resumeButton = createElement();
+  const restartButton = createElement();
+  const menuButton = createElement();
+  const levelScreen = { inert: false };
+  const calls = [];
+  const state = new PausedState({
+    screen,
+    resumeButton,
+    restartButton,
+    menuButton,
+    playingState: {
+      levelScreen,
+      resume: () => calls.push("resume"),
+      restartFromPause() {},
+      discardCurrentLevel() {},
+    },
+    audioManager: {
+      pauseGameplay() {},
+      resumeGameplay() {},
+    },
+    onMainMenu() {},
+  });
+
+  state.enter();
+  assert.equal(levelScreen.inert, true);
+  assert.equal(resumeButton.focused, true);
+  resumeButton.click();
+  assert.deepEqual(calls, ["resume"]);
+  state.exit();
+  assert.equal(levelScreen.inert, false);
+  assert.equal(screen.hidden, true);
+});
 
 test("LevelSelectState reports progression and blocks locked levels", () => {
   const controls = {
