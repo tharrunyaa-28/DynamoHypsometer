@@ -44,6 +44,16 @@ test("Torque hazards announce, backspin, recover, and return to a safe window", 
   assert.equal(hazard.canStartMeasurement(2.5), true);
 });
 
+test("Torque hazards reject scans that cannot finish before the safe window closes", () => {
+  const { hazard } = createHazard();
+  hazard.update(hazard.safeDuration - 0.5);
+
+  assert.equal(hazard.state, "SAFE");
+  assert.equal(hazard.timeRemaining, 0.5);
+  assert.equal(hazard.canStartMeasurement(1), false);
+  assert.equal(hazard.canStartMeasurement(0.5), true);
+});
+
 test("Torque hazards interrupt scans and never create results while unsafe", () => {
   const { flywheel, hazard } = createHazard();
   const coil = new Coil({ flywheel });
@@ -117,4 +127,26 @@ test("Torque warnings render status and backspin feedback", () => {
   hazard.update(2);
   hazard.render(draw);
   assert.match(labels.at(-1).value, /BACKSPIN/);
+});
+
+test("Torque warnings render around the configured flywheel position", () => {
+  const flywheel = new Flywheel({ x: 123, y: 234, radius: 20 });
+  const hazard = new TorqueHazard({
+    flywheel,
+    interval: 10,
+    warningDuration: 2,
+    hazardDuration: 3,
+    recoveryDuration: 2,
+  });
+  const circles = [];
+  const draw = {
+    circle(x, y, radius) {
+      circles.push({ x, y, radius });
+    },
+    text() {},
+  };
+
+  hazard.update(hazard.safeDuration);
+  hazard.render(draw);
+  assert.deepEqual(circles[0], { x: 123, y: 234, radius: 35 });
 });

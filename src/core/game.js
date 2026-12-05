@@ -8,6 +8,7 @@ import { GameplayHud } from "../ui/gameplay-hud.js";
 import { TitleScreenState } from "../ui/title-screen-state.js";
 import { GuidedStarterLevelState } from "../levels/guided-starter-level.js";
 import { IndustrialTurbinePitState } from "../levels/industrial-turbine-pit.js";
+import { DualTargetSplitLaneState } from "../levels/dual-target-split-lane.js";
 
 export class Game {
   constructor({ canvas, controls }, config = GAME_CONFIG) {
@@ -44,6 +45,10 @@ export class Game {
     this.stateManager.register(
       "guided-starter",
       new GuidedStarterLevelState(levelControls),
+    );
+    this.stateManager.register(
+      "dual-target",
+      new DualTargetSplitLaneState(levelControls),
     );
     this.stateManager.register(
       "title-screen",

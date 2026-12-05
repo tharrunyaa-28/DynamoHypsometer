@@ -121,7 +121,7 @@ export class TorqueHazard {
     }
     return (
       !this.enabled ||
-      this.state === "SAFE"
+      (this.state === "SAFE" && this.timeRemaining >= scanDuration)
     );
   }
 
@@ -137,15 +137,14 @@ export class TorqueHazard {
       return;
     }
 
-    const x = GAME_CONFIG.environment.flywheel.x;
-    const y = GAME_CONFIG.environment.flywheel.y;
+    const { x, y, radius } = this.flywheel;
     const color =
       this.state === "BACKSPIN"
         ? palette.warningRed
         : this.state === "WARNING"
           ? palette.energyOrange
           : palette.electricBlue;
-    draw.circle(x, y, GAME_CONFIG.environment.flywheel.radius + 15, {
+    draw.circle(x, y, radius + 15, {
       stroke: color,
       lineWidth: this.state === "BACKSPIN" ? 4 : 2,
     });

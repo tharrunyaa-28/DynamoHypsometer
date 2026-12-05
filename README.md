@@ -20,6 +20,8 @@ Phase 13 adds a separate, live DOM HUD for player, machinery, measurement,
 bridge, hazard, and objective status. Phase 14 adds a calm, guided first level
 with progressive objectives, a measurement-gated bridge, a locked exit, and a
 completion screen; the original turbine pit remains available as free play.
+Phase 15 adds a faster split-lane challenge with two independent elevation
+scans, polarity pairs, measured bridges, and an exit gated on both routes.
 
 ## Run locally
 
@@ -34,14 +36,15 @@ HTTP server. The project has no package or runtime dependencies.
   rendering utilities
 - `src/entities/` — reusable player, machinery, polarity blocks, and bridge
 - `src/systems/` — reusable industrial environment rendering functions
-- `src/levels/` — free-play and guided level states, tutorial sequence, and platform layout
+- `src/levels/` — free-play, guided, and dual-target level states, tutorials, and platform layouts
 - `src/ui/` — title-screen interactions and gameplay HUD
 - `src/utils/` — shared collision and geometry helpers
 - `src/main.js` — application initialization and lifecycle cleanup
 - `assets/` — image and audio assets
 - `tests/` — architecture, environment, rendering, and player tests (`node --test`)
 
-Choose **Start Game** to select the guided starter or turbine-pit free play.
+Choose **Start Game** to select the guided starter, turbine-pit free play, or
+the Level 2 dual-target challenge.
 Both modes use **A/D** or **Left/Right Arrow** to move and **W**, **Up Arrow**,
 or **Space** to jump. Press **E** near the flywheel to start or stop it, **R**
 nearby to reverse its direction, and **F** near the coil to enable or disable
@@ -59,6 +62,10 @@ charging, measurement, bridge formation, and traversal. Torque hazards are
 disabled for training. The exit unlocks only after the required objectives are
 complete; reach it to finish the level. Turbine-pit free play retains the
 standard torque warnings and recovery behavior.
+In Level 2, measure the lower and upper targets separately, snap each target's
+own opposite-polarity blocks, and complete both bridges before heading to the
+exit. Its shorter safe windows require each scan to finish before the next
+torque warning.
 **Back to Title** returns to the title screen. **Instructions** opens the
 title-screen field notes.
 Movement uses acceleration and friction; the explorer lands on platforms,

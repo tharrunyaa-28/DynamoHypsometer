@@ -13,6 +13,7 @@ const gameplayHud = document.querySelector("#gameplay-hud");
 const levelSelection = document.querySelector("#level-selection");
 const guidedStartButton = document.querySelector("#guided-start-button");
 const turbinePitButton = document.querySelector("#turbine-pit-button");
+const dualTargetButton = document.querySelector("#dual-target-button");
 const levelSelectBackButton = document.querySelector("#level-select-back-button");
 const levelIndex = document.querySelector("#level-index");
 const levelHeading = document.querySelector("#level-heading");
@@ -37,6 +38,7 @@ if (
   !(levelSelection instanceof HTMLElement) ||
   !(guidedStartButton instanceof HTMLButtonElement) ||
   !(turbinePitButton instanceof HTMLButtonElement) ||
+  !(dualTargetButton instanceof HTMLButtonElement) ||
   !(levelSelectBackButton instanceof HTMLButtonElement) ||
   !(levelIndex instanceof HTMLElement) ||
   !(levelHeading instanceof HTMLElement) ||
@@ -66,6 +68,7 @@ const createGame = () => {
       levelSelection,
       guidedStartButton,
       turbinePitButton,
+      dualTargetButton,
       levelSelectBackButton,
       levelIndex,
       levelHeading,

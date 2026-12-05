@@ -117,3 +117,15 @@
 - [x] Disable torque hazards for the calm tutorial and require all objectives before unlocking the exit.
 - [x] Add a keyboard-accessible level-complete dialog with restart and title navigation.
 - [x] Verify the full level manually, training energy and measurement, bridge formation and crossing, exit gating, restart, responsive layout, and browser console.
+
+## Phase 15 — Level 2 Dual-Target Challenge
+
+- [x] Add an original split-lane level with independent lower and upper targets.
+- [x] Give each bridge its own measurement, polarity pair, elevation validation, and stability state.
+- [x] Require both bridges to be completed before unlocking the level exit.
+- [x] Add faster torque cycles and scans gated by the remaining safe-window duration.
+- [x] Preserve the guided starter and turbine-pit free-play routes.
+- [x] Verify independent targets, bridge completion, traversal, reset behavior, and safe-window timing with automated tests.
+- [x] Manually complete both scans, form both bridges, cross the split lane, and finish Level 2 in a browser.
+- [x] Verify responsive 16:9 rendering and no browser runtime errors.
+- [ ] Commit and push Phase 15 to `main`.

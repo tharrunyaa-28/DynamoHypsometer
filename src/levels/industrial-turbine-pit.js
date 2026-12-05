@@ -41,6 +41,22 @@ export class IndustrialTurbinePitState {
     spawn = layout.spawn,
     tutorial = null,
     torqueHazardConfig = GAME_CONFIG.environment.torqueHazard,
+    flywheelOptions = {},
+    coilOptions = {},
+    renderEnvironment = renderIndustrialTurbinePit,
+    exitEnabled = Boolean(tutorial),
+    exitConfig = layout.exit ?? {
+      x: 1138,
+      y: 456,
+      width: 50,
+      height: 68,
+      floorY: layout.platforms[1].y,
+    },
+    levelIndexLabel = tutorial
+      ? "LEVEL 01 /// GUIDED STARTER"
+      : "SECTOR 01 /// HYDRO STATION",
+    completionLabel = "SECTOR 01 / OBJECTIVES VERIFIED",
+    completionDescription = "The bridge is stable, the route is clear, and the turbine pit is secure.",
   }) {
     this.titleScreen = titleScreen;
     this.levelScreen = levelScreen;
@@ -58,14 +74,20 @@ export class IndustrialTurbinePitState {
     this.instructions = instructions;
     this.layout = layout;
     this.tutorial = tutorial;
+    this.renderEnvironment = renderEnvironment;
+    this.exitEnabled = exitEnabled;
+    this.exitConfig = exitConfig;
+    this.levelIndexLabel = levelIndexLabel;
+    this.completionLabel = completionLabel;
+    this.completionDescription = completionDescription;
     this.tutorialStartX = spawn.x;
     this.backButton = backButton;
     this.onReturnToTitle = onReturnToTitle;
     this.inputManager = inputManager;
     this.gameplayHud = gameplayHud;
     this.player = new Player(spawn);
-    this.flywheel = new Flywheel();
-    this.coil = new Coil({ flywheel: this.flywheel });
+    this.flywheel = new Flywheel(flywheelOptions);
+    this.coil = new Coil({ flywheel: this.flywheel, ...coilOptions });
     this.torqueHazard = new TorqueHazard({
       flywheel: this.flywheel,
       ...torqueHazardConfig,
@@ -124,13 +146,21 @@ export class IndustrialTurbinePitState {
   enter() {
     this.titleScreen.hidden = true;
     this.levelScreen.hidden = false;
-    this.levelIndex.textContent = this.tutorial
-      ? "LEVEL 01 /// GUIDED STARTER"
-      : "SECTOR 01 /// HYDRO STATION";
+    this.levelIndex.textContent = this.levelIndexLabel;
     this.levelHeading.textContent = this.levelName;
     this.environmentSubtitle.textContent = this.subtitle;
     this.environmentWarning.textContent = this.warning;
     this.environmentNote.textContent = this.instructions;
+    const completionLabel = this.levelCompleteDialog.querySelector(".panel-label");
+    const completionDescription = this.levelCompleteDialog.querySelector(
+      "#level-complete-description",
+    );
+    if (completionLabel) {
+      completionLabel.textContent = this.completionLabel;
+    }
+    if (completionDescription) {
+      completionDescription.textContent = this.completionDescription;
+    }
     this.restartLevel();
     if (this.active) {
       return;
@@ -154,12 +184,11 @@ export class IndustrialTurbinePitState {
       deltaTime,
       this.inputManager,
       this.layout.platforms,
-      this.bridge?.collisionSurfaces ?? [],
+      this.getCollisionSurfaces(),
     );
     this.flywheel.update(deltaTime);
     this.coil.update(deltaTime);
-    this.torqueHazard.interruptMeasurement(this.hypsometer);
-    this.hypsometer.update(deltaTime);
+    this.updateMeasurementSystems(deltaTime);
 
     const interactionHeld = this.inputManager.isPressed("KeyE");
     if (interactionHeld && !this.interactionWasHeld) {
@@ -181,13 +210,26 @@ export class IndustrialTurbinePitState {
 
     const measureHeld = this.inputManager.isPressed("KeyM");
     if (measureHeld && !this.measureWasHeld) {
-      this.hypsometer.startMeasurement();
+      this.startMeasurement();
     }
     this.measureWasHeld = measureHeld;
     this.updateBlockInteraction();
     this.updateBridge(deltaTime, !this.torqueHazard.isBackspinning);
     this.updateTutorial();
     this.updateHud();
+  }
+
+  getCollisionSurfaces() {
+    return this.bridge?.collisionSurfaces ?? [];
+  }
+
+  updateMeasurementSystems(deltaTime) {
+    this.torqueHazard.interruptMeasurement(this.hypsometer);
+    this.hypsometer.update(deltaTime);
+  }
+
+  startMeasurement() {
+    return this.hypsometer.startMeasurement();
   }
 
   updateBridge(deltaTime, safe) {
@@ -226,19 +268,22 @@ export class IndustrialTurbinePitState {
   }
 
   updateTutorial() {
-    if (!this.tutorial || this.tutorial.isComplete) {
-      return;
+    if (this.tutorial && !this.tutorial.isComplete) {
+      this.tutorial.update({
+        player: this.player,
+        flywheel: this.flywheel,
+        coil: this.coil,
+        hypsometer: this.hypsometer,
+        bridge: this.bridge,
+        atExit: this.isAtExit(),
+        exitUnlocked: this.exitUnlocked,
+      });
+      if (this.tutorial.isComplete) {
+        this.completeLevel();
+        return;
+      }
     }
-    this.tutorial.update({
-      player: this.player,
-      flywheel: this.flywheel,
-      coil: this.coil,
-      hypsometer: this.hypsometer,
-      bridge: this.bridge,
-      atExit: this.isAtExit(),
-      exitUnlocked: this.exitUnlocked,
-    });
-    if (this.tutorial.isComplete) {
+    if (this.exitEnabled && this.exitUnlocked && this.isAtExit()) {
       this.completeLevel();
     }
   }
@@ -251,16 +296,24 @@ export class IndustrialTurbinePitState {
   }
 
   isAtExit() {
+    const { x, y, width, floorY } = this.exitConfig;
     const playerFeet = this.player.y + this.player.height;
     return (
-      this.player.x + this.player.width > 1118 &&
-      this.player.x < 1200 &&
-      Math.abs(playerFeet - this.layout.platforms[1].y) <= 4
+      this.player.x + this.player.width > x &&
+      this.player.x < x + width &&
+      Math.abs(playerFeet - floorY) <= 4 &&
+      this.player.y + this.player.height >= y
     );
   }
 
   completeLevel() {
-    if (!this.tutorial?.isComplete || this.levelComplete) {
+    if (
+      !this.exitEnabled ||
+      (this.tutorial
+        ? !this.tutorial.isComplete
+        : !this.exitUnlocked) ||
+      this.levelComplete
+    ) {
       return;
     }
     this.levelComplete = true;
@@ -287,6 +340,7 @@ export class IndustrialTurbinePitState {
     this.draggedBlock = null;
     this.blockFeedback = "";
     this.tutorial?.reset();
+    this.resetAdditionalSystems();
     this.bridgeState = validateBridge(
       this.polarityBlocks,
       this.hypsometer,
@@ -301,6 +355,8 @@ export class IndustrialTurbinePitState {
       this.levelScreen.focus();
     }
   }
+
+  resetAdditionalSystems() {}
 
   getHudSnapshot() {
     const target = this.hypsometer.elevations.get(this.hypsometer.targetId);
@@ -431,90 +487,93 @@ export class IndustrialTurbinePitState {
   }
 
   render(renderer) {
-    renderIndustrialTurbinePit(renderer, (draw) => {
-      this.flywheel.render(draw);
-      this.torqueHazard.render(draw);
-      this.coil.render(draw);
-      this.hypsometer.render(draw);
-      this.bridge?.render(draw);
-      this.player.render(draw);
-      for (const point of this.layout.bridgeConnections) {
-        draw.circle(point.x, point.y, 10, {
-          fill: palette.deepCharcoal,
-          stroke: point.id === "west-terminal" ? palette.electricBlue : palette.energyOrange,
-          lineWidth: 3,
-        });
-        draw.line(point.x - 15, point.y, point.x + 15, point.y, {
-          color: palette.steelLight,
-          lineWidth: 2,
-        });
-        draw.text(point.id === "west-terminal" ? "WEST TERMINAL" : "EAST TERMINAL", point.x, point.y + 21, {
-          color: palette.steelLight,
-          font: "8px monospace",
-          align: "center",
-        });
-      }
-      for (const block of this.polarityBlocks) {
-        block.render(draw);
-      }
-      this.renderExit(draw);
-      const statusText = this.bridgeState.reason === "measurement-required"
-          ? "MEASURE THE ELEVATION DIFFERENCE FIRST"
-          : this.bridgeState.reason === "same-polarity"
-            ? "INVALID PAIR / OPPOSITE POLARITY REQUIRED"
-            : this.bridgeState.reason === "elevation-incompatible" ||
-                this.bridgeState.reason === "measurement-mismatch" ||
-                this.bridgeState.reason === "slope-too-steep"
-              ? "MEASUREMENT DOES NOT MATCH CONNECTION ELEVATIONS"
-              : this.blockFeedback || "DRAG POLARITY BLOCKS TO THE TERMINALS";
-      if (!this.bridge) {
-        draw.text(statusText, 640, 345, {
-          color: this.bridgeState.reason === "same-polarity"
-            ? palette.warningRed
-            : palette.energyOrange,
-          font: "9px monospace",
-          align: "center",
-        });
-      }
-      if (this.flywheel.canPlayerInteract(this.player)) {
-        draw.text("E / DRIVE    R / REVERSE", this.flywheel.x, this.flywheel.y - 54, {
-          color: "#d3ff45",
-          font: "9px monospace",
-          align: "center",
-        });
-      }
-      if (this.coil.canPlayerInteract(this.player)) {
-        draw.text("F / COIL", this.coil.x, this.coil.y - 48, {
-          color: "#27b9e8",
-          font: "9px monospace",
-          align: "center",
-        });
-      }
-      draw.text("M / MEASURE", 640, 326, {
+    this.renderEnvironment(renderer, (draw) => this.renderLevelActors(draw));
+  }
+
+  renderLevelActors(draw) {
+    this.flywheel.render(draw);
+    this.torqueHazard.render(draw);
+    this.coil.render(draw);
+    this.hypsometer.render(draw);
+    this.bridge?.render(draw);
+    this.player.render(draw);
+    for (const point of this.layout.bridgeConnections) {
+      draw.circle(point.x, point.y, 10, {
+        fill: palette.deepCharcoal,
+        stroke: point.id === "west-terminal" ? palette.electricBlue : palette.energyOrange,
+        lineWidth: 3,
+      });
+      draw.line(point.x - 15, point.y, point.x + 15, point.y, {
+        color: palette.steelLight,
+        lineWidth: 2,
+      });
+      draw.text(point.id === "west-terminal" ? "WEST TERMINAL" : "EAST TERMINAL", point.x, point.y + 21, {
+        color: palette.steelLight,
+        font: "8px monospace",
+        align: "center",
+      });
+    }
+    for (const block of this.polarityBlocks) {
+      block.render(draw);
+    }
+    this.renderExit(draw);
+    const statusText = this.bridgeState.reason === "measurement-required"
+        ? "MEASURE THE ELEVATION DIFFERENCE FIRST"
+        : this.bridgeState.reason === "same-polarity"
+          ? "INVALID PAIR / OPPOSITE POLARITY REQUIRED"
+          : this.bridgeState.reason === "elevation-incompatible" ||
+              this.bridgeState.reason === "measurement-mismatch" ||
+              this.bridgeState.reason === "slope-too-steep"
+            ? "MEASUREMENT DOES NOT MATCH CONNECTION ELEVATIONS"
+            : this.blockFeedback || "DRAG POLARITY BLOCKS TO THE TERMINALS";
+    if (!this.bridge) {
+      draw.text(statusText, 640, 345, {
+        color: this.bridgeState.reason === "same-polarity"
+          ? palette.warningRed
+          : palette.energyOrange,
+        font: "9px monospace",
+        align: "center",
+      });
+    }
+    if (this.flywheel.canPlayerInteract(this.player)) {
+      draw.text("E / DRIVE    R / REVERSE", this.flywheel.x, this.flywheel.y - 54, {
+        color: "#d3ff45",
+        font: "9px monospace",
+        align: "center",
+      });
+    }
+    if (this.coil.canPlayerInteract(this.player)) {
+      draw.text("F / COIL", this.coil.x, this.coil.y - 48, {
         color: "#27b9e8",
         font: "9px monospace",
         align: "center",
       });
+    }
+    draw.text("M / MEASURE", 640, 326, {
+      color: "#27b9e8",
+      font: "9px monospace",
+      align: "center",
     });
   }
 
   renderExit(draw) {
-    if (!this.tutorial) {
+    if (!this.exitEnabled) {
       return;
     }
+    const { x, y, width, height } = this.exitConfig;
     const color = this.exitUnlocked ? palette.electricBlue : palette.warningRed;
-    draw.rectangle(1138, 456, 50, 68, {
+    draw.rectangle(x, y, width, height, {
       fill: palette.deepCharcoal,
       stroke: color,
       lineWidth: 3,
     });
-    draw.rectangle(1146, 464, 34, 60, {
+    draw.rectangle(x + 8, y + 8, width - 16, height - 8, {
       fill: "#172126",
       stroke: palette.steel,
       lineWidth: 1,
     });
-    draw.circle(1172, 494, 3, { fill: color });
-    draw.text(this.exitUnlocked ? "EXIT / OPEN" : "EXIT / LOCKED", 1163, 447, {
+    draw.circle(x + width - 16, y + height / 2, 3, { fill: color });
+    draw.text(this.exitUnlocked ? "EXIT / OPEN" : "EXIT / LOCKED", x + width / 2, y - 9, {
       color,
       font: "9px monospace",
       align: "center",

@@ -18,6 +18,8 @@ export class Hypsometer {
     energyCost,
     scanDuration,
     canMeasure = () => true,
+    panel = { x: 408, y: 226, width: 464, height: 88 },
+    scanLine = { xStart: 342, xEnd: 900, yStart: 252, yEnd: 458 },
   }) {
     if (!coil || typeof coil.consume !== "function") {
       throw new TypeError("Hypsometer requires a coil that can consume energy.");
@@ -36,6 +38,18 @@ export class Hypsometer {
     }
     if (typeof canMeasure !== "function") {
       throw new TypeError("Hypsometer measurement gate must be a function.");
+    }
+    if (
+      !panel ||
+      !["x", "y", "width", "height"].every((key) => Number.isFinite(panel[key])) ||
+      panel.width <= 0 ||
+      panel.height <= 0 ||
+      !scanLine ||
+      !["xStart", "xEnd", "yStart", "yEnd"].every((key) =>
+        Number.isFinite(scanLine[key]),
+      )
+    ) {
+      throw new TypeError("Hypsometer display geometry must be finite and positive.");
     }
 
     this.elevations = new Map();
@@ -64,6 +78,8 @@ export class Hypsometer {
     this.energyCost = energyCost;
     this.scanDuration = scanDuration;
     this.canMeasure = canMeasure;
+    this.panel = { ...panel };
+    this.scanLine = { ...scanLine };
     this.results = [];
     this.reset();
   }
@@ -191,7 +207,7 @@ export class Hypsometer {
       this.activeMeasurement?.difference ??
       this.results.at(-1)?.differenceMeters ??
       this.calculateDifference(this.sourceId, this.targetId);
-    const panel = { x: 408, y: 226, width: 464, height: 88 };
+    const { panel } = this;
 
     draw.rectangle(panel.x, panel.y, panel.width, panel.height, {
       fill: palette.deepCharcoal,
@@ -247,8 +263,10 @@ export class Hypsometer {
     });
 
     if (this.activeMeasurement) {
-      const scanX = 342 + (900 - 342) * this.progress;
-      draw.line(scanX, 252, scanX, 458, {
+      const scanX =
+        this.scanLine.xStart +
+        (this.scanLine.xEnd - this.scanLine.xStart) * this.progress;
+      draw.line(scanX, this.scanLine.yStart, scanX, this.scanLine.yEnd, {
         color: palette.electricBlue,
         lineWidth: 2,
       });

@@ -45,6 +45,7 @@ function createState(onStart) {
       "levelSelection",
       "guidedStartButton",
       "turbinePitButton",
+      "dualTargetButton",
       "levelSelectBackButton",
     ].map((name) => [name, createElement()]),
   );
@@ -71,7 +72,9 @@ test("TitleScreenState provides a keyboard-ready level selector and restores men
 
   controls.startButton.click();
   controls.turbinePitButton.click();
-  assert.deepEqual(selectedLevels, ["turbine-pit"]);
+  controls.startButton.click();
+  controls.dualTargetButton.click();
+  assert.deepEqual(selectedLevels, ["turbine-pit", "dual-target"]);
   state.exit();
   state.enter();
   assert.equal(controls.startButton.focused, true);

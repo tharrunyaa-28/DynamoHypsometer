@@ -11,6 +11,7 @@ export class TitleScreenState {
       levelSelection,
       guidedStartButton,
       turbinePitButton,
+      dualTargetButton,
       levelSelectBackButton,
     },
     onStart,
@@ -25,6 +26,7 @@ export class TitleScreenState {
     this.levelSelection = levelSelection;
     this.guidedStartButton = guidedStartButton;
     this.turbinePitButton = turbinePitButton;
+    this.dualTargetButton = dualTargetButton;
     this.levelSelectBackButton = levelSelectBackButton;
     this.onStartGame = onStart;
     this.active = false;
@@ -32,6 +34,7 @@ export class TitleScreenState {
     this.onStart = () => this.showLevelSelection();
     this.onStartGuided = () => this.startLevel("guided-starter");
     this.onStartTurbinePit = () => this.startLevel("turbine-pit");
+    this.onStartDualTarget = () => this.startLevel("dual-target");
     this.onBackToMenu = () => this.showMenu();
     this.onToggleInstructions = () => this.toggleInstructions();
   }
@@ -52,6 +55,7 @@ export class TitleScreenState {
     this.startButton.addEventListener("click", this.onStart);
     this.guidedStartButton.addEventListener("click", this.onStartGuided);
     this.turbinePitButton.addEventListener("click", this.onStartTurbinePit);
+    this.dualTargetButton?.addEventListener("click", this.onStartDualTarget);
     this.levelSelectBackButton.addEventListener("click", this.onBackToMenu);
     this.instructionsButton.addEventListener("click", this.onToggleInstructions);
     this.active = true;
@@ -106,6 +110,7 @@ export class TitleScreenState {
     this.startButton.removeEventListener("click", this.onStart);
     this.guidedStartButton.removeEventListener("click", this.onStartGuided);
     this.turbinePitButton.removeEventListener("click", this.onStartTurbinePit);
+    this.dualTargetButton?.removeEventListener("click", this.onStartDualTarget);
     this.levelSelectBackButton.removeEventListener("click", this.onBackToMenu);
     this.instructionsButton.removeEventListener("click", this.onToggleInstructions);
     this.active = false;
