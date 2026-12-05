@@ -128,4 +128,4 @@
 - [x] Verify independent targets, bridge completion, traversal, reset behavior, and safe-window timing with automated tests.
 - [x] Manually complete both scans, form both bridges, cross the split lane, and finish Level 2 in a browser.
 - [x] Verify responsive 16:9 rendering and no browser runtime errors.
-- [ ] Commit and push Phase 15 to `main`.
+- [x] Commit and push Phase 15 to `main`.
