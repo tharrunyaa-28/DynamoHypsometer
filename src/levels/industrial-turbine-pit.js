@@ -1,4 +1,5 @@
 import { renderIndustrialTurbinePit } from "../systems/industrial-environment.js";
+import { Coil } from "../entities/coil.js";
 import { Flywheel } from "../entities/flywheel.js";
 import { Player } from "../entities/player.js";
 import { TURBINE_PIT_LAYOUT } from "./turbine-pit-layout.js";
@@ -12,9 +13,11 @@ export class IndustrialTurbinePitState {
     this.inputManager = inputManager;
     this.player = new Player(TURBINE_PIT_LAYOUT.spawn);
     this.flywheel = new Flywheel();
+    this.coil = new Coil({ flywheel: this.flywheel });
     this.active = false;
     this.interactionWasHeld = false;
     this.reverseWasHeld = false;
+    this.coilWasHeld = false;
     this.onBack = () => this.onReturnToTitle();
   }
 
@@ -23,8 +26,10 @@ export class IndustrialTurbinePitState {
     this.levelScreen.hidden = false;
     this.player.reset();
     this.flywheel.reset();
+    this.coil.reset();
     this.interactionWasHeld = false;
     this.reverseWasHeld = false;
+    this.coilWasHeld = false;
     if (this.active) {
       return;
     }
@@ -35,6 +40,7 @@ export class IndustrialTurbinePitState {
   update(deltaTime) {
     this.player.update(deltaTime, this.inputManager, TURBINE_PIT_LAYOUT.platforms);
     this.flywheel.update(deltaTime);
+    this.coil.update(deltaTime);
 
     const interactionHeld = this.inputManager.isPressed("KeyE");
     if (interactionHeld && !this.interactionWasHeld) {
@@ -47,15 +53,29 @@ export class IndustrialTurbinePitState {
       this.flywheel.reverse(this.player);
     }
     this.reverseWasHeld = reverseHeld;
+
+    const coilHeld = this.inputManager.isPressed("KeyF");
+    if (coilHeld && !this.coilWasHeld) {
+      this.coil.interact(this.player);
+    }
+    this.coilWasHeld = coilHeld;
   }
 
   render(renderer) {
     renderIndustrialTurbinePit(renderer, (draw) => {
       this.flywheel.render(draw);
+      this.coil.render(draw);
       this.player.render(draw);
       if (this.flywheel.canPlayerInteract(this.player)) {
         draw.text("E / DRIVE    R / REVERSE", this.flywheel.x, this.flywheel.y - 54, {
           color: "#d3ff45",
+          font: "9px monospace",
+          align: "center",
+        });
+      }
+      if (this.coil.canPlayerInteract(this.player)) {
+        draw.text("F / COIL", this.coil.x, this.coil.y - 48, {
+          color: "#27b9e8",
           font: "9px monospace",
           align: "center",
         });

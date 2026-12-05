@@ -57,3 +57,11 @@
 - [x] Animate angular velocity with acceleration, deceleration, and both rotation directions.
 - [x] Toggle operation with E and reverse with R when the player is within interaction range.
 - [x] Display rotational speed and verify rotation, range, activation, and speed changes.
+
+## Phase 08 — Coil Energy System
+
+- [x] Connect a reusable coil to flywheel angular speed.
+- [x] Gate charging by coil activation and minimum operating speed.
+- [x] Accumulate energy by rotational speed, enforce capacity, and prevent negative consumption.
+- [x] Show charging effects, stored energy, and insufficient-energy feedback.
+- [x] Verify generation, accumulation, consumption, capacity, and activation threshold.

@@ -8,8 +8,9 @@ adds Canvas drawing, layered rendering, and fixed-camera coordinate mapping;
 Phase 04 adds the hydroelectric turbine-pit environment; Phase 05 adds a player
 character with basic movement and jumping. Do not introduce additional gameplay
 or player mechanics beyond the current phase's scope. Phase 06 adds player
-physics and collision; Phase 07 adds an interactive flywheel. Implement later
-phase mechanics only when explicitly requested.
+physics and collision; Phase 07 adds an interactive flywheel; Phase 08 adds a
+connected energy coil. Implement later phase mechanics only when explicitly
+requested.
 
 ## Constraints
 
@@ -42,3 +43,5 @@ For player physics, also verify acceleration, friction, landing, platform side
 and underside collisions, double-jump prevention, fall detection, and respawn.
 For the flywheel, verify rotation, interaction distance, activation, direction
 changes, and displayed speed.
+For the coil, verify flywheel-linked generation, the minimum operating speed,
+capacity limits, energy consumption, and insufficient-energy feedback.

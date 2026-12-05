@@ -52,6 +52,15 @@ export const GAME_CONFIG = Object.freeze({
       acceleration: 2.2,
       deceleration: 3.2,
     }),
+    coil: Object.freeze({
+      x: 465,
+      y: 448,
+      radius: 30,
+      interactionDistance: 130,
+      minimumAngularVelocity: 1.2,
+      maximumGenerationRate: 18,
+      maximumEnergy: 100,
+    }),
   }),
 });
 
