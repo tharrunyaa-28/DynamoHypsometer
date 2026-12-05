@@ -1,4 +1,4 @@
-import { Game } from "./game.js";
+import { Game } from "./core/game.js";
 
 const canvas = document.querySelector("#game-canvas");
 const startButton = document.querySelector("#start-button");
@@ -16,15 +16,24 @@ if (
   throw new Error("The Dynamo Hypsometer title screen is missing required elements.");
 }
 
-new Game(canvas);
+const createGame = () => {
+  const game = new Game({
+    canvas,
+    controls: {
+      startButton,
+      instructionsButton,
+      instructionsPanel,
+      screenMessage,
+    },
+  });
+  game.initialize();
+  return game;
+};
 
-startButton.addEventListener("click", () => {
-  screenMessage.textContent = "GAMEPLAY WILL BE AVAILABLE IN A LATER PHASE";
-});
-
-instructionsButton.addEventListener("click", () => {
-  const isExpanded = instructionsButton.getAttribute("aria-expanded") === "true";
-  instructionsButton.setAttribute("aria-expanded", String(!isExpanded));
-  instructionsPanel.hidden = isExpanded;
-  screenMessage.textContent = isExpanded ? "A NEW SIGNAL AWAITS" : "FIELD NOTES OPEN";
+let game = createGame();
+window.addEventListener("pagehide", () => game.destroy());
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    game = createGame();
+  }
 });

@@ -1,0 +1,44 @@
+export class TitleScreenState {
+  constructor({ startButton, instructionsButton, instructionsPanel, screenMessage }) {
+    this.startButton = startButton;
+    this.instructionsButton = instructionsButton;
+    this.instructionsPanel = instructionsPanel;
+    this.screenMessage = screenMessage;
+    this.active = false;
+    this.onStart = () => {
+      this.screenMessage.textContent = "GAMEPLAY WILL BE AVAILABLE IN A LATER PHASE";
+    };
+    this.onToggleInstructions = () => this.toggleInstructions();
+  }
+
+  enter() {
+    if (this.active) {
+      return;
+    }
+
+    this.startButton.addEventListener("click", this.onStart);
+    this.instructionsButton.addEventListener("click", this.onToggleInstructions);
+    this.active = true;
+  }
+
+  toggleInstructions() {
+    const isExpanded = this.instructionsButton.getAttribute("aria-expanded") === "true";
+    this.instructionsButton.setAttribute("aria-expanded", String(!isExpanded));
+    this.instructionsPanel.hidden = isExpanded;
+    this.screenMessage.textContent = isExpanded ? "A NEW SIGNAL AWAITS" : "FIELD NOTES OPEN";
+  }
+
+  render(renderer) {
+    renderer.renderTitleBackground();
+  }
+
+  exit() {
+    if (!this.active) {
+      return;
+    }
+
+    this.startButton.removeEventListener("click", this.onStart);
+    this.instructionsButton.removeEventListener("click", this.onToggleInstructions);
+    this.active = false;
+  }
+}

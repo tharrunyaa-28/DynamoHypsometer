@@ -1,2 +1,22 @@
-export const CANVAS_WIDTH = 1280;
-export const CANVAS_HEIGHT = 720;
+export const GAME_CONFIG = Object.freeze({
+  canvas: Object.freeze({
+    width: 1280,
+    height: 720,
+    maxDevicePixelRatio: 2,
+  }),
+  loop: Object.freeze({
+    maxDeltaTime: 0.1,
+  }),
+  render: Object.freeze({
+    background: "#141c1d",
+    glowCenter: "rgba(90, 112, 91, 0.19)",
+    glowEdge: "rgba(12, 18, 19, 0)",
+    grid: "rgba(166, 185, 164, 0.055)",
+    gridSpacing: 64,
+    rings: "rgba(211, 255, 69, 0.16)",
+    reticle: "rgba(211, 255, 69, 0.55)",
+  }),
+});
+
+export const CANVAS_WIDTH = GAME_CONFIG.canvas.width;
+export const CANVAS_HEIGHT = GAME_CONFIG.canvas.height;
