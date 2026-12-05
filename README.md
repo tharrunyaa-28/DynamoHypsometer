@@ -8,7 +8,7 @@ Phase 03 adds reusable rendering and camera tools. Phase 04 adds an original
 hydroelectric turbine-pit environment; Phase 05 adds a Canvas-rendered explorer
 with basic platform movement and jumping. The project uses a logical 1280 × 720
 canvas. Phase 06 adds delta-time-based player physics, platform collision, and
-fall respawn; puzzle mechanics are not included.
+fall respawn. Phase 07 adds the interactive, configurable flywheel.
 
 ## Run locally
 
@@ -31,8 +31,9 @@ HTTP server. The project has no package or runtime dependencies.
 - `tests/` — architecture, environment, rendering, and player tests (`node --test`)
 
 **Start Game** opens the turbine pit. Use **A/D** or **Left/Right Arrow** to move
-and **W**, **Up Arrow**, or **Space** to jump. **Back to Title** returns to the
-title screen. **Instructions** opens the title-screen field notes.
+and **W**, **Up Arrow**, or **Space** to jump. Press **E** near the flywheel to
+start or stop it, and **R** nearby to reverse its direction. **Back to Title**
+returns to the title screen. **Instructions** opens the title-screen field notes.
 Movement uses acceleration and friction; the explorer lands on platforms,
 collides with their sides and undersides, and respawns after falling out of the
 level.

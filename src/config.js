@@ -43,6 +43,15 @@ export const GAME_CONFIG = Object.freeze({
       maxPhysicsStep: 1 / 120,
       fallMargin: 120,
     }),
+    flywheel: Object.freeze({
+      x: 344,
+      y: 472,
+      radius: 38,
+      interactionDistance: 125,
+      maximumAngularVelocity: 4.5,
+      acceleration: 2.2,
+      deceleration: 3.2,
+    }),
   }),
 });
 

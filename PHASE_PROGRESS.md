@@ -50,3 +50,10 @@
 - [x] Prevent double jumping and detect falling below the level.
 - [x] Respawn the player at the level start after falling.
 - [x] Verify movement, jumping, landing, collision, and respawn.
+
+## Phase 07 — Flywheel Mechanism
+
+- [x] Add a reusable, configurable flywheel with a mechanical rim, spokes, and axle.
+- [x] Animate angular velocity with acceleration, deceleration, and both rotation directions.
+- [x] Toggle operation with E and reverse with R when the player is within interaction range.
+- [x] Display rotational speed and verify rotation, range, activation, and speed changes.
