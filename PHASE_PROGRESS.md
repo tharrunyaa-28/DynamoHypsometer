@@ -26,3 +26,11 @@
 - [x] Preserve logical 1280 × 720 resolution and responsive 16:9 scaling.
 - [x] Add optional debug grid and avoid resetting unchanged Canvas backing dimensions.
 - [x] Verify drawing utilities, responsive ratio, pointer mapping, debug mode, and existing controls.
+
+## Phase 04 — Industrial Game Environment
+
+- [x] Create an original hydroelectric turbine-pit scene using Canvas artwork only.
+- [x] Add reusable machinery, metal platforms, vertical shafts, pressure tubes, pipes, warning indicators, and turbine structures.
+- [x] Apply the charcoal, steel, electric blue, energy orange, and warning red palette.
+- [x] Compose a static, single-screen environment level and preserve title-screen navigation.
+- [x] Verify environment rendering, geometry, visibility, responsive layout, and browser console.

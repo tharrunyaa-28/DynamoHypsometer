@@ -5,6 +5,7 @@ import { InputManager } from "./input-manager.js";
 import { Renderer } from "./renderer.js";
 import { StateManager } from "./state-manager.js";
 import { TitleScreenState } from "../ui/title-screen-state.js";
+import { IndustrialTurbinePitState } from "../levels/industrial-turbine-pit.js";
 
 export class Game {
   constructor({ canvas, controls }, config = GAME_CONFIG) {
@@ -17,7 +18,19 @@ export class Game {
       render: () => this.render(),
       maxDeltaTime: config.loop.maxDeltaTime,
     });
-    this.stateManager.register("title-screen", new TitleScreenState(controls));
+    this.stateManager.register(
+      "title-screen",
+      new TitleScreenState(controls, () => this.stateManager.changeTo("turbine-pit")),
+    );
+    this.stateManager.register(
+      "turbine-pit",
+      new IndustrialTurbinePitState({
+        titleScreen: controls.titleScreen,
+        levelScreen: controls.levelScreen,
+        backButton: controls.backButton,
+        onReturnToTitle: () => this.stateManager.changeTo("title-screen"),
+      }),
+    );
     this.initialized = false;
     this.destroyed = false;
   }

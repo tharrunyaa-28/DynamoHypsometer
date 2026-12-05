@@ -131,6 +131,100 @@ button {
   text-align: center;
 }
 
+.title-screen[hidden],
+.level-screen[hidden] {
+  display: none;
+}
+
+.level-screen {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.environment-header {
+  position: absolute;
+  top: 28px;
+  left: 44px;
+  padding-left: 13px;
+  border-left: 2px solid var(--accent);
+  text-align: left;
+  text-shadow: 0 2px 8px #000;
+}
+
+.environment-index,
+.environment-subtitle,
+.environment-warning,
+.environment-note {
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: 0.13em;
+}
+
+.environment-index {
+  color: #b7c3c4;
+}
+
+.environment-index span,
+.warning-divider,
+.environment-note span {
+  color: var(--accent);
+}
+
+.environment-header h2 {
+  margin: 5px 0 2px;
+  color: #f0f2ec;
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-size: 30px;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.environment-subtitle {
+  color: #85908a;
+  font-size: 8px;
+}
+
+.environment-warning {
+  position: absolute;
+  top: 31px;
+  right: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #91453d;
+  background: rgb(9 14 17 / 88%);
+  color: #f26a5d;
+  font-size: 9px;
+}
+
+.environment-warning > span:first-child {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e34a40;
+  box-shadow: 0 0 10px rgb(227 74 64 / 80%);
+}
+
+.environment-note {
+  position: absolute;
+  bottom: 28px;
+  left: 44px;
+  color: #a9b5b7;
+  font-size: 8px;
+}
+
+.back-button {
+  position: absolute;
+  right: 44px;
+  bottom: 24px;
+  min-width: 180px;
+  min-height: 40px;
+  pointer-events: auto;
+}
+
 .eyebrow,
 .edition,
 .screen-message,
@@ -309,6 +403,42 @@ h1 span {
     padding: 32px 12px;
   }
 
+  .environment-header {
+    top: 15px;
+    left: 18px;
+  }
+
+  .environment-header h2 {
+    font-size: 22px;
+  }
+
+  .environment-index {
+    font-size: 7px;
+  }
+
+  .environment-warning {
+    top: 16px;
+    right: 18px;
+    gap: 5px;
+    padding: 7px;
+    font-size: 7px;
+  }
+
+  .environment-note {
+    bottom: 18px;
+    left: 18px;
+    max-width: 48%;
+    font-size: 7px;
+  }
+
+  .back-button {
+    right: 18px;
+    bottom: 14px;
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+
   .eyebrow {
     margin-bottom: 7px;
     font-size: 7px;
@@ -355,11 +485,26 @@ h1 span {
   }
 }
 
+@media (max-width: 360px) {
+  .environment-header h2 {
+    font-size: 19px;
+  }
+
+  .environment-index {
+    font-size: 6px;
+  }
+
+  .environment-warning {
+    top: 68px;
+    right: auto;
+    left: 18px;
+  }
+}
+
 @media (max-height: 700px) and (min-width: 601px) {
   .game-shell {
     padding-top: 20px;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {

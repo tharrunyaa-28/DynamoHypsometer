@@ -19,7 +19,7 @@
         <p class="system-status"><span aria-hidden="true"></span> SYSTEM ONLINE</p>
       </header>
 
-      <section class="game-frame" aria-labelledby="game-title">
+      <section class="game-frame" aria-label="G1487 game display">
         <canvas
           class="game-canvas"
           id="game-canvas"
@@ -28,7 +28,7 @@
           aria-hidden="true"
         ></canvas>
 
-        <div class="title-screen">
+        <div class="title-screen" id="title-screen">
           <p class="eyebrow">OPTICAL RANGEFINDING UNIT <span>•</span> EST. 1487</p>
           <h1 id="game-title">DYNAMO<br><span>HYPSOMETER</span></h1>
           <p class="edition">G1487 <span>—</span> ARCADE PUZZLE</p>
@@ -59,13 +59,35 @@
           </div>
         </div>
 
+        <div
+          class="level-screen"
+          id="level-screen"
+          role="group"
+          aria-labelledby="level-heading"
+          hidden
+        >
+          <header class="environment-header">
+            <p class="environment-index">SECTOR 01 <span>///</span> HYDRO STATION</p>
+            <h2 id="level-heading">TURBINE PIT</h2>
+            <p class="environment-subtitle">INITIAL LEVEL ENVIRONMENT</p>
+          </header>
+          <p class="environment-warning" role="status">
+            <span aria-hidden="true"></span>
+            TURBINE LOCKOUT <span class="warning-divider">/</span> STANDBY
+          </p>
+          <p class="environment-note">STATIC ENVIRONMENT PREVIEW <span>·</span> NO GAMEPLAY</p>
+          <button class="button button-secondary back-button" id="back-button" type="button">
+            ← BACK TO TITLE
+          </button>
+        </div>
+
         <p class="frame-coordinate coordinate-top">DH // 01.00</p>
         <p class="frame-coordinate coordinate-bottom">1280 × 720 <span>·</span> REV 01</p>
       </section>
 
       <footer class="footer">
         <span>INSTRUMENT DIVISION <span class="footer-separator">/</span> G1487</span>
-        <span>PHASE 01 <span class="footer-separator">/</span> INITIALIZATION</span>
+        <span>PHASE 04 <span class="footer-separator">/</span> ENVIRONMENT</span>
       </footer>
     </main>
   </body>

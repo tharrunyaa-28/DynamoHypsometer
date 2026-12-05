@@ -1,17 +1,23 @@
 export class TitleScreenState {
-  constructor({ startButton, instructionsButton, instructionsPanel, screenMessage }) {
+  constructor(
+    { startButton, instructionsButton, instructionsPanel, screenMessage, titleScreen, levelScreen },
+    onStart,
+  ) {
     this.startButton = startButton;
     this.instructionsButton = instructionsButton;
     this.instructionsPanel = instructionsPanel;
     this.screenMessage = screenMessage;
+    this.titleScreen = titleScreen;
+    this.levelScreen = levelScreen;
+    this.onStartGame = onStart;
     this.active = false;
-    this.onStart = () => {
-      this.screenMessage.textContent = "GAMEPLAY WILL BE AVAILABLE IN A LATER PHASE";
-    };
+    this.onStart = () => this.onStartGame();
     this.onToggleInstructions = () => this.toggleInstructions();
   }
 
   enter() {
+    this.titleScreen.hidden = false;
+    this.levelScreen.hidden = true;
     if (this.active) {
       return;
     }

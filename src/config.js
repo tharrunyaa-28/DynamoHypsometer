@@ -19,6 +19,19 @@ export const GAME_CONFIG = Object.freeze({
     rings: "rgba(211, 255, 69, 0.16)",
     reticle: "rgba(211, 255, 69, 0.55)",
   }),
+  environment: Object.freeze({
+    palette: Object.freeze({
+      charcoal: "#111719",
+      deepCharcoal: "#090e11",
+      steel: "#687880",
+      steelLight: "#a9b5b7",
+      steelDark: "#344149",
+      electricBlue: "#27b9e8",
+      deepBlue: "#086b91",
+      energyOrange: "#ff963d",
+      warningRed: "#e34a40",
+    }),
+  }),
 });
 
 export const CANVAS_WIDTH = GAME_CONFIG.canvas.width;
