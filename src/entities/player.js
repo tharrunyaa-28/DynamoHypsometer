@@ -1,4 +1,9 @@
 import { GAME_CONFIG } from "../config.js";
+import {
+  horizontalOverlap,
+  rectanglesOverlap,
+  toCollisionRectangle,
+} from "../utils/collision.js";
 
 const { palette, player: playerConfig } = GAME_CONFIG.environment;
 const LEFT_KEYS = ["KeyA", "ArrowLeft"];
@@ -12,18 +17,46 @@ export class Player {
     width = playerConfig.width,
     height = playerConfig.height,
     movementSpeed = playerConfig.movementSpeed,
+    horizontalAcceleration = playerConfig.horizontalAcceleration,
+    friction = playerConfig.friction,
     jumpVelocity = playerConfig.jumpVelocity,
     gravity = playerConfig.gravity,
     maxFallSpeed = playerConfig.maxFallSpeed,
+    maxPhysicsStep = playerConfig.maxPhysicsStep,
+    fallMargin = playerConfig.fallMargin,
     bounds = GAME_CONFIG.canvas,
   }) {
-    const dimensions = { x, y, width, height, movementSpeed, jumpVelocity, gravity, maxFallSpeed };
+    const dimensions = {
+      x,
+      y,
+      width,
+      height,
+      movementSpeed,
+      horizontalAcceleration,
+      friction,
+      jumpVelocity,
+      gravity,
+      maxFallSpeed,
+      maxPhysicsStep,
+      fallMargin,
+    };
     for (const [name, value] of Object.entries(dimensions)) {
       if (!Number.isFinite(value)) {
         throw new TypeError(`Player ${name} must be a finite number.`);
       }
     }
-    if (width <= 0 || height <= 0 || movementSpeed < 0 || jumpVelocity <= 0 || gravity <= 0 || maxFallSpeed <= 0) {
+    if (
+      width <= 0 ||
+      height <= 0 ||
+      movementSpeed <= 0 ||
+      horizontalAcceleration <= 0 ||
+      friction < 0 ||
+      jumpVelocity <= 0 ||
+      gravity <= 0 ||
+      maxFallSpeed <= 0 ||
+      maxPhysicsStep <= 0 ||
+      fallMargin < 0
+    ) {
       throw new RangeError("Player dimensions and movement parameters must be positive.");
     }
     if (
@@ -44,9 +77,13 @@ export class Player {
     this.width = width;
     this.height = height;
     this.movementSpeed = movementSpeed;
+    this.horizontalAcceleration = horizontalAcceleration;
+    this.friction = friction;
     this.jumpVelocity = jumpVelocity;
     this.gravity = gravity;
     this.maxFallSpeed = maxFallSpeed;
+    this.maxPhysicsStep = maxPhysicsStep;
+    this.fallThreshold = bounds.height + fallMargin;
     this.bounds = bounds;
     this.reset();
   }
@@ -54,12 +91,14 @@ export class Player {
   reset() {
     this.x = this.spawn.x;
     this.y = this.spawn.y;
+    this.velocityX = 0;
     this.velocityY = 0;
     this.onGround = true;
     this.facingDirection = "right";
     this.state = "idle";
     this.animationTime = 0;
     this.jumpWasHeld = false;
+    this.respawnCount = 0;
   }
 
   update(deltaTime, input, platforms) {
@@ -70,81 +109,179 @@ export class Player {
       throw new TypeError("Player update requires an input manager and platform list.");
     }
 
+    const rectangles = platforms.map(toCollisionRectangle);
     const movingLeft = LEFT_KEYS.some((key) => input.isPressed(key));
     const movingRight = RIGHT_KEYS.some((key) => input.isPressed(key));
     const horizontalInput = Number(movingRight) - Number(movingLeft);
     const jumpHeld = JUMP_KEYS.some((key) => input.isPressed(key));
-    const jumpPressed = jumpHeld && !this.jumpWasHeld;
-    const previousBottom = this.y + this.height;
-
+    const jumpPressed = jumpHeld && !this.jumpWasHeld && this.onGround;
+    this.jumpWasHeld = jumpHeld;
     if (horizontalInput !== 0) {
       this.facingDirection = horizontalInput < 0 ? "left" : "right";
     }
-    this.x = Math.max(
-      0,
-      Math.min(
-        this.bounds.width - this.width,
-        this.x + horizontalInput * this.movementSpeed * deltaTime,
-      ),
-    );
-
-    if (jumpPressed && this.onGround) {
+    if (jumpPressed) {
       this.velocityY = -this.jumpVelocity;
       this.onGround = false;
     }
-    this.jumpWasHeld = jumpHeld;
 
-    if (this.onGround) {
-      const supportingPlatform = platforms.find(
-        (platform) =>
-          Math.abs(this.y + this.height - platform.y) <= 1.5 &&
-          this.overlapsPlatform(platform),
+    const stepCount = Math.max(1, Math.ceil(deltaTime / this.maxPhysicsStep));
+    const stepDelta = deltaTime / stepCount;
+    for (let step = 0; step < stepCount; step += 1) {
+      this.updateHorizontalVelocity(horizontalInput, stepDelta);
+      this.moveHorizontally(horizontalInput, stepDelta, rectangles);
+
+      if (this.onGround && this.hasGroundSupport(rectangles)) {
+        this.velocityY = 0;
+        continue;
+      }
+
+      this.onGround = false;
+      const previousY = this.y;
+      this.velocityY = Math.min(
+        this.velocityY + this.gravity * stepDelta,
+        this.maxFallSpeed,
       );
-      if (!supportingPlatform) {
-        this.onGround = false;
-      }
-    }
+      this.y += this.velocityY * stepDelta;
+      this.resolveVerticalCollision(previousY, rectangles);
 
-    if (!this.onGround) {
-      this.velocityY = Math.min(this.velocityY + this.gravity * deltaTime, this.maxFallSpeed);
-      this.y += this.velocityY * deltaTime;
-      if (this.velocityY >= 0) {
-        const landing = platforms
-          .filter(
-            (platform) =>
-              previousBottom <= platform.y &&
-              this.y + this.height >= platform.y &&
-              this.overlapsPlatform(platform),
-          )
-          .sort((left, right) => left.y - right.y)[0];
-        if (landing) {
-          this.y = landing.y - this.height;
-          this.velocityY = 0;
-          this.onGround = true;
-        }
+      if (this.y > this.fallThreshold) {
+        this.respawn();
+        this.jumpWasHeld = jumpHeld;
+        break;
       }
-    }
-
-    if (this.y < 0) {
-      this.y = 0;
-      this.velocityY = 0;
-    }
-    if (this.y + this.height >= this.bounds.height) {
-      this.y = this.bounds.height - this.height;
-      this.velocityY = 0;
-      this.onGround = true;
     }
 
     if (this.onGround) {
-      this.state = horizontalInput === 0 ? "idle" : "walking";
+      this.state = Math.abs(this.velocityX) < 0.5 ? "idle" : "walking";
     } else {
       this.state = this.velocityY < 0 ? "jumping" : "falling";
     }
     this.animationTime += deltaTime * (this.state === "walking" ? 9 : 2);
   }
 
-  overlapsPlatform(platform) {
-    return this.x + this.width > platform.x && this.x < platform.x + platform.width;
+  updateHorizontalVelocity(direction, deltaTime) {
+    if (direction === 0) {
+      const frictionStep = this.friction * deltaTime;
+      this.velocityX =
+        Math.abs(this.velocityX) <= frictionStep
+          ? 0
+          : this.velocityX - Math.sign(this.velocityX) * frictionStep;
+      return;
+    }
+
+    this.velocityX += direction * this.horizontalAcceleration * deltaTime;
+    this.velocityX = Math.max(
+      -this.movementSpeed,
+      Math.min(this.movementSpeed, this.velocityX),
+    );
+  }
+
+  moveHorizontally(direction, deltaTime, platforms) {
+    if (direction === 0 && this.velocityX === 0) {
+      return;
+    }
+
+    const previousX = this.x;
+    this.x = Math.max(
+      0,
+      Math.min(this.bounds.width - this.width, this.x + this.velocityX * deltaTime),
+    );
+    const movingRight = this.velocityX > 0;
+
+    for (const platform of platforms) {
+      const verticalOverlap =
+        this.y < platform.y + platform.height &&
+        this.y + this.height > platform.y;
+      if (!verticalOverlap) {
+        continue;
+      }
+
+      if (
+        movingRight &&
+        previousX + this.width <= platform.x &&
+        this.x + this.width > platform.x
+      ) {
+        this.x = platform.x - this.width;
+        this.velocityX = 0;
+      } else if (
+        !movingRight &&
+        this.velocityX < 0 &&
+        previousX >= platform.x + platform.width &&
+        this.x < platform.x + platform.width
+      ) {
+        this.x = platform.x + platform.width;
+        this.velocityX = 0;
+      }
+    }
+  }
+
+  resolveVerticalCollision(previousY, platforms) {
+    const previousBottom = previousY + this.height;
+    const currentBottom = this.y + this.height;
+    const previousTop = previousY;
+    const currentTop = this.y;
+
+    if (this.velocityY >= 0) {
+      const landing = platforms
+        .filter(
+          (platform) =>
+            previousBottom <= platform.y &&
+            currentBottom >= platform.y &&
+            horizontalOverlap(this, platform),
+        )
+        .sort((left, right) => left.y - right.y)[0];
+      if (landing) {
+        this.y = landing.y - this.height;
+        this.velocityY = 0;
+        this.onGround = true;
+        return;
+      }
+    } else {
+      const underside = platforms
+        .filter(
+          (platform) =>
+            previousTop >= platform.y + platform.height &&
+            currentTop <= platform.y + platform.height &&
+            horizontalOverlap(this, platform),
+        )
+        .sort((left, right) => right.y - left.y)[0];
+      if (underside) {
+        this.y = underside.y + underside.height;
+        this.velocityY = 0;
+      }
+    }
+
+    if (this.y < 0) {
+      this.y = 0;
+      this.velocityY = Math.max(0, this.velocityY);
+    }
+  }
+
+  hasGroundSupport(platforms) {
+    const playerBottom = this.y + this.height;
+    const feet = { x: this.x, y: playerBottom - 0.5, width: this.width, height: 1 };
+    return platforms.some((platform) => {
+      const topSurface = {
+        x: platform.x,
+        y: platform.y,
+        width: platform.width,
+        height: 1,
+      };
+      return Math.abs(playerBottom - platform.y) <= 0.5 && rectanglesOverlap(feet, topSurface);
+    });
+  }
+
+  respawn() {
+    this.x = this.spawn.x;
+    this.y = this.spawn.y;
+    this.velocityX = 0;
+    this.velocityY = 0;
+    this.onGround = true;
+    this.facingDirection = "right";
+    this.state = "idle";
+    this.animationTime = 0;
+    this.jumpWasHeld = false;
+    this.respawnCount += 1;
   }
 
   render(draw) {

@@ -7,7 +7,8 @@ establishes the title screen; Phase 02 adds modular core architecture; Phase 03
 adds Canvas drawing, layered rendering, and fixed-camera coordinate mapping;
 Phase 04 adds the hydroelectric turbine-pit environment; Phase 05 adds a player
 character with basic movement and jumping. Do not introduce additional gameplay
-or player mechanics beyond the current phase's scope.
+or player mechanics beyond the current phase's scope. Phase 06 adds player
+physics and collision; do not expand beyond those requested mechanics.
 
 ## Constraints
 
@@ -36,3 +37,5 @@ initialization, animation loop operation, module imports, title-screen controls,
 responsive 16:9 Canvas scaling, pointer coordinates, debug rendering, cleanup,
 environment geometry and visibility, player movement and state changes, and
 player rendering, responsive layout, and browser console before completing a phase.
+For player physics, also verify acceleration, friction, landing, platform side
+and underside collisions, double-jump prevention, fall detection, and respawn.

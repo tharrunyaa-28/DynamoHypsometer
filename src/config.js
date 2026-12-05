@@ -35,9 +35,13 @@ export const GAME_CONFIG = Object.freeze({
       width: 38,
       height: 58,
       movementSpeed: 240,
+      horizontalAcceleration: 1800,
+      friction: 2000,
       jumpVelocity: 600,
       gravity: 1650,
       maxFallSpeed: 900,
+      maxPhysicsStep: 1 / 120,
+      fallMargin: 120,
     }),
   }),
 });

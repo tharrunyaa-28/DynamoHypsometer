@@ -42,3 +42,11 @@
 - [x] Implement left/right movement, jumping input, gravity, and screen boundaries.
 - [x] Integrate player input and rendering with the turbine-pit level.
 - [x] Verify rendering, movement, facing, state changes, and input handling.
+
+## Phase 06 — Player Physics and Collision
+
+- [x] Implement delta-time-based horizontal acceleration, friction, gravity, and fall speed limits.
+- [x] Resolve player collisions with platform tops, sides, and undersides.
+- [x] Prevent double jumping and detect falling below the level.
+- [x] Respawn the player at the level start after falling.
+- [x] Verify movement, jumping, landing, collision, and respawn.
