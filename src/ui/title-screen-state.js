@@ -30,6 +30,8 @@ export class TitleScreenState {
 
   render(renderer) {
     renderer.renderTitleBackground();
+    renderer.renderWorld();
+    renderer.renderForeground();
   }
 
   exit() {

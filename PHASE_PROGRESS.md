@@ -17,3 +17,12 @@
 - [x] Centralize configuration and implement initialization and cleanup.
 - [x] Preserve the Phase 01 title screen without player physics.
 - [x] Verify module imports, loop execution, browser initialization, and console output.
+
+## Phase 03 — Canvas Rendering System
+
+- [x] Add reusable rectangle, circle, line, polygon, text, and sprite drawing utilities.
+- [x] Add background, camera-transformed world, and foreground rendering layers.
+- [x] Keep a single-screen camera and map browser pointer coordinates to logical Canvas space.
+- [x] Preserve logical 1280 × 720 resolution and responsive 16:9 scaling.
+- [x] Add optional debug grid and avoid resetting unchanged Canvas backing dimensions.
+- [x] Verify drawing utilities, responsive ratio, pointer mapping, debug mode, and existing controls.

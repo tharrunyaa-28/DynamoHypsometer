@@ -9,7 +9,7 @@ import { TitleScreenState } from "../ui/title-screen-state.js";
 export class Game {
   constructor({ canvas, controls }, config = GAME_CONFIG) {
     this.renderer = new Renderer(canvas, config);
-    this.inputManager = new InputManager();
+    this.inputManager = new InputManager(window, canvas, this.renderer.camera);
     this.assetManager = new AssetManager();
     this.stateManager = new StateManager();
     this.gameLoop = new GameLoop({
@@ -43,6 +43,7 @@ export class Game {
   render() {
     this.renderer.beginFrame();
     this.stateManager.render(this.renderer);
+    this.renderer.renderDebugOverlay();
   }
 
   destroy() {

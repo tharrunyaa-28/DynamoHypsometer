@@ -1,4 +1,6 @@
 import { GAME_CONFIG } from "../config.js";
+import { Camera } from "./camera.js";
+import { CanvasDraw } from "./canvas-draw.js";
 
 export class Renderer {
   constructor(canvas, config = GAME_CONFIG) {
@@ -9,6 +11,9 @@ export class Renderer {
       throw new Error("This browser does not support the Canvas 2D context.");
     }
 
+    this.camera = new Camera(config.canvas);
+    this.draw = new CanvasDraw(this.context);
+    this.debugGridEnabled = config.debug.grid;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas.parentElement ?? canvas);
     this.resize();
@@ -33,8 +38,64 @@ export class Renderer {
   beginFrame() {
     const { width, height } = this.config.canvas;
     this.context.clearRect(0, 0, width, height);
-    this.context.fillStyle = this.config.render.background;
-    this.context.fillRect(0, 0, width, height);
+    this.draw.rectangle(0, 0, width, height, { fill: this.config.render.background });
+  }
+
+  renderBackground(renderLayer = () => {}) {
+    this.renderLayer(renderLayer);
+  }
+
+  renderWorld(renderLayer = () => {}) {
+    this.renderLayer((draw, camera) => {
+      this.context.save();
+      try {
+        camera.apply(this.context);
+        renderLayer(draw, camera);
+      } finally {
+        this.context.restore();
+      }
+    });
+  }
+
+  renderForeground(renderLayer = () => {}) {
+    this.renderLayer(renderLayer);
+  }
+
+  renderLayer(renderLayer) {
+    if (typeof renderLayer !== "function") {
+      throw new TypeError("A render layer must be a function.");
+    }
+    this.context.save();
+    try {
+      renderLayer(this.draw, this.camera);
+    } finally {
+      this.context.restore();
+    }
+  }
+
+  setDebugGrid(enabled) {
+    this.debugGridEnabled = Boolean(enabled);
+  }
+
+  renderDebugOverlay() {
+    if (!this.debugGridEnabled) {
+      return;
+    }
+
+    const { width, height } = this.config.canvas;
+    const { gridSpacing } = this.config.render;
+    this.renderForeground((draw) => {
+      for (let x = 0; x <= width; x += gridSpacing) {
+        draw.line(x, 0, x, height, { color: "rgba(211, 255, 69, 0.22)" });
+      }
+      for (let y = 0; y <= height; y += gridSpacing) {
+        draw.line(0, y, width, y, { color: "rgba(211, 255, 69, 0.22)" });
+      }
+      draw.text(`${width} × ${height} DEBUG GRID`, 16, height - 16, {
+        color: "#d3ff45",
+        font: "12px monospace",
+      });
+    });
   }
 
   renderTitleBackground() {
@@ -44,39 +105,41 @@ export class Renderer {
     const centerX = width / 2;
     const centerY = height / 2;
 
-    const glow = context.createRadialGradient(centerX, centerY, 40, centerX, centerY, 650);
-    glow.addColorStop(0, render.glowCenter);
-    glow.addColorStop(1, render.glowEdge);
-    context.fillStyle = glow;
-    context.fillRect(0, 0, width, height);
+    this.renderBackground(() => {
+      const glow = context.createRadialGradient(centerX, centerY, 40, centerX, centerY, 650);
+      glow.addColorStop(0, render.glowCenter);
+      glow.addColorStop(1, render.glowEdge);
+      context.fillStyle = glow;
+      context.fillRect(0, 0, width, height);
 
-    context.lineWidth = 1;
-    context.strokeStyle = render.grid;
-    context.beginPath();
-    for (let x = 0; x <= width; x += render.gridSpacing) {
-      context.moveTo(x, 0);
-      context.lineTo(x, height);
-    }
-    for (let y = 0; y <= height; y += render.gridSpacing) {
-      context.moveTo(0, y);
-      context.lineTo(width, y);
-    }
-    context.stroke();
+      context.lineWidth = 1;
+      context.strokeStyle = render.grid;
+      context.beginPath();
+      for (let x = 0; x <= width; x += render.gridSpacing) {
+        context.moveTo(x, 0);
+        context.lineTo(x, height);
+      }
+      for (let y = 0; y <= height; y += render.gridSpacing) {
+        context.moveTo(0, y);
+        context.lineTo(width, y);
+      }
+      context.stroke();
 
-    context.strokeStyle = render.rings;
-    context.beginPath();
-    context.arc(centerX, centerY, 210, 0, Math.PI * 2);
-    context.arc(centerX, centerY, 218, 0, Math.PI * 2);
-    context.moveTo(centerX - 290, centerY);
-    context.lineTo(centerX + 290, centerY);
-    context.moveTo(centerX, centerY - 290);
-    context.lineTo(centerX, centerY + 290);
-    context.stroke();
+      context.strokeStyle = render.rings;
+      context.beginPath();
+      context.arc(centerX, centerY, 210, 0, Math.PI * 2);
+      context.arc(centerX, centerY, 218, 0, Math.PI * 2);
+      context.moveTo(centerX - 290, centerY);
+      context.lineTo(centerX + 290, centerY);
+      context.moveTo(centerX, centerY - 290);
+      context.lineTo(centerX, centerY + 290);
+      context.stroke();
 
-    context.strokeStyle = render.reticle;
-    context.lineWidth = 2;
-    this.drawReticle(centerX, centerY, 20);
-    this.drawCornerMarks();
+      context.strokeStyle = render.reticle;
+      context.lineWidth = 2;
+      this.drawReticle(centerX, centerY, 20);
+      this.drawCornerMarks();
+    });
   }
 
   drawReticle(centerX, centerY, radius) {

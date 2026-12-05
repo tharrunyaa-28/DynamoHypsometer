@@ -4,6 +4,9 @@ export const GAME_CONFIG = Object.freeze({
     height: 720,
     maxDevicePixelRatio: 2,
   }),
+  debug: Object.freeze({
+    grid: false,
+  }),
   loop: Object.freeze({
     maxDeltaTime: 0.1,
   }),

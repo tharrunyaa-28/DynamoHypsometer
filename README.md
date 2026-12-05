@@ -16,7 +16,8 @@ HTTP server. The project has no package or runtime dependencies.
 
 - `index.html`, `style.css` — accessible title screen and responsive layout
 - `src/config.js` — centralized display and loop configuration
-- `src/core/` — game controller, loop, input, assets, state, and rendering
+- `src/core/` — game controller, loop, input, assets, state, camera, and Canvas
+  rendering utilities
 - `src/ui/` — title-screen state and menu interactions
 - `src/entities/`, `src/systems/`, `src/levels/`, `src/utils/` — reserved module areas
 - `src/main.js` — application initialization and lifecycle cleanup
@@ -25,3 +26,5 @@ HTTP server. The project has no package or runtime dependencies.
 
 The **Start Game** button reports that gameplay is not yet available.
 **Instructions** opens a note explaining that controls will be introduced later.
+The renderer preserves a 16:9 display ratio, maps pointer coordinates to its
+logical canvas space, and exposes an opt-in debug grid via `renderer.setDebugGrid(true)`.
