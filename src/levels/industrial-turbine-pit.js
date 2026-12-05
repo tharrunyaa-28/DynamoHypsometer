@@ -7,12 +7,20 @@ import { PolarityBlock } from "../entities/polarity-block.js";
 import { Player } from "../entities/player.js";
 import { validateBridge } from "../systems/bridge-validation.js";
 import { Hypsometer } from "../systems/hypsometer.js";
+import { TorqueHazard } from "../systems/torque-hazard.js";
 import { TURBINE_PIT_LAYOUT } from "./turbine-pit-layout.js";
 
 const { palette } = GAME_CONFIG.environment;
 
 export class IndustrialTurbinePitState {
-  constructor({ titleScreen, levelScreen, backButton, onReturnToTitle, inputManager }) {
+  constructor({
+    titleScreen,
+    levelScreen,
+    backButton,
+    onReturnToTitle,
+    inputManager,
+    hazardConfig = GAME_CONFIG.environment.torqueHazard,
+  }) {
     this.titleScreen = titleScreen;
     this.levelScreen = levelScreen;
     this.backButton = backButton;
@@ -21,9 +29,15 @@ export class IndustrialTurbinePitState {
     this.player = new Player(TURBINE_PIT_LAYOUT.spawn);
     this.flywheel = new Flywheel();
     this.coil = new Coil({ flywheel: this.flywheel });
+    this.torqueHazard = new TorqueHazard({
+      flywheel: this.flywheel,
+      ...hazardConfig,
+    });
     this.hypsometer = new Hypsometer({
       coil: this.coil,
       ...TURBINE_PIT_LAYOUT.elevation,
+      canMeasure: () =>
+        this.torqueHazard.canStartMeasurement(TURBINE_PIT_LAYOUT.elevation.scanDuration),
     });
     this.bridge = null;
     this.completedBridgeObjectives = new Set();
@@ -61,6 +75,7 @@ export class IndustrialTurbinePitState {
     this.levelScreen.hidden = false;
     this.player.reset();
     this.flywheel.reset();
+    this.torqueHazard.reset();
     this.coil.reset();
     this.hypsometer.reset();
     this.bridge = null;
@@ -85,6 +100,7 @@ export class IndustrialTurbinePitState {
   }
 
   update(deltaTime) {
+    this.torqueHazard.update(deltaTime);
     this.player.update(
       deltaTime,
       this.inputManager,
@@ -93,6 +109,7 @@ export class IndustrialTurbinePitState {
     );
     this.flywheel.update(deltaTime);
     this.coil.update(deltaTime);
+    this.torqueHazard.interruptMeasurement(this.hypsometer);
     this.hypsometer.update(deltaTime);
 
     const interactionHeld = this.inputManager.isPressed("KeyE");
@@ -119,10 +136,10 @@ export class IndustrialTurbinePitState {
     }
     this.measureWasHeld = measureHeld;
     this.updateBlockInteraction();
-    this.updateBridge(deltaTime);
+    this.updateBridge(deltaTime, !this.torqueHazard.isBackspinning);
   }
 
-  updateBridge(deltaTime) {
+  updateBridge(deltaTime, safe) {
     this.bridgeState = validateBridge(
       this.polarityBlocks,
       this.hypsometer,
@@ -138,7 +155,7 @@ export class IndustrialTurbinePitState {
     if (!this.bridge) {
       return;
     }
-    this.bridge.update(deltaTime, { validated: this.bridgeState.valid });
+    this.bridge.update(deltaTime, { validated: this.bridgeState.valid, safe });
     if (this.bridge.isComplete) {
       this.completedBridgeObjectives.add(this.bridge.id);
     }
@@ -204,6 +221,7 @@ export class IndustrialTurbinePitState {
   render(renderer) {
     renderIndustrialTurbinePit(renderer, (draw) => {
       this.flywheel.render(draw);
+      this.torqueHazard.render(draw);
       this.coil.render(draw);
       this.hypsometer.render(draw);
       this.bridge?.render(draw);

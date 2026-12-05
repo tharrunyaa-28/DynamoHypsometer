@@ -66,6 +66,14 @@ export const GAME_CONFIG = Object.freeze({
       thickness: 20,
       maximumSlopeRatio: 1.5,
     }),
+    torqueHazard: Object.freeze({
+      enabled: true,
+      interval: 32,
+      warningDuration: 2,
+      hazardDuration: 3,
+      recoveryDuration: 3,
+      backspinRatio: 0.65,
+    }),
   }),
 });
 

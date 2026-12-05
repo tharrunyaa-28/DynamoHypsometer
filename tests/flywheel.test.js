@@ -46,6 +46,29 @@ test("Flywheel accelerates, reverses direction, and decelerates", () => {
   assert.equal(flywheel.revolutionsPerMinute, 0);
 });
 
+test("Flywheel backspins under torque and restores its commanded direction", () => {
+  const flywheel = new Flywheel({ x: 50, y: 40 });
+  flywheel.interact(nearbyPlayer);
+  for (let frame = 0; frame < 30; frame += 1) {
+    flywheel.update(0.1);
+  }
+  assert.ok(flywheel.angularVelocity > 0);
+
+  flywheel.setTorqueBackspin(true, 0.5);
+  for (let frame = 0; frame < 40; frame += 1) {
+    flywheel.update(0.1);
+  }
+  assert.equal(flywheel.torqueBackspin, true);
+  assert.ok(flywheel.angularVelocity < 0);
+
+  flywheel.setTorqueBackspin(false);
+  for (let frame = 0; frame < 40; frame += 1) {
+    flywheel.update(0.1);
+  }
+  assert.equal(flywheel.torqueBackspin, false);
+  assert.ok(flywheel.angularVelocity > 0);
+});
+
 test("Flywheel rendering rotates its eight spokes around the axle", () => {
   const calls = [];
   const context = {};

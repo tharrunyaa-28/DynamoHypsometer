@@ -13,6 +13,9 @@ connects an energy coil to flywheel speed. Phase 09 adds energy-gated elevation
 scanning and records successful measurement results. Phase 10 adds draggable,
 polarity-checked bridge blocks. Phase 11 forms a measured, opposite-polarity
 bridge with an animated stable state and player collision surface.
+Phase 12 adds configurable torque warnings, a temporary flywheel backspin, and
+measurement lockouts during unsafe windows; the bridge recovers when the
+machine returns to normal.
 
 ## Run locally
 
@@ -43,8 +46,10 @@ configured west-deck to upper-east-shelf elevation difference after charging
 the coil. Drag opposite-polarity blocks to the west/east terminals; the
 measurement must match both terminal elevations. Wait for bridge formation to
 finish before crossing. Incomplete or unstable bridges do not provide player
-collision. **Back to Title** returns to the title screen. **Instructions** opens
-the title-screen field notes.
+collision. Torque warnings precede a temporary backspin; wait for a safe window
+before starting a measurement. The machine and bridge recover automatically.
+**Back to Title** returns to the title screen. **Instructions** opens the
+title-screen field notes.
 Movement uses acceleration and friction; the explorer lands on platforms,
 collides with their sides and undersides, and respawns after falling out of the
 level.

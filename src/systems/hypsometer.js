@@ -17,6 +17,7 @@ export class Hypsometer {
     targetId,
     energyCost,
     scanDuration,
+    canMeasure = () => true,
   }) {
     if (!coil || typeof coil.consume !== "function") {
       throw new TypeError("Hypsometer requires a coil that can consume energy.");
@@ -32,6 +33,9 @@ export class Hypsometer {
     }
     if (!Array.isArray(points) || points.length < 2) {
       throw new TypeError("Hypsometer requires at least two elevation points.");
+    }
+    if (typeof canMeasure !== "function") {
+      throw new TypeError("Hypsometer measurement gate must be a function.");
     }
 
     this.elevations = new Map();
@@ -59,6 +63,7 @@ export class Hypsometer {
     this.targetId = targetId;
     this.energyCost = energyCost;
     this.scanDuration = scanDuration;
+    this.canMeasure = canMeasure;
     this.results = [];
     this.reset();
   }
@@ -98,6 +103,11 @@ export class Hypsometer {
       this.feedback = "Select two distinct, known elevation points.";
       return false;
     }
+    if (!this.canMeasure()) {
+      this.status = "UNSAFE MACHINE";
+      this.feedback = "Wait for a safe machine window before measuring.";
+      return false;
+    }
     if (!this.coil.consume(this.energyCost)) {
       this.status = "INSUFFICIENT ENERGY";
       this.feedback = "Charge the coil before measuring.";
@@ -114,6 +124,17 @@ export class Hypsometer {
     this.progress = 0;
     this.status = "SCANNING";
     this.feedback = "";
+    return true;
+  }
+
+  interruptMeasurement() {
+    if (!this.activeMeasurement) {
+      return false;
+    }
+    this.activeMeasurement = null;
+    this.progress = 0;
+    this.status = "INTERRUPTED";
+    this.feedback = "Torque interrupted the scan. Retry during a safe window.";
     return true;
   }
 
@@ -197,12 +218,19 @@ export class Hypsometer {
     const status =
       this.status === "SCANNING"
         ? `SCANNING ${Math.floor(this.progress * 100)}%`
-        : this.status === "INSUFFICIENT ENERGY" || this.status === "INVALID" || this.status === "BUSY"
+        : this.status === "INSUFFICIENT ENERGY" ||
+            this.status === "INVALID" ||
+            this.status === "BUSY" ||
+            this.status === "UNSAFE MACHINE" ||
+            this.status === "INTERRUPTED"
           ? this.status
           : `ΔH ${formatElevation(difference)}`;
     draw.text(status, panel.x + panel.width / 2, panel.y + 74, {
       color:
-        this.status === "INSUFFICIENT ENERGY" || this.status === "INVALID"
+        this.status === "INSUFFICIENT ENERGY" ||
+        this.status === "INVALID" ||
+        this.status === "UNSAFE MACHINE" ||
+        this.status === "INTERRUPTED"
           ? palette.warningRed
           : this.status === "SCANNING"
             ? palette.electricBlue

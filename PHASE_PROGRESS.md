@@ -92,3 +92,12 @@
 - [x] Provide slope collision only while stable and allow player traversal.
 - [x] Track bridge objectives and show stability feedback.
 - [x] Verify valid/invalid formation, collision gating, stability recovery, and player traversal.
+
+## Phase 12 — Backspin Torque Hazards
+
+- [x] Add per-level configurable safe, warning, backspin, and recovery intervals.
+- [x] Apply flywheel backspin and restore its normal commanded direction afterward.
+- [x] Add warning and hazard visuals; keep sounds optional when no audio asset exists.
+- [x] Gate scans to safe windows and interrupt an active scan if backspin begins.
+- [x] Temporarily mark formed bridges unstable and restore collision after recovery.
+- [x] Verify timing, warnings, backspin, interruption, recovery, and disabled hazards.

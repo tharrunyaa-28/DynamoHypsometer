@@ -22,6 +22,7 @@ export class Flywheel {
     maximumAngularVelocity = GAME_CONFIG.environment.flywheel.maximumAngularVelocity,
     acceleration = GAME_CONFIG.environment.flywheel.acceleration,
     deceleration = GAME_CONFIG.environment.flywheel.deceleration,
+    backspinRatio = GAME_CONFIG.environment.torqueHazard.backspinRatio,
   } = {}) {
     const values = {
       x,
@@ -31,6 +32,7 @@ export class Flywheel {
       maximumAngularVelocity,
       acceleration,
       deceleration,
+      backspinRatio,
     };
     for (const [name, value] of Object.entries(values)) {
       if (!Number.isFinite(value)) {
@@ -42,7 +44,9 @@ export class Flywheel {
       interactionDistance <= 0 ||
       maximumAngularVelocity <= 0 ||
       acceleration <= 0 ||
-      deceleration <= 0
+      deceleration <= 0 ||
+      backspinRatio <= 0 ||
+      backspinRatio > 1
     ) {
       throw new RangeError("Flywheel dimensions and rotation parameters must be positive.");
     }
@@ -56,6 +60,7 @@ export class Flywheel {
     this.angularVelocity = 0;
     this.direction = 1;
     this.active = false;
+    this.torqueBackspin = false;
   }
 
   get directionName() {
@@ -97,18 +102,32 @@ export class Flywheel {
     return true;
   }
 
+  setTorqueBackspin(enabled, ratio = this.backspinRatio) {
+    if (typeof enabled !== "boolean") {
+      throw new TypeError("Flywheel backspin state must be boolean.");
+    }
+    if (!Number.isFinite(ratio) || ratio <= 0 || ratio > 1) {
+      throw new RangeError("Flywheel backspin ratio must be greater than zero and at most one.");
+    }
+    this.torqueBackspin = enabled;
+    this.backspinRatio = ratio;
+  }
+
   update(deltaTime) {
     if (!Number.isFinite(deltaTime) || deltaTime < 0) {
       throw new RangeError("Flywheel deltaTime must be a non-negative finite number.");
     }
 
+    const intendedDirection = this.torqueBackspin ? -this.direction : this.direction;
     const targetVelocity = this.active
-      ? this.direction * this.maximumAngularVelocity
+      ? intendedDirection *
+        this.maximumAngularVelocity *
+        (this.torqueBackspin ? this.backspinRatio : 1)
       : 0;
     const reversing =
       this.active &&
       this.angularVelocity !== 0 &&
-      Math.sign(this.angularVelocity) !== this.direction;
+      Math.sign(this.angularVelocity) !== intendedDirection;
     const velocityTarget = reversing ? 0 : targetVelocity;
     const rate = this.active && !reversing ? this.acceleration : this.deceleration;
     this.angularVelocity = approach(this.angularVelocity, velocityTarget, rate * deltaTime);
@@ -159,7 +178,9 @@ export class Flywheel {
       align: "center",
     });
     draw.text(
-      `${Math.round(this.revolutionsPerMinute)} RPM  /  ${this.directionName}`,
+      `${Math.round(this.revolutionsPerMinute)} RPM  /  ${
+        this.torqueBackspin ? "BACKSPIN" : this.directionName
+      }`,
       x,
       y + radius + 30,
       {

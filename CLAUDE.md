@@ -12,6 +12,8 @@ physics and collision; Phase 07 adds an interactive flywheel; Phase 08 adds a
 connected energy coil; Phase 09 adds energy-gated hypsometer measurements;
 Phase 10 adds polarity blocks and measurement-gated bridge validation. Phase 11
 adds validated bridge formation, stability states, and walkable slope collision.
+Phase 12 adds configurable torque warnings, backspin hazards, and safe measurement
+windows with automatic recovery.
 Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
@@ -53,3 +55,5 @@ For polarity blocks, verify pointer selection and dragging, terminal snapping,
 collision rejection, opposite-polarity validation, and the measurement gate.
 For bridges, verify measurement/elevation compatibility, animated formation,
 stable-only collision, unstable recovery, and player traversal.
+For torque hazards, verify warning/hazard/recovery timing, flywheel backspin,
+measurement blocking/interruption, bridge instability, and reset safety.
