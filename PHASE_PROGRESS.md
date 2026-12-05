@@ -178,3 +178,10 @@
 - [x] Run final automated tests: 69 passed, 0 failed, 0 skipped.
 - [x] Commit and push the verified release documentation without force-pushing.
 - [ ] Do not create the `v1.0.0` tag until full manual completion of both levels is verified.
+
+## Website Publication
+
+- [x] Add a GitHub Pages Actions workflow to publish the static app on pushes to `main`.
+- [x] Document the expected Pages URL and setup steps in `README.md`.
+- [ ] Enable GitHub Pages in repository Settings with the **GitHub Actions** source; requires an authenticated repository maintainer.
+- [ ] Verify the first deployment and published site URL after Pages is enabled.

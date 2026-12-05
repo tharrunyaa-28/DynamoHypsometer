@@ -57,6 +57,18 @@ python -m http.server 8000
 Then open `http://localhost:8000/`. There is no production build command; the
 browser runs the JavaScript modules directly.
 
+## Publish on GitHub Pages
+
+The repository includes a GitHub Actions workflow that publishes the static
+site from `main`. To enable it once, open the repository's **Settings →
+Pages**, set **Build and deployment → Source** to **GitHub Actions**, and save.
+The deployment workflow then runs on each push to `main`; it can also be run
+manually from the repository's **Actions** tab.
+
+The expected site address is
+`https://tharrunyaa-28.github.io/DynamoHypsometer/`. The first deployment
+completes after GitHub Pages is enabled and the workflow succeeds.
+
 ## Controls
 
 ### Keyboard
