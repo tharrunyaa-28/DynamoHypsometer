@@ -4,6 +4,7 @@ import { GameLoop } from "./game-loop.js";
 import { InputManager } from "./input-manager.js";
 import { Renderer } from "./renderer.js";
 import { StateManager } from "./state-manager.js";
+import { GameplayHud } from "../ui/gameplay-hud.js";
 import { TitleScreenState } from "../ui/title-screen-state.js";
 import { IndustrialTurbinePitState } from "../levels/industrial-turbine-pit.js";
 
@@ -12,6 +13,7 @@ export class Game {
     this.renderer = new Renderer(canvas, config);
     this.inputManager = new InputManager(window, canvas, this.renderer.camera);
     this.assetManager = new AssetManager();
+    this.gameplayHud = new GameplayHud(controls.gameplayHud);
     this.stateManager = new StateManager();
     this.gameLoop = new GameLoop({
       update: (deltaTime, elapsedTime) => this.update(deltaTime, elapsedTime),
@@ -30,6 +32,7 @@ export class Game {
         backButton: controls.backButton,
         onReturnToTitle: () => this.stateManager.changeTo("title-screen"),
         inputManager: this.inputManager,
+        gameplayHud: this.gameplayHud,
       }),
     );
     this.initialized = false;
@@ -70,6 +73,7 @@ export class Game {
     this.inputManager.dispose();
     this.assetManager.dispose();
     this.renderer.dispose();
+    this.gameplayHud.hide();
     this.initialized = false;
     this.destroyed = true;
   }

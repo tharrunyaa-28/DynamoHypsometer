@@ -16,6 +16,8 @@ bridge with an animated stable state and player collision surface.
 Phase 12 adds configurable torque warnings, a temporary flywheel backspin, and
 measurement lockouts during unsafe windows; the bridge recovers when the
 machine returns to normal.
+Phase 13 adds a separate, live DOM HUD for player, machinery, measurement,
+bridge, hazard, and objective status.
 
 ## Run locally
 
@@ -31,7 +33,7 @@ HTTP server. The project has no package or runtime dependencies.
 - `src/entities/` — reusable player, machinery, polarity blocks, and bridge
 - `src/systems/` — reusable industrial environment rendering functions
 - `src/levels/` — turbine-pit state and shared platform layout
-- `src/ui/` — title-screen state and menu interactions
+- `src/ui/` — title-screen interactions and the gameplay HUD
 - `src/utils/` — shared collision and geometry helpers
 - `src/main.js` — application initialization and lifecycle cleanup
 - `assets/` — image and audio assets
@@ -46,8 +48,10 @@ configured west-deck to upper-east-shelf elevation difference after charging
 the coil. Drag opposite-polarity blocks to the west/east terminals; the
 measurement must match both terminal elevations. Wait for bridge formation to
 finish before crossing. Incomplete or unstable bridges do not provide player
-collision. Torque warnings precede a temporary backspin; wait for a safe window
-before starting a measurement. The machine and bridge recover automatically.
+collision. The separate HUD reports player, flywheel, coil, measurement, bridge,
+hazard, and objective status. Torque warnings precede a temporary backspin;
+wait for a safe window before starting a measurement. The machine and bridge
+recover automatically.
 **Back to Title** returns to the title screen. **Instructions** opens the
 title-screen field notes.
 Movement uses acceleration and friction; the explorer lands on platforms,

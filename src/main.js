@@ -8,6 +8,7 @@ const screenMessage = document.querySelector("#screen-message");
 const titleScreen = document.querySelector("#title-screen");
 const levelScreen = document.querySelector("#level-screen");
 const backButton = document.querySelector("#back-button");
+const gameplayHud = document.querySelector("#gameplay-hud");
 
 if (
   !(canvas instanceof HTMLCanvasElement) ||
@@ -17,7 +18,8 @@ if (
   !(screenMessage instanceof HTMLElement) ||
   !(titleScreen instanceof HTMLElement) ||
   !(levelScreen instanceof HTMLElement) ||
-  !(backButton instanceof HTMLButtonElement)
+  !(backButton instanceof HTMLButtonElement) ||
+  !(gameplayHud instanceof HTMLElement)
 ) {
   throw new Error("The Dynamo Hypsometer title screen is missing required elements.");
 }
@@ -33,6 +35,7 @@ const createGame = () => {
       titleScreen,
       levelScreen,
       backButton,
+      gameplayHud,
     },
   });
   game.initialize();

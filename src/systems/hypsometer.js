@@ -81,7 +81,14 @@ export class Hypsometer {
     if (!point) {
       throw new RangeError(`Unknown elevation point: ${pointId}`);
     }
-    return (this.datumY - point.worldY) * this.metersPerWorldUnit;
+    return this.calculateElevationAtWorldY(point.worldY);
+  }
+
+  calculateElevationAtWorldY(worldY) {
+    if (!Number.isFinite(worldY)) {
+      throw new TypeError("Hypsometer world elevation must be finite.");
+    }
+    return (this.datumY - worldY) * this.metersPerWorldUnit;
   }
 
   calculateDifference(sourceId, targetId) {

@@ -136,6 +136,93 @@ button {
   display: none;
 }
 
+.gameplay-hud[hidden] {
+  display: none;
+}
+
+.gameplay-hud {
+  position: absolute;
+  z-index: 2;
+  inset: 78px 18px 70px;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  color: #e8ece8;
+}
+
+.hud-row,
+.hud-footer {
+  display: grid;
+  gap: 6px;
+}
+
+.hud-primary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hud-measurement {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.hud-footer {
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.hud-card {
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid rgb(104 120 128 / 68%);
+  border-top-width: 2px;
+  background: rgb(9 14 17 / 91%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 28%);
+  text-shadow: 0 1px 3px #000;
+}
+
+.hud-card strong {
+  display: block;
+  overflow: hidden;
+  color: #edf1ed;
+  font-size: clamp(7px, 0.75vw, 10px);
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+
+.hud-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #a9b5b7;
+  font-size: clamp(6px, 0.62vw, 8px);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.hud-structure {
+  border-top-color: #89969a;
+}
+
+.hud-energy {
+  border-top-color: #27b9e8;
+}
+
+.hud-machinery {
+  border-top-color: #ff963d;
+}
+
+.hud-warning {
+  border-top-color: #e34a40;
+}
+
+.hud-objective {
+  border-top-color: #ff963d;
+}
+
+.hud-instructions {
+  border-top-color: #89969a;
+}
+
 .level-screen {
   position: absolute;
   z-index: 1;
@@ -430,6 +517,43 @@ h1 span {
     max-width: 52%;
     font-size: 7px;
     letter-spacing: 0.04em;
+  }
+
+  .gameplay-hud {
+    inset: 48px 6px 45px;
+    gap: 4px;
+  }
+
+  .hud-row,
+  .hud-footer {
+    gap: 3px;
+  }
+
+  .hud-primary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hud-measurement {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hud-card {
+    padding: 3px 4px;
+  }
+
+  .hud-card strong {
+    font-size: 6px;
+    line-height: 1.15;
+  }
+
+  .hud-label {
+    margin-bottom: 2px;
+    font-size: 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .hud-footer {
+    grid-template-columns: 1fr;
   }
 
   .back-button {

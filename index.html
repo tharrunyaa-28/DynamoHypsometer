@@ -83,13 +83,79 @@
           </button>
         </div>
 
+        <aside
+          class="gameplay-hud"
+          id="gameplay-hud"
+          aria-label="Gameplay status"
+          hidden
+        >
+          <div class="hud-row hud-primary">
+            <div class="hud-card hud-structure">
+              <span class="hud-label">CURRENT LEVEL</span>
+              <strong data-hud-value="level">—</strong>
+            </div>
+            <div class="hud-card hud-structure">
+              <span class="hud-label">PLAYER STATUS</span>
+              <strong data-hud-value="playerStatus">—</strong>
+            </div>
+            <div class="hud-card hud-machinery">
+              <span class="hud-label">FLYWHEEL</span>
+              <strong data-hud-value="flywheelSpeed">—</strong>
+            </div>
+            <div class="hud-card hud-energy">
+              <span class="hud-label">COIL ENERGY</span>
+              <strong data-hud-value="coilEnergy">—</strong>
+            </div>
+          </div>
+          <div class="hud-row hud-measurement">
+            <div class="hud-card hud-structure">
+              <span class="hud-label">CURRENT ELEVATION</span>
+              <strong data-hud-value="currentElevation">—</strong>
+            </div>
+            <div class="hud-card hud-structure">
+              <span class="hud-label">TARGET ELEVATION</span>
+              <strong data-hud-value="targetElevation">—</strong>
+            </div>
+            <div class="hud-card hud-machinery">
+              <span class="hud-label">MEASURED ΔH</span>
+              <strong data-hud-value="measuredDifference">—</strong>
+            </div>
+            <div class="hud-card hud-energy">
+              <span class="hud-label">SCAN PROGRESS</span>
+              <strong data-hud-value="measurementProgress">—</strong>
+            </div>
+            <div class="hud-card hud-energy">
+              <span class="hud-label">BRIDGE STABILITY</span>
+              <strong data-hud-value="bridgeStability">—</strong>
+            </div>
+            <div class="hud-card hud-structure">
+              <span class="hud-label">OBJECTIVES</span>
+              <strong data-hud-value="completedObjectives">—</strong>
+            </div>
+            <div class="hud-card hud-warning">
+              <span class="hud-label">TORQUE STATUS</span>
+              <strong data-hud-value="torqueWarning">—</strong>
+            </div>
+          </div>
+          <div class="hud-footer">
+            <div class="hud-card hud-objective">
+              <span class="hud-label">CURRENT OBJECTIVE</span>
+              <strong data-hud-value="objective" aria-live="polite">—</strong>
+            </div>
+            <div class="hud-card hud-instructions">
+              <span class="hud-label">INTERACTION INSTRUCTIONS</span>
+              <strong data-hud-value="instructions">—</strong>
+            </div>
+          </div>
+        </aside>
+
         <p class="frame-coordinate coordinate-top">DH // 01.00</p>
         <p class="frame-coordinate coordinate-bottom">1280 × 720 <span>·</span> REV 01</p>
       </section>
 
       <footer class="footer">
         <span>INSTRUMENT DIVISION <span class="footer-separator">/</span> G1487</span>
-        <span>PHASE 12 <span class="footer-separator">/</span> BACKSPIN TORQUE HAZARDS</span>
+        <span>PHASE 13 <span class="footer-separator">/</span> GAMEPLAY HUD</span>
       </footer>
     </main>
   </body>

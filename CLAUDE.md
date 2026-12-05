@@ -13,7 +13,8 @@ connected energy coil; Phase 09 adds energy-gated hypsometer measurements;
 Phase 10 adds polarity blocks and measurement-gated bridge validation. Phase 11
 adds validated bridge formation, stability states, and walkable slope collision.
 Phase 12 adds configurable torque warnings, backspin hazards, and safe measurement
-windows with automatic recovery.
+windows with automatic recovery. Phase 13 adds a DOM-based, real-time industrial
+HUD that remains separate from world rendering.
 Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
@@ -57,3 +58,5 @@ For bridges, verify measurement/elevation compatibility, animated formation,
 stable-only collision, unstable recovery, and player traversal.
 For torque hazards, verify warning/hazard/recovery timing, flywheel backspin,
 measurement blocking/interruption, bridge instability, and reset safety.
+For the gameplay HUD, verify all live state fields, DOM/world separation,
+readability, and compatibility with each level state.

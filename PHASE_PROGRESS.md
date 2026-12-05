@@ -101,3 +101,11 @@
 - [x] Gate scans to safe windows and interrupt an active scan if backspin begins.
 - [x] Temporarily mark formed bridges unstable and restore collision after recovery.
 - [x] Verify timing, warnings, backspin, interruption, recovery, and disabled hazards.
+
+## Phase 13 — Gameplay HUD
+
+- [x] Add a DOM HUD separate from Canvas world rendering.
+- [x] Display level, player, flywheel, coil, elevation, scan, bridge, objective, and torque status.
+- [x] Keep values synchronized with live level state and update objective instructions.
+- [x] Apply readable industrial styling with blue energy, orange machinery, red warnings, and grey structure.
+- [x] Verify snapshot rendering, missing-field errors, browser updates, and responsive presentation.

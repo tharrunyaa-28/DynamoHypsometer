@@ -12,6 +12,11 @@ import { TURBINE_PIT_LAYOUT } from "./turbine-pit-layout.js";
 
 const { palette } = GAME_CONFIG.environment;
 
+function formatMeters(value) {
+  const sign = value > 0 ? "+" : "";
+  return `${sign}${value.toFixed(1)} m`;
+}
+
 export class IndustrialTurbinePitState {
   constructor({
     titleScreen,
@@ -19,6 +24,7 @@ export class IndustrialTurbinePitState {
     backButton,
     onReturnToTitle,
     inputManager,
+    gameplayHud,
     hazardConfig = GAME_CONFIG.environment.torqueHazard,
   }) {
     this.titleScreen = titleScreen;
@@ -26,6 +32,7 @@ export class IndustrialTurbinePitState {
     this.backButton = backButton;
     this.onReturnToTitle = onReturnToTitle;
     this.inputManager = inputManager;
+    this.gameplayHud = gameplayHud;
     this.player = new Player(TURBINE_PIT_LAYOUT.spawn);
     this.flywheel = new Flywheel();
     this.coil = new Coil({ flywheel: this.flywheel });
@@ -92,6 +99,7 @@ export class IndustrialTurbinePitState {
     this.reverseWasHeld = false;
     this.coilWasHeld = false;
     this.measureWasHeld = false;
+    this.updateHud();
     if (this.active) {
       return;
     }
@@ -137,6 +145,7 @@ export class IndustrialTurbinePitState {
     this.measureWasHeld = measureHeld;
     this.updateBlockInteraction();
     this.updateBridge(deltaTime, !this.torqueHazard.isBackspinning);
+    this.updateHud();
   }
 
   updateBridge(deltaTime, safe) {
@@ -172,6 +181,76 @@ export class IndustrialTurbinePitState {
       targetConnection: target,
       maximumSlopeRatio: GAME_CONFIG.environment.bridge.maximumSlopeRatio,
     };
+  }
+
+  getHudSnapshot() {
+    const target = this.hypsometer.elevations.get(this.hypsometer.targetId);
+    const lastMeasurement = this.hypsometer.results.at(-1);
+    const bridgeStatus = this.bridge
+      ? `${this.bridge.state.toUpperCase()} / ${Math.floor(this.bridge.progress * 100)}%`
+      : "NOT FORMED";
+    const torqueStatus =
+      this.torqueHazard.state === "SAFE"
+        ? `SAFE / ${this.torqueHazard.timeRemaining.toFixed(1)} s`
+        : `${this.torqueHazard.state} / ${this.torqueHazard.timeRemaining.toFixed(1)} s`;
+    let objective = "Charge the coil and measure both elevations.";
+    if (
+      this.hypsometer.status === "UNSAFE MACHINE" ||
+      (
+        this.torqueHazard.enabled &&
+        !lastMeasurement &&
+        !this.hypsometer.activeMeasurement &&
+        this.torqueHazard.state !== "SAFE"
+      )
+    ) {
+      objective = "Wait for a safe torque window before measuring.";
+    } else if (this.hypsometer.activeMeasurement) {
+      objective = "Hold position while the elevation scan completes.";
+    } else if (this.bridge?.state === "forming") {
+      objective = "Wait for the bridge formation cycle to complete.";
+    } else if (this.bridge?.state === "unstable") {
+      objective = "Wait for the machine and bridge to stabilize.";
+    } else if (this.bridge?.isStable) {
+      objective = "Cross the stable bridge to the upper-east shelf.";
+    } else if (lastMeasurement) {
+      objective = "Snap opposite-polarity blocks to the marked terminals.";
+    }
+
+    return {
+      level: "TURBINE PIT",
+      playerStatus: `${this.player.state.toUpperCase()} / ${
+        this.player.onGround ? "GROUNDED" : "AIRBORNE"
+      }`,
+      flywheelSpeed: `${Math.round(this.flywheel.revolutionsPerMinute)} RPM / ${
+        this.flywheel.torqueBackspin ? "BACKSPIN" : this.flywheel.directionName
+      }`,
+      coilEnergy: `${Math.floor(this.coil.energy)} / ${this.coil.maximumEnergy} E / ${
+        this.coil.charging ? "CHARGING" : "STANDBY"
+      }`,
+      currentElevation: formatMeters(
+        this.hypsometer.calculateElevationAtWorldY(this.player.y + this.player.height),
+      ),
+      targetElevation: `${target.label} / ${formatMeters(
+        this.hypsometer.calculateElevation(this.hypsometer.targetId),
+      )}`,
+      measuredDifference: lastMeasurement
+        ? formatMeters(lastMeasurement.differenceMeters)
+        : "NOT MEASURED",
+      measurementProgress: `${this.hypsometer.status} / ${Math.floor(
+        this.hypsometer.progress * 100,
+      )}%`,
+      bridgeStability: this.bridge
+        ? `${bridgeStatus} / ${this.bridge.span.toFixed(0)} px`
+        : "NOT FORMED",
+      completedObjectives: `${this.completedBridgeObjectives.size} / 1 BRIDGE`,
+      torqueWarning: torqueStatus,
+      objective,
+      instructions: "A/D MOVE · W/SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG BLOCKS",
+    };
+  }
+
+  updateHud() {
+    this.gameplayHud?.update(this.getHudSnapshot());
   }
 
   updateBlockInteraction() {
@@ -288,6 +367,7 @@ export class IndustrialTurbinePitState {
   exit() {
     this.levelScreen.hidden = true;
     this.titleScreen.hidden = false;
+    this.gameplayHud?.hide();
     if (!this.active) {
       return;
     }
