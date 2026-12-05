@@ -15,31 +15,47 @@ function formatMeters(value) {
 }
 
 export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
-  constructor(controls) {
-    super({
-      ...controls,
-      layout: SPLIT_LANE_LAYOUT,
-      levelName: "LEVEL 2 / SPLIT-LANE CHALLENGE",
-      subtitle: "DUAL TARGET / INDEPENDENT MEASUREMENTS",
-      warning: "TORQUE CYCLE / MEASURE WITHIN SAFE WINDOWS",
-      instructions: "A / D MOVE · W / SPACE JUMP · E DRIVE · SHIFT + E REVERSE · F COIL · M SCAN · R RESTART · DRAG MATCHED BLOCKS",
-      renderEnvironment: renderSplitLaneEnvironment,
-      exitEnabled: true,
-      levelIndexLabel: "LEVEL 02 /// DUAL-TARGET CHALLENGE",
-      completionLabel: "SECTOR 02 / BOTH BRIDGES VERIFIED",
-      completionDescription: "Both measured routes are stable. The split-lane exit is secure.",
-      flywheelOptions: { x: 255, y: 500 },
-      coilOptions: { x: 360, y: 500 },
-      torqueHazardConfig: {
+  constructor(
+    controls,
+    {
+      layout = SPLIT_LANE_LAYOUT,
+      levelName = "LEVEL 2 / SPLIT-LANE CHALLENGE",
+      subtitle = "DUAL TARGET / INDEPENDENT MEASUREMENTS",
+      warning = "TORQUE CYCLE / MEASURE WITHIN SAFE WINDOWS",
+      instructions = "A / D MOVE · W / SPACE JUMP · E DRIVE · SHIFT + E REVERSE · F COIL · M SCAN · R RESTART · DRAG MATCHED BLOCKS",
+      renderEnvironment = renderSplitLaneEnvironment,
+      levelIndexLabel = "LEVEL 02 /// DUAL-TARGET CHALLENGE",
+      completionLabel = "SECTOR 02 / BOTH BRIDGES VERIFIED",
+      completionDescription = "Both measured routes are stable. The split-lane exit is secure.",
+      flywheelOptions = { x: 255, y: 500 },
+      coilOptions = { x: 360, y: 500 },
+      torqueHazardConfig = {
         ...GAME_CONFIG.environment.torqueHazard,
         interval: 24,
         warningDuration: 2,
         hazardDuration: 3,
         recoveryDuration: 2,
       },
+    } = {},
+  ) {
+    super({
+      ...controls,
+      layout,
+      levelName,
+      subtitle,
+      warning,
+      instructions,
+      renderEnvironment,
+      exitEnabled: true,
+      levelIndexLabel,
+      completionLabel,
+      completionDescription,
+      flywheelOptions,
+      coilOptions,
+      torqueHazardConfig,
     });
 
-    this.objectives = SPLIT_LANE_LAYOUT.bridgeObjectives.map((objective, index) => {
+    this.objectives = layout.bridgeObjectives.map((objective, index) => {
       const hypsometer = index === 0
         ? this.hypsometer
         : new Hypsometer({
@@ -146,7 +162,6 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
 
   getHudSnapshot() {
     const snapshot = super.getHudSnapshot();
-    const [first, second] = this.objectives;
     const measurementLabel = (objective) => {
       const result = objective.hypsometer.getSuccessfulMeasurement(
         objective.hypsometer.sourceId,
@@ -158,14 +173,19 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
       objective.bridge
         ? `${objective.label} ${objective.bridge.state.toUpperCase()} / ${Math.floor(objective.bridge.progress * 100)}%`
         : `${objective.label} NOT FORMED`;
+    const objectives = this.objectives;
+    const activeObjective = objectives.find(
+      ({ id }) => !this.completedBridgeObjectives.has(id),
+    ) ?? objectives.at(-1);
+    const displayedObjectives = objectives.length > 2
+      ? [activeObjective]
+      : objectives;
 
     let objectiveText;
-    if (this.completedBridgeObjectives.size === this.objectives.length) {
-      objectiveText = "Cross the completed upper lane and reach the unlocked exit.";
+    if (this.exitUnlocked) {
+      objectiveText = "Cross the completed route and reach the unlocked exit.";
     } else {
-      const next = this.objectives.find(({ id }) =>
-        !this.completedBridgeObjectives.has(id),
-      );
+      const next = activeObjective;
       const measurement = next.hypsometer.getSuccessfulMeasurement(
         next.hypsometer.sourceId,
         next.hypsometer.targetId,
@@ -190,15 +210,21 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
     return {
       ...snapshot,
       level: this.levelName,
-      targetElevation: this.objectives.map(({ hypsometer }) => {
+      targetElevation: displayedObjectives.map(({ hypsometer }) => {
         const target = hypsometer.elevations.get(hypsometer.targetId);
         return `${target.label} / ${formatMeters(
           hypsometer.calculateElevation(hypsometer.targetId),
         )}`;
       }).join(" · "),
-      measuredDifference: `${first.label}: ${measurementLabel(first)} · ${second.label}: ${measurementLabel(second)}`,
-      measurementProgress: `${first.hypsometer.status} ${Math.floor(first.hypsometer.progress * 100)}% · ${second.hypsometer.status} ${Math.floor(second.hypsometer.progress * 100)}%`,
-      bridgeStability: `${bridgeLabel(first)} · ${bridgeLabel(second)}`,
+      measuredDifference: displayedObjectives
+        .map((objective) => `${objective.label}: ${measurementLabel(objective)}`)
+        .join(" · "),
+      measurementProgress: displayedObjectives
+        .map(({ hypsometer }) =>
+          `${hypsometer.status} ${Math.floor(hypsometer.progress * 100)}%`,
+        )
+        .join(" · "),
+      bridgeStability: displayedObjectives.map(bridgeLabel).join(" · "),
       completedObjectives: `${this.completedBridgeObjectives.size} / ${this.objectives.length} BRIDGES`,
       objective: objectiveText,
       instructions: "A/D MOVE · SPACE JUMP · E DRIVE · SHIFT+E REVERSE · F COIL · M SCAN · R RESTART · DRAG BLOCKS",
@@ -261,6 +287,7 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
       align: "center",
     });
     for (const [index, objective] of this.objectives.entries()) {
+      const [source, target] = objective.connections;
       const status = objective.bridgeState.reason === "measurement-required"
         ? "MEASUREMENT REQUIRED"
         : objective.bridgeState.reason === "same-polarity"
@@ -268,7 +295,9 @@ export class DualTargetSplitLaneState extends IndustrialTurbinePitState {
           : objective.bridgeState.valid
             ? "VALIDATED"
             : "SNAP MATCHED BLOCKS";
-      draw.text(`${objective.label}: ${objective.bridge?.state.toUpperCase() ?? status}`, index === 0 ? 320 : 960, 310, {
+      const centerX = (source.x + target.x) / 2;
+      const statusY = Math.min(source.y, target.y) - 25;
+      draw.text(`${objective.label}: ${objective.bridge?.state.toUpperCase() ?? status}`, centerX, statusY, {
         color: objective.bridge?.isStable ? palette.electricBlue : palette.energyOrange,
         font: "8px monospace",
         align: "center",

@@ -1,5 +1,12 @@
 const STORAGE_KEY = "dynamo-hypsometer-progress-v1";
-const LEVEL_IDS = new Set(["guided-starter", "dual-target", "turbine-pit"]);
+const STORY_LEVELS = Object.freeze([
+  "guided-starter",
+  "dual-target",
+  "triple-cascade",
+  "pressure-maze",
+  "core-ascent",
+]);
+const LEVEL_IDS = new Set([...STORY_LEVELS, "turbine-pit"]);
 
 export class ProgressStore {
   constructor(storage = globalThis.localStorage) {
@@ -38,7 +45,15 @@ export class ProgressStore {
     if (!LEVEL_IDS.has(levelId)) {
       return false;
     }
-    return levelId !== "dual-target" || this.completedLevels.has("guided-starter");
+    if (levelId === "turbine-pit") {
+      return true;
+    }
+
+    const levelIndex = STORY_LEVELS.indexOf(levelId);
+    return (
+      levelIndex === 0 ||
+      this.completedLevels.has(STORY_LEVELS[levelIndex - 1])
+    );
   }
 
   isCompleted(levelId) {

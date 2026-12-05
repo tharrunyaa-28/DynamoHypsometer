@@ -149,13 +149,25 @@
           <p class="panel-label">MISSION ARCHIVE / ACCESS STATUS</p>
           <h2 id="level-select-heading">LEVEL SELECT</h2>
           <div class="navigation-actions">
-            <button class="button button-primary" id="guided-start-button" type="button">
-              <span>LEVEL 1 / GUIDED STARTER</span>
-              <small id="guided-status">UNLOCKED</small>
+            <button class="button button-primary story-level-button" id="guided-start-button" data-level-id="guided-starter" type="button">
+              <span class="level-title">LEVEL 1 / GUIDED STARTER</span>
+              <small class="level-status" id="guided-status" data-level-status>UNLOCKED</small>
             </button>
-            <button class="button button-secondary" id="dual-target-button" type="button">
-              <span>LEVEL 2 / DUAL-TARGET CHALLENGE</span>
-              <small id="dual-target-status">LOCKED</small>
+            <button class="button button-secondary story-level-button" id="dual-target-button" data-level-id="dual-target" type="button">
+              <span class="level-title">LEVEL 2 / DUAL-TARGET CHALLENGE</span>
+              <small class="level-status" id="dual-target-status" data-level-status>LOCKED</small>
+            </button>
+            <button class="button button-secondary story-level-button" id="triple-cascade-button" data-level-id="triple-cascade" type="button">
+              <span class="level-title">LEVEL 3 / TRIPLE CASCADE</span>
+              <small class="level-status" data-level-status>LOCKED</small>
+            </button>
+            <button class="button button-secondary story-level-button" id="pressure-maze-button" data-level-id="pressure-maze" type="button">
+              <span class="level-title">LEVEL 4 / PRESSURE MAZE</span>
+              <small class="level-status" data-level-status>LOCKED</small>
+            </button>
+            <button class="button button-secondary story-level-button" id="core-ascent-button" data-level-id="core-ascent" type="button">
+              <span class="level-title">LEVEL 5 / CORE ASCENT</span>
+              <small class="level-status" data-level-status>LOCKED</small>
             </button>
             <button class="button button-secondary" id="turbine-pit-button" type="button">
               TURBINE PIT / FREE PLAY
@@ -165,7 +177,7 @@
             </button>
           </div>
           <p class="screen-message" role="status" aria-live="polite">
-            LEVEL 2 UNLOCKS AFTER COMPLETING LEVEL 1
+            STORY LEVELS UNLOCK IN SEQUENCE AFTER COMPLETING THE PREVIOUS LEVEL
           </p>
         </section>
 
@@ -357,7 +369,7 @@
 
       <footer class="footer">
         <span>INSTRUMENT DIVISION <span class="footer-separator">/</span> G1487</span>
-        <span>PHASE 18 <span class="footer-separator">/</span> CONTROLS / UX</span>
+        <span>5 STORY LEVELS <span class="footer-separator">/</span> INDUSTRIAL PUZZLE</span>
       </footer>
     </main>
   </body>

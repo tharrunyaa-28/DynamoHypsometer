@@ -85,24 +85,34 @@ test("PausedState blocks the underlying gameplay controls until resumed", () => 
 });
 
 test("LevelSelectState reports progression and blocks locked levels", () => {
+  const storyLevels = [
+    ["guided-starter", "LEVEL 1 / GUIDED STARTER"],
+    ["dual-target", "LEVEL 2 / DUAL-TARGET CHALLENGE"],
+    ["triple-cascade", "LEVEL 3 / TRIPLE CASCADE"],
+    ["pressure-maze", "LEVEL 4 / PRESSURE MAZE"],
+    ["core-ascent", "LEVEL 5 / CORE ASCENT"],
+  ];
   const controls = {
     screen: createElement(),
     titleScreen: createElement(),
     levelScreen: createElement(),
     backButton: createElement(),
-    guidedStartButton: createElement(),
+    storyLevelButtons: storyLevels.map(([levelId, label]) => ({
+      levelId,
+      label,
+      button: createElement(),
+      status: createElement(),
+    })),
     turbinePitButton: createElement(),
-    dualTargetButton: createElement(),
-    guidedStatus: createElement(),
-    dualTargetStatus: createElement(),
   };
   const progress = {
-    completed: false,
+    completed: new Set(),
     isCompleted(level) {
-      return level === "guided-starter" && this.completed;
+      return this.completed.has(level);
     },
     isUnlocked(level) {
-      return level !== "dual-target" || this.completed;
+      const index = storyLevels.findIndex(([levelId]) => levelId === level);
+      return index === 0 || this.completed.has(storyLevels[index - 1][0]);
     },
   };
   const selectedLevels = [];
@@ -113,16 +123,18 @@ test("LevelSelectState reports progression and blocks locked levels", () => {
   });
 
   state.enter();
-  assert.equal(controls.dualTargetButton.disabled, true);
-  controls.dualTargetButton.click();
+  assert.equal(controls.storyLevelButtons[1].button.disabled, true);
+  assert.equal(controls.storyLevelButtons[2].status.textContent, "LOCKED");
+  controls.storyLevelButtons[2].button.click();
   assert.deepEqual(selectedLevels, []);
 
-  progress.completed = true;
+  progress.completed.add("guided-starter");
   state.updateProgressLabels();
-  assert.equal(controls.dualTargetButton.disabled, false);
-  assert.equal(controls.guidedStatus.textContent, "COMPLETE");
-  assert.equal(controls.dualTargetStatus.textContent, "UNLOCKED");
-  controls.dualTargetButton.click();
+  assert.equal(controls.storyLevelButtons[0].status.textContent, "COMPLETE");
+  assert.equal(controls.storyLevelButtons[1].button.disabled, false);
+  assert.equal(controls.storyLevelButtons[1].status.textContent, "UNLOCKED");
+  assert.equal(controls.storyLevelButtons[2].button.disabled, true);
+  controls.storyLevelButtons[1].button.click();
   assert.deepEqual(selectedLevels, ["dual-target"]);
   state.exit();
 });
@@ -175,6 +187,58 @@ test("LevelCompleteState presents objectives and routes to the unlocked next lev
 
   state.exit();
   assert.equal(dialog.open, false);
+});
+
+test("LevelCompleteState routes each completed story stage to the next stage", () => {
+  const storyLevels = [
+    "guided-starter",
+    "dual-target",
+    "triple-cascade",
+    "pressure-maze",
+    "core-ascent",
+  ];
+
+  for (let index = 0; index < storyLevels.length; index += 1) {
+    const completedLevel = storyLevels[index];
+    const nextLevel = storyLevels[index + 1];
+    const starts = [];
+    const levels = new Map(
+      storyLevels.map((level) => [
+        level,
+        { getHudSnapshot: () => ({ completedObjectives: "3 / 3 BRIDGES" }) },
+      ]),
+    );
+    const nextLevelButton = createElement();
+    const state = new LevelCompleteState({
+      dialog: createElement(),
+      restartButton: createElement(),
+      nextLevelButton,
+      mainMenuButton: createElement(),
+      objectiveSummary: createElement(),
+      progressStore: { isUnlocked: (level) => level === nextLevel },
+      playingState: {
+        levelStates: levels,
+        startLevel: (level) => starts.push(level),
+      },
+      titleScreen: createElement(),
+      levelScreen: createElement(),
+      levelSelectScreen: createElement(),
+      pauseScreen: createElement(),
+      gameplayHud: { hide() {} },
+      onMainMenu() {},
+    });
+
+    state.setCompletedLevel(completedLevel);
+    state.enter();
+    assert.equal(nextLevelButton.hidden, !nextLevel);
+    if (nextLevel) {
+      nextLevelButton.click();
+      assert.deepEqual(starts, [nextLevel]);
+    } else {
+      assert.deepEqual(starts, []);
+    }
+    state.exit();
+  }
 });
 
 test("GameOverState retries its selected level without relying on an automatic trigger", () => {

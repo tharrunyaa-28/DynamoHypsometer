@@ -12,9 +12,11 @@ logical resolution of 1280 × 720, scaled responsively at a 16:9 ratio.
 
 ## Objective
 
-Complete the guided starter level to unlock Level 2. In each challenge, power
-the hypsometer, measure the required elevations, form the matching bridge or
-bridges, and reach the unlocked exit.
+Complete each story level to unlock the next one, progressing from the guided
+starter through the five-span turbine core. In every challenge, power the
+hypsometer, measure the required elevations, form the matching bridges, and
+reach the unlocked exit. Existing Level 1 and Level 2 completion data remains
+valid.
 
 ## Technology
 
@@ -35,8 +37,8 @@ bridges, and reach the unlocked exit.
 - `src/entities/` — player, machinery, polarity blocks, and bridges
 - `src/systems/` — environment rendering, measurements, bridge validation, and
   torque hazards
-- `src/levels/` — turbine-pit free play, guided starter, dual-target level, and
-  their layouts/tutorials
+- `src/levels/` — turbine-pit free play, five sequential story levels, and their
+  layouts/tutorials
 - `src/ui/` — title/menu, level selection, navigation screens, and gameplay HUD
 - `src/utils/` — shared collision helpers
 - `assets/images/`, `assets/audio/` — reserved for optional game media; currently
@@ -100,6 +102,18 @@ the two elevation targets independently. Match each target with its own
 opposite-polarity block pair and stable bridge. Complete both routes before
 reaching the exit. Faster torque cycles create shorter safe measurement windows.
 
+**Level 3 — Triple Cascade:** Build three independently measured bridges across
+the alternating cascade decks. Ascending spans are higher than a normal jump,
+and torque windows tighten.
+
+**Level 4 — Pressure Maze:** Complete four separate measurement and bridge
+objectives. The decks alternate elevation, energy must be managed between scans,
+and pressure cycles arrive faster.
+
+**Level 5 — Core Ascent:** Form all five independently validated spans through
+the deep turbine core. Its higher bridge count, longer energy budget, and
+shortest torque safe windows make it the most demanding stage.
+
 **Turbine Pit — Free Play:** Select this mode from Level Select to practice the
 measurement and bridge mechanics with torque warnings and recovery.
 
@@ -122,7 +136,8 @@ node --test
 
 The suite covers elevation and energy calculations, player physics and
 collisions, polarity and bridge validation, torque transitions, objectives,
-navigation/progress, restart behavior, audio, and Canvas rendering.
+navigation/progress (including migration of existing saved completions),
+multi-bridge progression and reset behavior, audio, and Canvas rendering.
 
 ## Known limitations
 
@@ -130,6 +145,8 @@ navigation/progress, restart behavior, audio, and Canvas rendering.
   trigger is configured.
 - Full manual playthroughs of both levels were not part of the final release
   verification; see the Phase 19 test report and progress checklist.
+- Levels 3–5 have automated progression, measurement, bridge, reset, and route
+  checks; full manual browser playthroughs remain to be verified.
 - No production bundler/build or external asset pipeline is configured.
 - The game uses procedural Canvas artwork and synthesized Web Audio rather than
   external image/audio files.

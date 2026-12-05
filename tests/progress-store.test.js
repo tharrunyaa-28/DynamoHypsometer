@@ -14,17 +14,53 @@ class MemoryStorage {
   }
 }
 
-test("ProgressStore unlocks Level 2 after Level 1 and persists completions", () => {
+test("ProgressStore unlocks story levels sequentially and persists completions", () => {
   const storage = new MemoryStorage();
-  const progress = new ProgressStore(storage);
+  let progress = new ProgressStore(storage);
+  const storyLevels = [
+    "guided-starter",
+    "dual-target",
+    "triple-cascade",
+    "pressure-maze",
+    "core-ascent",
+  ];
 
   assert.equal(progress.isUnlocked("guided-starter"), true);
   assert.equal(progress.isUnlocked("dual-target"), false);
-  progress.markCompleted("guided-starter");
+  assert.equal(progress.isUnlocked("triple-cascade"), false);
+  assert.equal(progress.isUnlocked("pressure-maze"), false);
+  assert.equal(progress.isUnlocked("core-ascent"), false);
 
-  const reloadedProgress = new ProgressStore(storage);
-  assert.equal(reloadedProgress.isCompleted("guided-starter"), true);
-  assert.equal(reloadedProgress.isUnlocked("dual-target"), true);
+  for (let index = 0; index < storyLevels.length; index += 1) {
+    progress.markCompleted(storyLevels[index]);
+    progress = new ProgressStore(storage);
+    assert.equal(progress.isCompleted(storyLevels[index]), true);
+    assert.equal(
+      progress.isUnlocked(storyLevels[index + 1] ?? "turbine-pit"),
+      true,
+    );
+    if (storyLevels[index + 1]) {
+      assert.equal(progress.isUnlocked(storyLevels[index + 1]), true);
+    }
+    if (storyLevels[index + 2]) {
+      assert.equal(progress.isUnlocked(storyLevels[index + 2]), false);
+    }
+  }
+  assert.equal(progress.isUnlocked("turbine-pit"), true);
+});
+
+test("ProgressStore accepts existing Level 1 and Level 2 saved progress", () => {
+  const storage = new MemoryStorage();
+  storage.setItem(
+    "dynamo-hypsometer-progress-v1",
+    JSON.stringify({ completedLevels: ["guided-starter", "dual-target"] }),
+  );
+  const progress = new ProgressStore(storage);
+
+  assert.equal(progress.isCompleted("guided-starter"), true);
+  assert.equal(progress.isCompleted("dual-target"), true);
+  assert.equal(progress.isUnlocked("triple-cascade"), true);
+  assert.equal(progress.isUnlocked("pressure-maze"), false);
 });
 
 test("ProgressStore rejects invalid saved progress and unknown completions", () => {

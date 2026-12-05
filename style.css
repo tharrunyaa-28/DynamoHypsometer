@@ -301,6 +301,12 @@ button {
   padding-top: clamp(24px, 5vh, 44px);
 }
 
+.level-select-screen {
+  overflow-y: auto;
+  justify-content: flex-start;
+  padding: clamp(22px, 4vh, 36px) 18px 24px;
+}
+
 .instructions-screen {
   overflow-y: auto;
   justify-content: flex-start;

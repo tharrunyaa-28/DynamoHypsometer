@@ -1,5 +1,8 @@
 const NEXT_LEVEL = new Map([
   ["guided-starter", "dual-target"],
+  ["dual-target", "triple-cascade"],
+  ["triple-cascade", "pressure-maze"],
+  ["pressure-maze", "core-ascent"],
 ]);
 
 export class PausedState {

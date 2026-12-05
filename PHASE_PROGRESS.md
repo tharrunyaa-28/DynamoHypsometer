@@ -185,3 +185,13 @@
 - [x] Document the expected Pages URL and setup steps in `README.md`.
 - [ ] Enable GitHub Pages in repository Settings with the **GitHub Actions** source; requires an authenticated repository maintainer.
 - [ ] Verify the first deployment and published site URL after Pages is enabled.
+
+## Phase 21 — Story Expansion: Levels 3–5
+
+- [x] Add three sequentially unlocked story stages with three, four, and five bridge objectives.
+- [x] Preserve existing Level 1 and Level 2 completion records and the progress storage key.
+- [x] Reuse movement, flywheel/coil, measurement, polarity, bridge, and torque systems without adding mechanics.
+- [x] Add distinct industrial layouts, independent measurements, jump-gated ascending spans, and tighter torque cycles.
+- [x] Add level-select status, next-level routing, restart reset, and final-stage exit gating.
+- [x] Run the full automated suite: 76 passed, 0 failed, 0 skipped; verify Level Select scrolling, sequential lock states, and startup/rendering for Levels 3–5 at responsive sizes with no browser errors.
+- [ ] Complete a manual playthrough of each new stage.

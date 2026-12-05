@@ -208,6 +208,7 @@ export class Hypsometer {
       this.results.at(-1)?.differenceMeters ??
       this.calculateDifference(this.sourceId, this.targetId);
     const { panel } = this;
+    const compact = panel.width < 300;
 
     draw.rectangle(panel.x, panel.y, panel.width, panel.height, {
       fill: palette.deepCharcoal,
@@ -216,7 +217,7 @@ export class Hypsometer {
     });
     draw.text("HYPSOMETER / ELEVATION SCAN", panel.x + 14, panel.y + 18, {
       color: palette.steelLight,
-      font: "10px monospace",
+      font: compact ? "7px monospace" : "10px monospace",
     });
     draw.text(
       `${source.label}: ${formatElevation(sourceElevation)}   >   ${target.label}: ${formatElevation(targetElevation)}`,
@@ -224,7 +225,7 @@ export class Hypsometer {
       panel.y + 38,
       {
         color: palette.steelLight,
-        font: "9px monospace",
+        font: compact ? "6px monospace" : "9px monospace",
         align: "center",
       },
     );
@@ -258,7 +259,7 @@ export class Hypsometer {
           : this.status === "SCANNING"
             ? palette.electricBlue
             : palette.energyOrange,
-      font: "10px monospace",
+      font: compact ? "7px monospace" : "10px monospace",
       align: "center",
     });
 

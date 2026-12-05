@@ -4,11 +4,8 @@ export class LevelSelectState {
     titleScreen,
     levelScreen,
     backButton,
-    guidedStartButton,
+    storyLevelButtons,
     turbinePitButton,
-    dualTargetButton,
-    guidedStatus,
-    dualTargetStatus,
     progressStore,
     onSelectLevel,
   }) {
@@ -16,17 +13,16 @@ export class LevelSelectState {
     this.titleScreen = titleScreen;
     this.levelScreen = levelScreen;
     this.backButton = backButton;
-    this.guidedStartButton = guidedStartButton;
+    this.storyLevelButtons = storyLevelButtons;
     this.turbinePitButton = turbinePitButton;
-    this.dualTargetButton = dualTargetButton;
-    this.guidedStatus = guidedStatus;
-    this.dualTargetStatus = dualTargetStatus;
     this.progressStore = progressStore;
     this.onSelectLevel = onSelectLevel;
     this.active = false;
-    this.onStartGuided = () => this.onSelectLevel("guided-starter");
+    this.levelButtonHandlers = storyLevelButtons.map(({ levelId, button }) => ({
+      button,
+      onStart: () => this.onSelectLevel(levelId),
+    }));
     this.onStartTurbinePit = () => this.onSelectLevel("turbine-pit");
-    this.onStartDualTarget = () => this.onSelectLevel("dual-target");
     this.onBack = () => this.onSelectLevel(null);
   }
 
@@ -39,29 +35,27 @@ export class LevelSelectState {
       return;
     }
 
-    this.guidedStartButton.addEventListener("click", this.onStartGuided);
+    for (const { button, onStart } of this.levelButtonHandlers) {
+      button.addEventListener("click", onStart);
+    }
     this.turbinePitButton.addEventListener("click", this.onStartTurbinePit);
-    this.dualTargetButton.addEventListener("click", this.onStartDualTarget);
     this.backButton.addEventListener("click", this.onBack);
     this.active = true;
-    this.guidedStartButton.focus();
+    this.storyLevelButtons[0].button.focus();
   }
 
   updateProgressLabels() {
-    const guidedComplete = this.progressStore.isCompleted("guided-starter");
-    const dualTargetUnlocked = this.progressStore.isUnlocked("dual-target");
-    const dualTargetComplete = this.progressStore.isCompleted("dual-target");
-    this.guidedStatus.textContent = guidedComplete ? "COMPLETE" : "UNLOCKED";
-    this.dualTargetStatus.textContent = !dualTargetUnlocked
-      ? "LOCKED"
-      : dualTargetComplete
-        ? "COMPLETE"
-        : "UNLOCKED";
-    this.dualTargetButton.disabled = !dualTargetUnlocked;
-    this.dualTargetButton.setAttribute(
-      "aria-label",
-      `Level 2 dual-target challenge, ${this.dualTargetStatus.textContent.toLowerCase()}`,
-    );
+    for (const { levelId, label, button, status } of this.storyLevelButtons) {
+      const unlocked = this.progressStore.isUnlocked(levelId);
+      const complete = this.progressStore.isCompleted(levelId);
+      const statusText = complete ? "COMPLETE" : unlocked ? "UNLOCKED" : "LOCKED";
+      status.textContent = statusText;
+      button.disabled = !unlocked;
+      button.setAttribute(
+        "aria-label",
+        `${label}, ${statusText.toLowerCase()}`,
+      );
+    }
   }
 
   exit() {
@@ -70,9 +64,10 @@ export class LevelSelectState {
       return;
     }
 
-    this.guidedStartButton.removeEventListener("click", this.onStartGuided);
+    for (const { button, onStart } of this.levelButtonHandlers) {
+      button.removeEventListener("click", onStart);
+    }
     this.turbinePitButton.removeEventListener("click", this.onStartTurbinePit);
-    this.dualTargetButton.removeEventListener("click", this.onStartDualTarget);
     this.backButton.removeEventListener("click", this.onBack);
     this.active = false;
   }

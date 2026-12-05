@@ -20,6 +20,7 @@ import { TitleScreenState } from "../ui/title-screen-state.js";
 import { GuidedStarterLevelState } from "../levels/guided-starter-level.js";
 import { IndustrialTurbinePitState } from "../levels/industrial-turbine-pit.js";
 import { DualTargetSplitLaneState } from "../levels/dual-target-split-lane.js";
+import { ADVANCED_LEVEL_DEFINITIONS } from "../levels/advanced-levels.js";
 
 export class Game {
   constructor({ canvas, controls }, config = GAME_CONFIG) {
@@ -63,6 +64,10 @@ export class Game {
       ["turbine-pit", new IndustrialTurbinePitState(levelControls)],
       ["guided-starter", new GuidedStarterLevelState(levelControls)],
       ["dual-target", new DualTargetSplitLaneState(levelControls)],
+      ...ADVANCED_LEVEL_DEFINITIONS.map((definition) => [
+        definition.id,
+        new DualTargetSplitLaneState(levelControls, definition),
+      ]),
     ]);
 
     this.playingState = new PlayingState({
@@ -105,11 +110,8 @@ export class Game {
       titleScreen: controls.titleScreen,
       levelScreen: controls.levelScreen,
       backButton: controls.levelSelectBackButton,
-      guidedStartButton: controls.guidedStartButton,
+      storyLevelButtons: controls.storyLevelButtons,
       turbinePitButton: controls.turbinePitButton,
-      dualTargetButton: controls.dualTargetButton,
-      guidedStatus: controls.guidedStatus,
-      dualTargetStatus: controls.dualTargetStatus,
       progressStore: this.progressStore,
       onSelectLevel: (levelName) => {
         if (levelName === null) {

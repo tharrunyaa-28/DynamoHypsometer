@@ -16,12 +16,27 @@ const levelScreen = document.querySelector("#level-screen");
 const levelSelectScreen = document.querySelector("#level-select-screen");
 const backButton = document.querySelector("#back-button");
 const gameplayHud = document.querySelector("#gameplay-hud");
-const guidedStartButton = document.querySelector("#guided-start-button");
 const turbinePitButton = document.querySelector("#turbine-pit-button");
-const dualTargetButton = document.querySelector("#dual-target-button");
 const levelSelectBackButton = document.querySelector("#level-select-back-button");
-const guidedStatus = document.querySelector("#guided-status");
-const dualTargetStatus = document.querySelector("#dual-target-status");
+const storyLevelButtons = Array.from(
+  document.querySelectorAll(".story-level-button, #guided-start-button, #dual-target-button"),
+).map((button) => {
+  const status = button.querySelector(".level-status, #guided-status, #dual-target-status");
+  const title = button.querySelector(".level-title");
+  if (
+    !(button instanceof HTMLButtonElement) ||
+    !(status instanceof HTMLElement) ||
+    !(title instanceof HTMLElement)
+  ) {
+    throw new Error("The level selector is missing a story level control.");
+  }
+  return {
+    levelId: button.dataset.levelId,
+    label: title.textContent.trim(),
+    button,
+    status,
+  };
+});
 const levelIndex = document.querySelector("#level-index");
 const levelHeading = document.querySelector("#level-heading");
 const environmentSubtitle = document.querySelector("#environment-subtitle");
@@ -66,12 +81,10 @@ if (
   !(levelSelectScreen instanceof HTMLElement) ||
   !(backButton instanceof HTMLButtonElement) ||
   !(gameplayHud instanceof HTMLElement) ||
-  !(guidedStartButton instanceof HTMLButtonElement) ||
   !(turbinePitButton instanceof HTMLButtonElement) ||
-  !(dualTargetButton instanceof HTMLButtonElement) ||
+  storyLevelButtons.length !== 5 ||
+  storyLevelButtons.some(({ levelId }) => !levelId) ||
   !(levelSelectBackButton instanceof HTMLButtonElement) ||
-  !(guidedStatus instanceof HTMLElement) ||
-  !(dualTargetStatus instanceof HTMLElement) ||
   !(levelIndex instanceof HTMLElement) ||
   !(levelHeading instanceof HTMLElement) ||
   !(environmentSubtitle instanceof HTMLElement) ||
@@ -121,12 +134,9 @@ const createGame = () => {
       levelSelectScreen,
       backButton,
       gameplayHud,
-      guidedStartButton,
       turbinePitButton,
-      dualTargetButton,
+      storyLevelButtons,
       levelSelectBackButton,
-      guidedStatus,
-      dualTargetStatus,
       levelIndex,
       levelHeading,
       environmentSubtitle,
