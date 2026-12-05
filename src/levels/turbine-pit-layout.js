@@ -27,6 +27,20 @@ export const TURBINE_PIT_LAYOUT = Object.freeze({
     energyCost: 30,
     scanDuration: 2.5,
   }),
+  bridgeConnections: Object.freeze([
+    Object.freeze({
+      id: "west-terminal",
+      x: 442,
+      y: 524,
+      elevationId: "west-deck",
+    }),
+    Object.freeze({
+      id: "east-terminal",
+      x: 780,
+      y: 426,
+      elevationId: "upper-east-shelf",
+    }),
+  ]),
   bounds: Object.freeze({
     width: GAME_CONFIG.canvas.width,
     height: GAME_CONFIG.canvas.height,

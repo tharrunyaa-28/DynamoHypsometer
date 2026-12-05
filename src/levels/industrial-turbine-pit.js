@@ -1,9 +1,14 @@
+import { GAME_CONFIG } from "../config.js";
 import { renderIndustrialTurbinePit } from "../systems/industrial-environment.js";
 import { Coil } from "../entities/coil.js";
 import { Flywheel } from "../entities/flywheel.js";
+import { PolarityBlock } from "../entities/polarity-block.js";
 import { Player } from "../entities/player.js";
+import { validateBridge } from "../systems/bridge-validation.js";
 import { Hypsometer } from "../systems/hypsometer.js";
 import { TURBINE_PIT_LAYOUT } from "./turbine-pit-layout.js";
+
+const { palette } = GAME_CONFIG.environment;
 
 export class IndustrialTurbinePitState {
   constructor({ titleScreen, levelScreen, backButton, onReturnToTitle, inputManager }) {
@@ -19,6 +24,27 @@ export class IndustrialTurbinePitState {
       coil: this.coil,
       ...TURBINE_PIT_LAYOUT.elevation,
     });
+    this.polarityBlocks = [
+      new PolarityBlock({
+        id: "positive-block",
+        polarity: "positive",
+        x: 210,
+        y: 476,
+      }),
+      new PolarityBlock({
+        id: "negative-block",
+        polarity: "negative",
+        x: 960,
+        y: 476,
+      }),
+    ];
+    this.draggedBlock = null;
+    this.blockFeedback = "";
+    this.bridgeState = validateBridge(
+      this.polarityBlocks,
+      this.hypsometer,
+      this.bridgeValidationOptions(),
+    );
     this.active = false;
     this.interactionWasHeld = false;
     this.reverseWasHeld = false;
@@ -34,6 +60,14 @@ export class IndustrialTurbinePitState {
     this.flywheel.reset();
     this.coil.reset();
     this.hypsometer.reset();
+    this.polarityBlocks.forEach((block) => block.reset());
+    this.draggedBlock = null;
+    this.blockFeedback = "";
+    this.bridgeState = validateBridge(
+      this.polarityBlocks,
+      this.hypsometer,
+      this.bridgeValidationOptions(),
+    );
     this.interactionWasHeld = false;
     this.reverseWasHeld = false;
     this.coilWasHeld = false;
@@ -74,6 +108,66 @@ export class IndustrialTurbinePitState {
       this.hypsometer.startMeasurement();
     }
     this.measureWasHeld = measureHeld;
+    this.updateBlockInteraction();
+    this.bridgeState = validateBridge(
+      this.polarityBlocks,
+      this.hypsometer,
+      this.bridgeValidationOptions(),
+    );
+  }
+
+  bridgeValidationOptions() {
+    const [source, target] = TURBINE_PIT_LAYOUT.bridgeConnections;
+    return {
+      sourceConnectionId: source.id,
+      targetConnectionId: target.id,
+      sourceElevationId: source.elevationId,
+      targetElevationId: target.elevationId,
+    };
+  }
+
+  updateBlockInteraction() {
+    const pressPosition = this.inputManager.consumePointerPress();
+    if (pressPosition) {
+      const selectedBlock = [...this.polarityBlocks]
+        .reverse()
+        .find((block) => block.beginDrag(pressPosition));
+      if (selectedBlock) {
+        this.draggedBlock = selectedBlock;
+        this.blockFeedback = "DRAG BLOCK TO A TERMINAL";
+      }
+    }
+
+    const pointerPosition = this.inputManager.getMousePosition();
+    if (this.draggedBlock && this.inputManager.isPointerDown() && pointerPosition) {
+      this.draggedBlock.dragTo(pointerPosition);
+    }
+
+    const releasePosition = this.inputManager.consumePointerRelease();
+    if (this.draggedBlock && releasePosition) {
+      this.draggedBlock.dragTo(releasePosition);
+      const result = this.draggedBlock.release(
+        TURBINE_PIT_LAYOUT.bridgeConnections,
+        {
+          otherBlocks: this.polarityBlocks.filter((block) => block !== this.draggedBlock),
+          platforms: TURBINE_PIT_LAYOUT.platforms,
+        },
+      );
+      this.blockFeedback = result.snapped
+        ? `${this.draggedBlock.polarity.toUpperCase()} BLOCK SNAPPED`
+        : result.reason === "outside-snap-range"
+          ? "BLOCK MUST SNAP TO A TERMINAL"
+          : result.reason === "connection-occupied"
+            ? "TERMINAL ALREADY OCCUPIED"
+            : result.reason === "placement-collision"
+              ? "BLOCK PLACEMENT COLLISION"
+              : "BLOCK PLACEMENT CANCELLED";
+      this.draggedBlock = null;
+    } else if (this.draggedBlock && !this.inputManager.isPointerDown()) {
+      this.draggedBlock.cancelDrag();
+      this.draggedBlock = null;
+      this.blockFeedback = "BLOCK PLACEMENT CANCELLED";
+    }
   }
 
   render(renderer) {
@@ -82,6 +176,52 @@ export class IndustrialTurbinePitState {
       this.coil.render(draw);
       this.hypsometer.render(draw);
       this.player.render(draw);
+      for (const point of TURBINE_PIT_LAYOUT.bridgeConnections) {
+        draw.circle(point.x, point.y, 10, {
+          fill: palette.deepCharcoal,
+          stroke: point.id === "west-terminal" ? palette.electricBlue : palette.energyOrange,
+          lineWidth: 3,
+        });
+        draw.line(point.x - 15, point.y, point.x + 15, point.y, {
+          color: palette.steelLight,
+          lineWidth: 2,
+        });
+        draw.text(point.id === "west-terminal" ? "WEST TERMINAL" : "EAST TERMINAL", point.x, point.y + 21, {
+          color: palette.steelLight,
+          font: "8px monospace",
+          align: "center",
+        });
+      }
+      for (const block of this.polarityBlocks) {
+        block.render(draw);
+      }
+      if (this.bridgeState.valid) {
+        const [source, target] = TURBINE_PIT_LAYOUT.bridgeConnections;
+        draw.line(source.x, source.y - 24, target.x, target.y - 24, {
+          color: palette.deepBlue,
+          lineWidth: 12,
+        });
+        draw.line(source.x, source.y - 24, target.x, target.y - 24, {
+          color: palette.electricBlue,
+          lineWidth: 3,
+        });
+      }
+      const statusText = this.bridgeState.valid
+        ? "BRIDGE VALIDATED / OPPOSITE POLARITY"
+        : this.bridgeState.reason === "measurement-required"
+          ? "MEASURE THE ELEVATION DIFFERENCE FIRST"
+          : this.bridgeState.reason === "same-polarity"
+            ? "INVALID PAIR / OPPOSITE POLARITY REQUIRED"
+            : this.blockFeedback || "DRAG POLARITY BLOCKS TO THE TERMINALS";
+      draw.text(statusText, 640, 345, {
+        color: this.bridgeState.valid
+          ? palette.electricBlue
+          : this.bridgeState.reason === "same-polarity"
+            ? palette.warningRed
+            : palette.energyOrange,
+        font: "9px monospace",
+        align: "center",
+      });
       if (this.flywheel.canPlayerInteract(this.player)) {
         draw.text("E / DRIVE    R / REVERSE", this.flywheel.x, this.flywheel.y - 54, {
           color: "#d3ff45",

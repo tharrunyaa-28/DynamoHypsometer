@@ -74,3 +74,12 @@
 - [x] Display scan progress and elevation readings, and store completed results.
 - [x] Reject invalid, overlapping, and underpowered measurements.
 - [x] Verify elevation calculations, energy consumption, and measurement validation.
+
+## Phase 10 — Polarity Block System
+
+- [x] Add reusable, visually distinct positive and negative blocks.
+- [x] Support mouse selection and dragging, bounded movement, and terminal snapping.
+- [x] Reject invalid drops, occupied terminals, and block/platform collisions.
+- [x] Validate opposite-polarity pairs and require a successful matching measurement.
+- [x] Display compatibility feedback and render a validated bridge connection.
+- [x] Verify block selection, movement, snapping, polarity, collision, and measurement gating.

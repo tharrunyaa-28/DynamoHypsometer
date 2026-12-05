@@ -88,3 +88,40 @@ test("InputManager tracks and clears pressed keys and removes listeners on dispo
   target.dispatchEvent(keyDown);
   assert.equal(manager.isPressed("Space"), false);
 });
+
+test("InputManager tracks logical pointer press, drag, and release positions", () => {
+  const target = new EventTarget();
+  const canvas = new EventTarget();
+  canvas.getBoundingClientRect = () => ({ left: 10, top: 20, width: 200, height: 100 });
+  const camera = {
+    screenToWorld(clientX, clientY) {
+      return { x: clientX - 10, y: clientY - 20 };
+    },
+  };
+  const manager = new InputManager(target, canvas, camera);
+  const pointerEvent = (type, { clientX, clientY, button = 0 } = {}) => {
+    const event = new Event(type);
+    Object.defineProperties(event, {
+      clientX: { value: clientX },
+      clientY: { value: clientY },
+      button: { value: button },
+    });
+    return event;
+  };
+
+  canvas.dispatchEvent(pointerEvent("pointerdown", { clientX: 60, clientY: 50 }));
+  assert.equal(manager.isPointerDown(), true);
+  assert.deepEqual(manager.consumePointerPress(), { x: 50, y: 30 });
+  assert.equal(manager.consumePointerPress(), null);
+
+  canvas.dispatchEvent(pointerEvent("pointermove", { clientX: 80, clientY: 90 }));
+  assert.deepEqual(manager.getMousePosition(), { x: 70, y: 70 });
+  target.dispatchEvent(pointerEvent("pointerup", { clientX: 100, clientY: 120 }));
+  assert.equal(manager.isPointerDown(), false);
+  assert.deepEqual(manager.consumePointerRelease(), { x: 90, y: 100 });
+  assert.equal(manager.consumePointerRelease(), null);
+
+  manager.dispose();
+  target.dispatchEvent(pointerEvent("pointerup", { clientX: 100, clientY: 120 }));
+  assert.equal(manager.consumePointerRelease(), null);
+});
