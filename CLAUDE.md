@@ -14,7 +14,9 @@ Phase 10 adds polarity blocks and measurement-gated bridge validation. Phase 11
 adds validated bridge formation, stability states, and walkable slope collision.
 Phase 12 adds configurable torque warnings, backspin hazards, and safe measurement
 windows with automatic recovery. Phase 13 adds a DOM-based, real-time industrial
-HUD that remains separate from world rendering.
+HUD that remains separate from world rendering. Phase 14 adds a guided starter
+level with sequential tutorial objectives, calm machinery, bridge traversal,
+and a gated exit while preserving turbine-pit free play.
 Implement later phase mechanics only when explicitly requested.
 
 ## Constraints
@@ -60,3 +62,6 @@ For torque hazards, verify warning/hazard/recovery timing, flywheel backspin,
 measurement blocking/interruption, bridge instability, and reset safety.
 For the gameplay HUD, verify all live state fields, DOM/world separation,
 readability, and compatibility with each level state.
+For the guided starter level, verify sequential tutorial progression,
+measurement and bridge completion, locked-exit gating, full player traversal,
+the level-complete screen, restart/title navigation, and free-play compatibility.

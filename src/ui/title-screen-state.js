@@ -1,30 +1,88 @@
 export class TitleScreenState {
   constructor(
-    { startButton, instructionsButton, instructionsPanel, screenMessage, titleScreen, levelScreen },
+    {
+      startButton,
+      menuActions,
+      instructionsButton,
+      instructionsPanel,
+      screenMessage,
+      titleScreen,
+      levelScreen,
+      levelSelection,
+      guidedStartButton,
+      turbinePitButton,
+      levelSelectBackButton,
+    },
     onStart,
   ) {
     this.startButton = startButton;
+    this.menuActions = menuActions;
     this.instructionsButton = instructionsButton;
     this.instructionsPanel = instructionsPanel;
     this.screenMessage = screenMessage;
     this.titleScreen = titleScreen;
     this.levelScreen = levelScreen;
+    this.levelSelection = levelSelection;
+    this.guidedStartButton = guidedStartButton;
+    this.turbinePitButton = turbinePitButton;
+    this.levelSelectBackButton = levelSelectBackButton;
     this.onStartGame = onStart;
     this.active = false;
-    this.onStart = () => this.onStartGame();
+    this.returnFocusOnEnter = false;
+    this.onStart = () => this.showLevelSelection();
+    this.onStartGuided = () => this.startLevel("guided-starter");
+    this.onStartTurbinePit = () => this.startLevel("turbine-pit");
+    this.onBackToMenu = () => this.showMenu();
     this.onToggleInstructions = () => this.toggleInstructions();
   }
 
   enter() {
     this.titleScreen.hidden = false;
     this.levelScreen.hidden = true;
+    this.levelSelection.hidden = true;
+    this.menuActions.hidden = false;
+    this.instructionsPanel.hidden = true;
+    this.instructionsButton.setAttribute("aria-expanded", "false");
+    this.startButton.setAttribute("aria-expanded", "false");
+    this.screenMessage.textContent = "A NEW SIGNAL AWAITS";
     if (this.active) {
       return;
     }
 
     this.startButton.addEventListener("click", this.onStart);
+    this.guidedStartButton.addEventListener("click", this.onStartGuided);
+    this.turbinePitButton.addEventListener("click", this.onStartTurbinePit);
+    this.levelSelectBackButton.addEventListener("click", this.onBackToMenu);
     this.instructionsButton.addEventListener("click", this.onToggleInstructions);
     this.active = true;
+    if (this.returnFocusOnEnter) {
+      this.startButton.focus();
+      this.returnFocusOnEnter = false;
+    }
+  }
+
+  showLevelSelection() {
+    this.instructionsPanel.hidden = true;
+    this.instructionsButton.setAttribute("aria-expanded", "false");
+    this.menuActions.hidden = true;
+    this.levelSelection.hidden = false;
+    this.startButton.setAttribute("aria-expanded", "true");
+    this.screenMessage.textContent = "SELECT A TRAINING ROUTE";
+    this.guidedStartButton.focus();
+  }
+
+  showMenu() {
+    this.levelSelection.hidden = true;
+    this.menuActions.hidden = false;
+    this.startButton.setAttribute("aria-expanded", "false");
+    this.screenMessage.textContent = "A NEW SIGNAL AWAITS";
+    this.startButton.focus();
+  }
+
+  startLevel(levelName) {
+    this.levelSelection.hidden = true;
+    this.returnFocusOnEnter = true;
+    this.onStartGame(levelName);
   }
 
   toggleInstructions() {
@@ -46,6 +104,9 @@ export class TitleScreenState {
     }
 
     this.startButton.removeEventListener("click", this.onStart);
+    this.guidedStartButton.removeEventListener("click", this.onStartGuided);
+    this.turbinePitButton.removeEventListener("click", this.onStartTurbinePit);
+    this.levelSelectBackButton.removeEventListener("click", this.onBackToMenu);
     this.instructionsButton.removeEventListener("click", this.onToggleInstructions);
     this.active = false;
   }

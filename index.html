@@ -33,8 +33,14 @@
           <h1 id="game-title">DYNAMO<br><span>HYPSOMETER</span></h1>
           <p class="edition">G1487 <span>—</span> ARCADE PUZZLE</p>
 
-          <div class="menu-actions">
-            <button class="button button-primary" id="start-button" type="button">
+          <div class="menu-actions" id="menu-actions">
+            <button
+              class="button button-primary"
+              id="start-button"
+              type="button"
+              aria-controls="level-selection"
+              aria-expanded="false"
+            >
               <span class="button-icon" aria-hidden="true">▶</span>
               START GAME
             </button>
@@ -46,6 +52,25 @@
               aria-controls="instructions-panel"
             >
               INSTRUCTIONS
+            </button>
+          </div>
+
+          <div
+            class="level-selection"
+            id="level-selection"
+            role="group"
+            aria-label="Select a game mode"
+            hidden
+          >
+            <p class="panel-label">SELECT A ROUTE</p>
+            <button class="button button-primary" id="guided-start-button" type="button">
+              LEVEL 1 / GUIDED STARTER
+            </button>
+            <button class="button button-secondary" id="turbine-pit-button" type="button">
+              TURBINE PIT / FREE PLAY
+            </button>
+            <button class="button button-secondary" id="level-select-back-button" type="button">
+              BACK
             </button>
           </div>
 
@@ -64,18 +89,19 @@
           id="level-screen"
           role="group"
           aria-labelledby="level-heading"
+          tabindex="-1"
           hidden
         >
           <header class="environment-header">
-            <p class="environment-index">SECTOR 01 <span>///</span> HYDRO STATION</p>
+            <p class="environment-index" id="level-index">SECTOR 01 <span>///</span> HYDRO STATION</p>
             <h2 id="level-heading">TURBINE PIT</h2>
-            <p class="environment-subtitle">INITIAL LEVEL ENVIRONMENT</p>
+            <p class="environment-subtitle" id="environment-subtitle">INITIAL LEVEL ENVIRONMENT</p>
           </header>
           <p class="environment-warning" role="status">
             <span aria-hidden="true"></span>
-            TURBINE LOCKOUT <span class="warning-divider">/</span> STANDBY
+            <span id="environment-warning">TURBINE LOCKOUT / STANDBY</span>
           </p>
-          <p class="environment-note">
+          <p class="environment-note" id="environment-note">
             A / D MOVE <span>·</span> W / SPACE JUMP <span>·</span> E DRIVE <span>·</span> R REVERSE <span>·</span> F COIL <span>·</span> M SCAN <span>·</span> DRAG BLOCKS <span>·</span> WAIT FOR BRIDGE
           </p>
           <button class="button button-secondary back-button" id="back-button" type="button">
@@ -149,13 +175,34 @@
           </div>
         </aside>
 
+        <dialog
+          class="level-complete-screen"
+          id="level-complete-dialog"
+          aria-labelledby="level-complete-heading"
+          aria-describedby="level-complete-description"
+        >
+          <p class="panel-label">SECTOR 01 / OBJECTIVES VERIFIED</p>
+          <h2 id="level-complete-heading">LEVEL COMPLETE</h2>
+          <p id="level-complete-description">
+            The bridge is stable, the route is clear, and the turbine pit is secure.
+          </p>
+          <div class="level-complete-actions">
+            <button class="button button-primary" id="restart-level-button" type="button">
+              RESTART LEVEL
+            </button>
+            <button class="button button-secondary" id="complete-title-button" type="button">
+              BACK TO TITLE
+            </button>
+          </div>
+        </dialog>
+
         <p class="frame-coordinate coordinate-top">DH // 01.00</p>
         <p class="frame-coordinate coordinate-bottom">1280 × 720 <span>·</span> REV 01</p>
       </section>
 
       <footer class="footer">
         <span>INSTRUMENT DIVISION <span class="footer-separator">/</span> G1487</span>
-        <span>PHASE 13 <span class="footer-separator">/</span> GAMEPLAY HUD</span>
+        <span>PHASE 14 <span class="footer-separator">/</span> GUIDED STARTER</span>
       </footer>
     </main>
   </body>

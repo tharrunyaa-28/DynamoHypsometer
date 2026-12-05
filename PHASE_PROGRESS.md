@@ -109,3 +109,11 @@
 - [x] Keep values synchronized with live level state and update objective instructions.
 - [x] Apply readable industrial styling with blue energy, orange machinery, red warnings, and grey structure.
 - [x] Verify snapshot rendering, missing-field errors, browser updates, and responsive presentation.
+
+## Phase 14 — Level 1 Guided Starter Stage
+
+- [x] Add an accessible route selector while preserving turbine-pit free play.
+- [x] Guide movement, jumping, flywheel use, coil charging, measurement, polarity blocks, bridge traversal, and exit.
+- [x] Disable torque hazards for the calm tutorial and require all objectives before unlocking the exit.
+- [x] Add a keyboard-accessible level-complete dialog with restart and title navigation.
+- [x] Verify the full level manually, training energy and measurement, bridge formation and crossing, exit gating, restart, responsive layout, and browser console.

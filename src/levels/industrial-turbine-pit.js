@@ -25,26 +25,56 @@ export class IndustrialTurbinePitState {
     onReturnToTitle,
     inputManager,
     gameplayHud,
-    hazardConfig = GAME_CONFIG.environment.torqueHazard,
+    levelIndex,
+    levelHeading,
+    environmentSubtitle,
+    environmentWarning,
+    environmentNote,
+    levelCompleteDialog,
+    restartButton,
+    completeTitleButton,
+    levelName = "TURBINE PIT",
+    subtitle = "INITIAL LEVEL ENVIRONMENT",
+    warning = "TURBINE LOCKOUT / STANDBY",
+    instructions = "A / D MOVE · W / SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG BLOCKS · WAIT FOR BRIDGE",
+    layout = TURBINE_PIT_LAYOUT,
+    spawn = layout.spawn,
+    tutorial = null,
+    torqueHazardConfig = GAME_CONFIG.environment.torqueHazard,
   }) {
     this.titleScreen = titleScreen;
     this.levelScreen = levelScreen;
+    this.levelIndex = levelIndex;
+    this.levelHeading = levelHeading;
+    this.environmentSubtitle = environmentSubtitle;
+    this.environmentWarning = environmentWarning;
+    this.environmentNote = environmentNote;
+    this.levelCompleteDialog = levelCompleteDialog;
+    this.restartButton = restartButton;
+    this.completeTitleButton = completeTitleButton;
+    this.levelName = levelName;
+    this.subtitle = subtitle;
+    this.warning = warning;
+    this.instructions = instructions;
+    this.layout = layout;
+    this.tutorial = tutorial;
+    this.tutorialStartX = spawn.x;
     this.backButton = backButton;
     this.onReturnToTitle = onReturnToTitle;
     this.inputManager = inputManager;
     this.gameplayHud = gameplayHud;
-    this.player = new Player(TURBINE_PIT_LAYOUT.spawn);
+    this.player = new Player(spawn);
     this.flywheel = new Flywheel();
     this.coil = new Coil({ flywheel: this.flywheel });
     this.torqueHazard = new TorqueHazard({
       flywheel: this.flywheel,
-      ...hazardConfig,
+      ...torqueHazardConfig,
     });
     this.hypsometer = new Hypsometer({
       coil: this.coil,
-      ...TURBINE_PIT_LAYOUT.elevation,
+      ...this.layout.elevation,
       canMeasure: () =>
-        this.torqueHazard.canStartMeasurement(TURBINE_PIT_LAYOUT.elevation.scanDuration),
+        this.torqueHazard.canStartMeasurement(this.layout.elevation.scanDuration),
     });
     this.bridge = null;
     this.completedBridgeObjectives = new Set();
@@ -70,49 +100,60 @@ export class IndustrialTurbinePitState {
       this.bridgeValidationOptions(),
     );
     this.active = false;
+    this.levelComplete = false;
     this.interactionWasHeld = false;
     this.reverseWasHeld = false;
     this.coilWasHeld = false;
     this.measureWasHeld = false;
     this.onBack = () => this.onReturnToTitle();
+    this.onRestart = () => this.restartLevel();
+    this.onCompleteCancel = (event) => event.preventDefault();
+    this.onCompleteTitle = () => this.onReturnToTitle();
+    this.onGameplaySpace = (event) => {
+      if (
+        ["Space", "ArrowLeft", "ArrowRight", "ArrowUp"].includes(event.code) &&
+        event.target !== this.backButton &&
+        event.target !== this.restartButton &&
+        event.target !== this.completeTitleButton
+      ) {
+        event.preventDefault();
+      }
+    };
   }
 
   enter() {
     this.titleScreen.hidden = true;
     this.levelScreen.hidden = false;
-    this.player.reset();
-    this.flywheel.reset();
-    this.torqueHazard.reset();
-    this.coil.reset();
-    this.hypsometer.reset();
-    this.bridge = null;
-    this.completedBridgeObjectives.clear();
-    this.polarityBlocks.forEach((block) => block.reset());
-    this.draggedBlock = null;
-    this.blockFeedback = "";
-    this.bridgeState = validateBridge(
-      this.polarityBlocks,
-      this.hypsometer,
-      this.bridgeValidationOptions(),
-    );
-    this.interactionWasHeld = false;
-    this.reverseWasHeld = false;
-    this.coilWasHeld = false;
-    this.measureWasHeld = false;
-    this.updateHud();
+    this.levelIndex.textContent = this.tutorial
+      ? "LEVEL 01 /// GUIDED STARTER"
+      : "SECTOR 01 /// HYDRO STATION";
+    this.levelHeading.textContent = this.levelName;
+    this.environmentSubtitle.textContent = this.subtitle;
+    this.environmentWarning.textContent = this.warning;
+    this.environmentNote.textContent = this.instructions;
+    this.restartLevel();
     if (this.active) {
       return;
     }
     this.backButton.addEventListener("click", this.onBack);
+    this.restartButton.addEventListener("click", this.onRestart);
+    this.completeTitleButton.addEventListener("click", this.onCompleteTitle);
+    this.levelCompleteDialog.addEventListener("cancel", this.onCompleteCancel);
+    window.addEventListener("keydown", this.onGameplaySpace);
     this.active = true;
+    this.levelScreen.focus();
   }
 
   update(deltaTime) {
+    if (this.levelComplete) {
+      return;
+    }
+
     this.torqueHazard.update(deltaTime);
     this.player.update(
       deltaTime,
       this.inputManager,
-      TURBINE_PIT_LAYOUT.platforms,
+      this.layout.platforms,
       this.bridge?.collisionSurfaces ?? [],
     );
     this.flywheel.update(deltaTime);
@@ -145,6 +186,7 @@ export class IndustrialTurbinePitState {
     this.measureWasHeld = measureHeld;
     this.updateBlockInteraction();
     this.updateBridge(deltaTime, !this.torqueHazard.isBackspinning);
+    this.updateTutorial();
     this.updateHud();
   }
 
@@ -171,7 +213,7 @@ export class IndustrialTurbinePitState {
   }
 
   bridgeValidationOptions() {
-    const [source, target] = TURBINE_PIT_LAYOUT.bridgeConnections;
+    const [source, target] = this.layout.bridgeConnections;
     return {
       sourceConnectionId: source.id,
       targetConnectionId: target.id,
@@ -183,6 +225,83 @@ export class IndustrialTurbinePitState {
     };
   }
 
+  updateTutorial() {
+    if (!this.tutorial || this.tutorial.isComplete) {
+      return;
+    }
+    this.tutorial.update({
+      player: this.player,
+      flywheel: this.flywheel,
+      coil: this.coil,
+      hypsometer: this.hypsometer,
+      bridge: this.bridge,
+      atExit: this.isAtExit(),
+      exitUnlocked: this.exitUnlocked,
+    });
+    if (this.tutorial.isComplete) {
+      this.completeLevel();
+    }
+  }
+
+  get exitUnlocked() {
+    return Boolean(
+      this.tutorial?.currentStep?.id === "reach-exit" &&
+        this.completedBridgeObjectives.size === 1,
+    );
+  }
+
+  isAtExit() {
+    const playerFeet = this.player.y + this.player.height;
+    return (
+      this.player.x + this.player.width > 1118 &&
+      this.player.x < 1200 &&
+      Math.abs(playerFeet - this.layout.platforms[1].y) <= 4
+    );
+  }
+
+  completeLevel() {
+    if (!this.tutorial?.isComplete || this.levelComplete) {
+      return;
+    }
+    this.levelComplete = true;
+    this.levelScreen.hidden = true;
+    this.gameplayHud.hide();
+    this.levelCompleteDialog.showModal();
+    this.restartButton.focus();
+  }
+
+  restartLevel() {
+    if (this.levelCompleteDialog.open) {
+      this.levelCompleteDialog.close();
+    }
+    this.levelComplete = false;
+    this.levelScreen.hidden = false;
+    this.player.reset();
+    this.flywheel.reset();
+    this.torqueHazard.reset();
+    this.coil.reset();
+    this.hypsometer.reset();
+    this.bridge = null;
+    this.completedBridgeObjectives.clear();
+    this.polarityBlocks.forEach((block) => block.reset());
+    this.draggedBlock = null;
+    this.blockFeedback = "";
+    this.tutorial?.reset();
+    this.bridgeState = validateBridge(
+      this.polarityBlocks,
+      this.hypsometer,
+      this.bridgeValidationOptions(),
+    );
+    this.interactionWasHeld = false;
+    this.reverseWasHeld = false;
+    this.coilWasHeld = false;
+    this.measureWasHeld = false;
+    this.updateHud();
+    if (this.active) {
+      this.levelScreen.focus();
+    }
+  }
+
   getHudSnapshot() {
     const target = this.hypsometer.elevations.get(this.hypsometer.targetId);
     const lastMeasurement = this.hypsometer.results.at(-1);
@@ -190,34 +309,39 @@ export class IndustrialTurbinePitState {
       ? `${this.bridge.state.toUpperCase()} / ${Math.floor(this.bridge.progress * 100)}%`
       : "NOT FORMED";
     const torqueStatus =
-      this.torqueHazard.state === "SAFE"
+      !this.torqueHazard.enabled
+        ? "DISABLED / TRAINING"
+        : this.torqueHazard.state === "SAFE"
         ? `SAFE / ${this.torqueHazard.timeRemaining.toFixed(1)} s`
         : `${this.torqueHazard.state} / ${this.torqueHazard.timeRemaining.toFixed(1)} s`;
-    let objective = "Charge the coil and measure both elevations.";
-    if (
-      this.hypsometer.status === "UNSAFE MACHINE" ||
-      (
-        this.torqueHazard.enabled &&
-        !lastMeasurement &&
-        !this.hypsometer.activeMeasurement &&
-        this.torqueHazard.state !== "SAFE"
-      )
-    ) {
-      objective = "Wait for a safe torque window before measuring.";
-    } else if (this.hypsometer.activeMeasurement) {
-      objective = "Hold position while the elevation scan completes.";
-    } else if (this.bridge?.state === "forming") {
-      objective = "Wait for the bridge formation cycle to complete.";
-    } else if (this.bridge?.state === "unstable") {
-      objective = "Wait for the machine and bridge to stabilize.";
-    } else if (this.bridge?.isStable) {
-      objective = "Cross the stable bridge to the upper-east shelf.";
-    } else if (lastMeasurement) {
-      objective = "Snap opposite-polarity blocks to the marked terminals.";
+    let objective = this.tutorial?.currentStep?.objective ??
+      "Charge the coil and measure both elevations.";
+    if (!this.tutorial) {
+      if (
+        this.hypsometer.status === "UNSAFE MACHINE" ||
+        (
+          this.torqueHazard.enabled &&
+          !lastMeasurement &&
+          !this.hypsometer.activeMeasurement &&
+          this.torqueHazard.state !== "SAFE"
+        )
+      ) {
+        objective = "Wait for a safe torque window before measuring.";
+      } else if (this.hypsometer.activeMeasurement) {
+        objective = "Hold position while the elevation scan completes.";
+      } else if (this.bridge?.state === "forming") {
+        objective = "Wait for the bridge formation cycle to complete.";
+      } else if (this.bridge?.state === "unstable") {
+        objective = "Wait for the machine and bridge to stabilize.";
+      } else if (this.bridge?.isStable) {
+        objective = "Cross the stable bridge to the upper-east shelf.";
+      } else if (lastMeasurement) {
+        objective = "Snap opposite-polarity blocks to the marked terminals.";
+      }
     }
 
     return {
-      level: "TURBINE PIT",
+      level: this.levelName,
       playerStatus: `${this.player.state.toUpperCase()} / ${
         this.player.onGround ? "GROUNDED" : "AIRBORNE"
       }`,
@@ -242,14 +366,23 @@ export class IndustrialTurbinePitState {
       bridgeStability: this.bridge
         ? `${bridgeStatus} / ${this.bridge.span.toFixed(0)} px`
         : "NOT FORMED",
-      completedObjectives: `${this.completedBridgeObjectives.size} / 1 BRIDGE`,
+      completedObjectives: this.tutorial
+        ? `${Math.min(this.tutorial.completedCount, this.tutorial.steps.length - 1)} / ${
+            this.tutorial.steps.length - 1
+          } REQUIRED`
+        : `${this.completedBridgeObjectives.size} / 1 BRIDGE`,
       torqueWarning: torqueStatus,
       objective,
-      instructions: "A/D MOVE · W/SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG BLOCKS",
+      instructions: this.tutorial?.currentStep?.instructions ??
+        "A/D MOVE · W/SPACE JUMP · E DRIVE · R REVERSE · F COIL · M SCAN · DRAG BLOCKS",
     };
   }
 
   updateHud() {
+    if (this.levelComplete) {
+      this.gameplayHud?.hide();
+      return;
+    }
     this.gameplayHud?.update(this.getHudSnapshot());
   }
 
@@ -274,10 +407,10 @@ export class IndustrialTurbinePitState {
     if (this.draggedBlock && releasePosition) {
       this.draggedBlock.dragTo(releasePosition);
       const result = this.draggedBlock.release(
-        TURBINE_PIT_LAYOUT.bridgeConnections,
+        this.layout.bridgeConnections,
         {
           otherBlocks: this.polarityBlocks.filter((block) => block !== this.draggedBlock),
-          platforms: TURBINE_PIT_LAYOUT.platforms,
+          platforms: this.layout.platforms,
         },
       );
       this.blockFeedback = result.snapped
@@ -305,7 +438,7 @@ export class IndustrialTurbinePitState {
       this.hypsometer.render(draw);
       this.bridge?.render(draw);
       this.player.render(draw);
-      for (const point of TURBINE_PIT_LAYOUT.bridgeConnections) {
+      for (const point of this.layout.bridgeConnections) {
         draw.circle(point.x, point.y, 10, {
           fill: palette.deepCharcoal,
           stroke: point.id === "west-terminal" ? palette.electricBlue : palette.energyOrange,
@@ -324,6 +457,7 @@ export class IndustrialTurbinePitState {
       for (const block of this.polarityBlocks) {
         block.render(draw);
       }
+      this.renderExit(draw);
       const statusText = this.bridgeState.reason === "measurement-required"
           ? "MEASURE THE ELEVATION DIFFERENCE FIRST"
           : this.bridgeState.reason === "same-polarity"
@@ -364,14 +498,44 @@ export class IndustrialTurbinePitState {
     });
   }
 
+  renderExit(draw) {
+    if (!this.tutorial) {
+      return;
+    }
+    const color = this.exitUnlocked ? palette.electricBlue : palette.warningRed;
+    draw.rectangle(1138, 456, 50, 68, {
+      fill: palette.deepCharcoal,
+      stroke: color,
+      lineWidth: 3,
+    });
+    draw.rectangle(1146, 464, 34, 60, {
+      fill: "#172126",
+      stroke: palette.steel,
+      lineWidth: 1,
+    });
+    draw.circle(1172, 494, 3, { fill: color });
+    draw.text(this.exitUnlocked ? "EXIT / OPEN" : "EXIT / LOCKED", 1163, 447, {
+      color,
+      font: "9px monospace",
+      align: "center",
+    });
+  }
+
   exit() {
     this.levelScreen.hidden = true;
     this.titleScreen.hidden = false;
     this.gameplayHud?.hide();
+    if (this.levelCompleteDialog.open) {
+      this.levelCompleteDialog.close();
+    }
     if (!this.active) {
       return;
     }
     this.backButton.removeEventListener("click", this.onBack);
+    this.restartButton.removeEventListener("click", this.onRestart);
+    this.completeTitleButton.removeEventListener("click", this.onCompleteTitle);
+    this.levelCompleteDialog.removeEventListener("cancel", this.onCompleteCancel);
+    window.removeEventListener("keydown", this.onGameplaySpace);
     this.active = false;
   }
 }

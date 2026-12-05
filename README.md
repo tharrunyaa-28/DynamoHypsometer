@@ -17,7 +17,9 @@ Phase 12 adds configurable torque warnings, a temporary flywheel backspin, and
 measurement lockouts during unsafe windows; the bridge recovers when the
 machine returns to normal.
 Phase 13 adds a separate, live DOM HUD for player, machinery, measurement,
-bridge, hazard, and objective status.
+bridge, hazard, and objective status. Phase 14 adds a calm, guided first level
+with progressive objectives, a measurement-gated bridge, a locked exit, and a
+completion screen; the original turbine pit remains available as free play.
 
 ## Run locally
 
@@ -32,26 +34,31 @@ HTTP server. The project has no package or runtime dependencies.
   rendering utilities
 - `src/entities/` — reusable player, machinery, polarity blocks, and bridge
 - `src/systems/` — reusable industrial environment rendering functions
-- `src/levels/` — turbine-pit state and shared platform layout
-- `src/ui/` — title-screen interactions and the gameplay HUD
+- `src/levels/` — free-play and guided level states, tutorial sequence, and platform layout
+- `src/ui/` — title-screen interactions and gameplay HUD
 - `src/utils/` — shared collision and geometry helpers
 - `src/main.js` — application initialization and lifecycle cleanup
 - `assets/` — image and audio assets
 - `tests/` — architecture, environment, rendering, and player tests (`node --test`)
 
-**Start Game** opens the turbine pit. Use **A/D** or **Left/Right Arrow** to move
-and **W**, **Up Arrow**, or **Space** to jump. Press **E** near the flywheel to
-start or stop it, **R** nearby to reverse its direction, and **F** near the coil
-to enable or disable charging. Energy accumulates only while the connected
-flywheel exceeds the coil's minimum operating speed. Press **M** to measure the
-configured west-deck to upper-east-shelf elevation difference after charging
-the coil. Drag opposite-polarity blocks to the west/east terminals; the
-measurement must match both terminal elevations. Wait for bridge formation to
-finish before crossing. Incomplete or unstable bridges do not provide player
-collision. The separate HUD reports player, flywheel, coil, measurement, bridge,
-hazard, and objective status. Torque warnings precede a temporary backspin;
-wait for a safe window before starting a measurement. The machine and bridge
-recover automatically.
+Choose **Start Game** to select the guided starter or turbine-pit free play.
+Both modes use **A/D** or **Left/Right Arrow** to move and **W**, **Up Arrow**,
+or **Space** to jump. Press **E** near the flywheel to start or stop it, **R**
+nearby to reverse its direction, and **F** near the coil to enable or disable
+charging. Energy accumulates only while the connected flywheel exceeds the
+coil's minimum operating speed. Press **M** to measure the configured west-deck
+to upper-east-shelf elevation difference after charging the coil. Drag
+opposite-polarity blocks to the west/east terminals; the measurement must match
+both terminal elevations. Wait for bridge formation to finish before crossing.
+Incomplete or unstable bridges do not provide player collision. The separate
+HUD reports player, flywheel, coil, measurement, bridge, hazard, and objective
+status.
+
+The guided starter walks through movement, jumping, flywheel activation, coil
+charging, measurement, bridge formation, and traversal. Torque hazards are
+disabled for training. The exit unlocks only after the required objectives are
+complete; reach it to finish the level. Turbine-pit free play retains the
+standard torque warnings and recovery behavior.
 **Back to Title** returns to the title screen. **Instructions** opens the
 title-screen field notes.
 Movement uses acceleration and friction; the explorer lands on platforms,

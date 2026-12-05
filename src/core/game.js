@@ -6,6 +6,7 @@ import { Renderer } from "./renderer.js";
 import { StateManager } from "./state-manager.js";
 import { GameplayHud } from "../ui/gameplay-hud.js";
 import { TitleScreenState } from "../ui/title-screen-state.js";
+import { GuidedStarterLevelState } from "../levels/guided-starter-level.js";
 import { IndustrialTurbinePitState } from "../levels/industrial-turbine-pit.js";
 
 export class Game {
@@ -20,20 +21,33 @@ export class Game {
       render: () => this.render(),
       maxDeltaTime: config.loop.maxDeltaTime,
     });
-    this.stateManager.register(
-      "title-screen",
-      new TitleScreenState(controls, () => this.stateManager.changeTo("turbine-pit")),
-    );
+    const levelControls = {
+      titleScreen: controls.titleScreen,
+      levelScreen: controls.levelScreen,
+      levelIndex: controls.levelIndex,
+      levelHeading: controls.levelHeading,
+      environmentSubtitle: controls.environmentSubtitle,
+      environmentWarning: controls.environmentWarning,
+      environmentNote: controls.environmentNote,
+      backButton: controls.backButton,
+      onReturnToTitle: () => this.stateManager.changeTo("title-screen"),
+      inputManager: this.inputManager,
+      gameplayHud: this.gameplayHud,
+      levelCompleteDialog: controls.levelCompleteDialog,
+      restartButton: controls.restartButton,
+      completeTitleButton: controls.completeTitleButton,
+    };
     this.stateManager.register(
       "turbine-pit",
-      new IndustrialTurbinePitState({
-        titleScreen: controls.titleScreen,
-        levelScreen: controls.levelScreen,
-        backButton: controls.backButton,
-        onReturnToTitle: () => this.stateManager.changeTo("title-screen"),
-        inputManager: this.inputManager,
-        gameplayHud: this.gameplayHud,
-      }),
+      new IndustrialTurbinePitState(levelControls),
+    );
+    this.stateManager.register(
+      "guided-starter",
+      new GuidedStarterLevelState(levelControls),
+    );
+    this.stateManager.register(
+      "title-screen",
+      new TitleScreenState(controls, (levelName) => this.stateManager.changeTo(levelName)),
     );
     this.initialized = false;
     this.destroyed = false;
