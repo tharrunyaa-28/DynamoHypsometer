@@ -168,3 +168,13 @@
 - [x] Record manual-playthrough gaps and test evidence in `PHASE_19_TEST_REPORT.md`.
 - [x] No critical or high-priority defects were identified in executed checks; no gameplay code changes were needed.
 - [ ] Full manual completion of both levels and exhaustive per-mechanic browser interaction remain unverified.
+
+## Phase 20 — Final Integration and Release
+
+- [x] Review the completed project structure, source modules, test suite, ignore rules, and Git state.
+- [x] Update README with game overview/objective, technology, structure, installation/run instructions, controls, levels/mechanics, testing, and known limitations.
+- [x] Confirm no production build is configured and document this limitation.
+- [x] Keep the no-automatic-Game-Over behavior documented as an intentional limitation.
+- [x] Run final automated tests: 69 passed, 0 failed, 0 skipped.
+- [x] Commit and push the verified release documentation without force-pushing.
+- [ ] Do not create the `v1.0.0` tag until full manual completion of both levels is verified.

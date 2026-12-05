@@ -2,95 +2,122 @@
 
 **G1487 — Arcade Puzzle**
 
-Phase 01 establishes the responsive HTML5 Canvas title screen. Phase 02 adds a
-modular game architecture while keeping the title screen as the active state.
-Phase 03 adds reusable rendering and camera tools. Phase 04 adds an original
-hydroelectric turbine-pit environment; Phase 05 adds a Canvas-rendered explorer
-with basic platform movement and jumping. The project uses a logical 1280 × 720
-canvas. Phase 06 adds delta-time-based player physics, platform collision, and
-fall respawn. Phase 07 adds the interactive, configurable flywheel. Phase 08
-connects an energy coil to flywheel speed. Phase 09 adds energy-gated elevation
-scanning and records successful measurement results. Phase 10 adds draggable,
-polarity-checked bridge blocks. Phase 11 forms a measured, opposite-polarity
-bridge with an animated stable state and player collision surface.
-Phase 12 adds configurable torque warnings, a temporary flywheel backspin, and
-measurement lockouts during unsafe windows; the bridge recovers when the
-machine returns to normal.
-Phase 13 adds a separate, live DOM HUD for player, machinery, measurement,
-bridge, hazard, and objective status. Phase 14 adds a calm, guided first level
-with progressive objectives, a measurement-gated bridge, a locked exit, and a
-completion screen; the original turbine pit remains available as free play.
-Phase 15 adds a faster split-lane challenge with two independent elevation
-scans, polarity pairs, measured bridges, and an exit gated on both routes.
-Phase 16 adds centralized main-menu, level-select, playing, pause, level-complete,
-and Game Over navigation. Level 2 unlocks after Level 1 completion and that
-progress is saved locally; Game Over has no automatic trigger yet.
-Phase 17 adds synthesized Web Audio ambience and gameplay cues, accessible mute
-and volume controls, plus Canvas effects for machine operation, scanning,
-polarity, torque warnings, bridge formation, and victory.
-Phase 18 adds dedicated instructions and controls screens, keyboard restart and
-flywheel reversal bindings, confirmation before leaving a run, and focus-loss
-input cleanup.
+## Overview
 
-## Run locally
+Dynamo Hypsometer is a dependency-free browser arcade puzzle game. Operate
+industrial machinery, generate coil energy, measure elevation differences, and
+build stable bridges from opposite-polarity blocks to reach each level exit.
+The game renders an original industrial setting and explorer with Canvas at a
+logical resolution of 1280 × 720, scaled responsively at a 16:9 ratio.
 
-Open `index.html` in a modern browser, or serve this directory with any static
-HTTP server. The project has no package or runtime dependencies.
+## Objective
 
-## Project layout
+Complete the guided starter level to unlock Level 2. In each challenge, power
+the hypsometer, measure the required elevations, form the matching bridge or
+bridges, and reach the unlocked exit.
 
-- `index.html`, `style.css` — accessible title screen and responsive layout
-- `src/config.js` — centralized display and loop configuration
+## Technology
+
+- HTML5, CSS, and native JavaScript ES modules
+- Canvas 2D for the game world and effects
+- Web Audio API for user-gesture-gated synthesized sound
+- Node.js built-in test runner for automated tests
+- No package dependencies, external runtime image/audio assets, or configured
+  production build tool
+
+## Project structure
+
+- `index.html`, `style.css` — accessible application shell and responsive layout
+- `src/main.js` — application initialization and browser lifecycle cleanup
+- `src/config.js` — centralized canvas, loop, and gameplay configuration
 - `src/core/` — game controller, loop, input, assets, audio, state, progress,
   camera, and Canvas rendering utilities
-- `src/entities/` — reusable player, machinery, polarity blocks, and bridge
-- `src/systems/` — reusable industrial environment rendering functions
-- `src/levels/` — free-play, guided, and dual-target level states, tutorials, and platform layouts
-- `src/ui/` — menu, level selection, navigation screens, and gameplay HUD
-- `src/utils/` — shared collision and geometry helpers
-- `src/main.js` — application initialization and lifecycle cleanup
-- `assets/` — image and audio assets
-- `tests/` — architecture, environment, rendering, and player tests (`node --test`)
+- `src/entities/` — player, machinery, polarity blocks, and bridges
+- `src/systems/` — environment rendering, measurements, bridge validation, and
+  torque hazards
+- `src/levels/` — turbine-pit free play, guided starter, dual-target level, and
+  their layouts/tutorials
+- `src/ui/` — title/menu, level selection, navigation screens, and gameplay HUD
+- `src/utils/` — shared collision helpers
+- `assets/images/`, `assets/audio/` — reserved for optional game media; currently
+  no external runtime assets are required
+- `tests/` — automated Node.js tests
+- `README.md`, `CLAUDE.md`, `PHASE_PROGRESS.md` — project and phase documentation
 
-Choose **Start Game** for the guided starter or **Level Select** for the guided
-starter, turbine-pit free play, or the unlocked Level 2 dual-target challenge.
-Level 2 unlocks after completing Level 1 and remains unlocked across visits.
-Both modes use **A/D** or **Left/Right Arrow** to move and **W**, **Up Arrow**,
-or **Space** to jump. Press **E** near the flywheel to start or stop it,
-**Shift+E** nearby to reverse its direction, and **F** near the coil to enable
-or disable charging. Press **R** to restart the current level. Energy
-accumulates only while the connected flywheel exceeds the coil's minimum
-operating speed. Press **M** to measure the configured west-deck
-to upper-east-shelf elevation difference after charging the coil. Drag
-opposite-polarity blocks to the west/east terminals; the measurement must match
-both terminal elevations. Wait for bridge formation to finish before crossing.
-Incomplete or unstable bridges do not provide player collision. The separate
-HUD reports player, flywheel, coil, measurement, bridge, hazard, and objective
-status.
+## Installation and running
 
-The guided starter walks through movement, jumping, flywheel activation, coil
-charging, measurement, bridge formation, and traversal. Torque hazards are
-disabled for training. The exit unlocks only after the required objectives are
-complete; reach it to finish the level. Turbine-pit free play retains the
-standard torque warnings and recovery behavior.
-In Level 2, measure the lower and upper targets separately, snap each target's
-own opposite-polarity blocks, and complete both bridges before heading to the
-exit. Its shorter safe windows require each scan to finish before the next
-torque warning.
-Press **Escape** to pause or resume; pause also offers restart and return to the
-main menu. Returning to the menu during a run asks for confirmation. Losing
-browser focus clears held input and pauses active gameplay. A completed level
-offers restart, next-level navigation when available, and main-menu navigation.
-Game Over is registered for future use but does not currently trigger
-automatically. **Instructions** opens the gameplay guide, **Controls** opens the
-full keyboard and mouse map, and **Audio Settings** controls mute and master
-volume.
-Audio is synthesized with Web Audio
-after a user gesture and does not require external audio files.
-Movement uses acceleration and friction; the explorer lands on platforms,
-collides with their sides and undersides, and respawns after falling out of the
-level.
-The renderer preserves a 16:9 display ratio, maps pointer coordinates to its
-logical canvas space, and exposes an opt-in debug grid via `renderer.setDebugGrid(true)`.
-The turbine pit and explorer are original Canvas artwork without external
-runtime image dependencies.
+No dependency installation is required. Use a modern browser and either open
+`index.html` directly or serve the project directory with a static HTTP server.
+For example, with Python installed:
+
+```powershell
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000/`. There is no production build command; the
+browser runs the JavaScript modules directly.
+
+## Controls
+
+### Keyboard
+
+- **A / Left Arrow**, **D / Right Arrow** — move
+- **W / Up Arrow / Space** — jump
+- **E** — activate or stop the flywheel nearby
+- **Shift+E** — reverse the flywheel nearby
+- **F** — activate or stop the coil nearby
+- **M** — start an elevation measurement
+- **Escape** — pause or resume
+- **R** — restart the current level
+
+### Mouse
+
+Move the pointer over a polarity block to highlight it, then drag it to a
+matching bridge terminal. The pointer is mapped to the logical canvas
+coordinates at every responsive size.
+
+## Levels and gameplay
+
+**Level 1 — Guided Starter:** Follow the sequential movement, jumping,
+flywheel, coil, measurement, polarity, and bridge objectives. This calm training
+level disables torque hazards. The exit stays locked until the route objectives
+are complete.
+
+**Level 2 — Dual-Target Challenge:** After completing Level 1, measure each of
+the two elevation targets independently. Match each target with its own
+opposite-polarity block pair and stable bridge. Complete both routes before
+reaching the exit. Faster torque cycles create shorter safe measurement windows.
+
+**Turbine Pit — Free Play:** Select this mode from Level Select to practice the
+measurement and bridge mechanics with torque warnings and recovery.
+
+The flywheel drives the coil; the coil generates energy while the flywheel
+exceeds its minimum operating speed. Measurements consume energy and can only
+start in a safe machine window. A bridge requires a completed matching
+measurement, valid opposite-polarity blocks, and compatible terminal elevations.
+Only a fully formed, stable bridge provides collision. Falling below the level
+respawns the explorer. The HUD displays machinery, energy, scan, bridge, hazard,
+and objective status. Audio and synthesized effects are enabled after a user
+gesture; mute and volume are available from Audio Settings.
+
+## Testing
+
+Run the complete automated suite from the project root:
+
+```powershell
+node --test
+```
+
+The suite covers elevation and energy calculations, player physics and
+collisions, polarity and bridge validation, torque transitions, objectives,
+navigation/progress, restart behavior, audio, and Canvas rendering.
+
+## Known limitations
+
+- Game Over navigation and Retry are implemented, but no automatic failure
+  trigger is configured.
+- Full manual playthroughs of both levels were not part of the final release
+  verification; see the Phase 19 test report and progress checklist.
+- No production bundler/build or external asset pipeline is configured.
+- The game uses procedural Canvas artwork and synthesized Web Audio rather than
+  external image/audio files.
