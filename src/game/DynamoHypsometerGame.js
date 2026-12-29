@@ -66,6 +66,8 @@
         iconSoundOff: document.getElementById("icon-sound-off"),
         overRecord: document.getElementById("over-record"),
         overReason: document.getElementById("over-reason"),
+        gameoverHeading: document.getElementById("gameover-heading"),
+        gameoverSummary: document.getElementById("gameover-summary"),
         statScore: document.getElementById("stat-score"),
         statAltitude: document.getElementById("stat-altitude"),
         statCalibrations: document.getElementById("stat-calibrations"),
@@ -211,8 +213,8 @@
 
     _bindUI() {
       this.dom.btnPlay.addEventListener("click", () => this.startRun());
-      this.dom.btnRetry.addEventListener("click", () => this.startRun());
-      this.dom.btnRestartPause.addEventListener("click", () => this.startRun());
+      this.dom.btnRetry.addEventListener("click", () => this.startRun(this.state.levelNumber));
+      this.dom.btnRestartPause.addEventListener("click", () => this.startRun(this.state.levelNumber));
       this.dom.btnResume.addEventListener("click", () => this.togglePause());
       this.dom.btnPause.addEventListener("click", () => this.togglePause());
       this.dom.btnMute.addEventListener("click", () => this.toggleMute());
@@ -358,6 +360,7 @@
       this.level2WarningText = "";
       this.level2PlatformPhase = 0;
       this._seedLevelObstacles(levelNumber);
+      this._clearTransientGameplayState();
       this.input.reset();
       this._hudCache = {
         alt: -1,
@@ -385,6 +388,21 @@
         "#5eead4",
         2.2
       );
+    }
+
+    _clearTransientGameplayState() {
+      this.state.hitStopTimer = 0;
+      this.state.shakeMag = 0;
+      this.player.invulnTimer = 0;
+      this.flywheel.reset();
+      this.coils.reset();
+      this.barometricTubes.reset();
+      this.elevationTracker.configureLevel(this.state.levelNumber);
+      this.level2HazardTimer = 9;
+      this.level2WarningTimer = 0;
+      this.level2WarningText = "";
+      this.level2PlatformPhase = 0;
+      this._steamAccum = 0;
     }
 
     _seedLevelObstacles(levelNumber) {
@@ -471,10 +489,17 @@
 
       this.dom.overRecord.classList.toggle("hidden", !isRecord);
       this.dom.overReason.textContent = reason;
+      this.dom.overRecord.textContent = this.state.isNewRecord ? "New Expedition Record" : "Level Failed";
+      this.dom.overRecord.classList.toggle("hidden", false);
+      this.dom.gameoverHeading.textContent = "Level Failed";
+      this.dom.gameoverSummary.textContent =
+        `Level ${this.state.levelNumber} · ${this.state.successfulPairs} pairs · ` +
+        `${this.elevationTracker.bridgeCount} bridges · ${this.elevationTracker.tubeReadings} measurements`;
       this.dom.statScore.textContent = Math.floor(this.state.score).toLocaleString();
       this.dom.statAltitude.textContent = `${Math.floor(this.state.altitudeM).toLocaleString()} m`;
       this.dom.statCalibrations.textContent = String(this.state.calibrations);
       this.dom.statBest.textContent = this.storage.data.highScore.toLocaleString();
+      this.dom.btnRetry.textContent = `Restart Level ${this.state.levelNumber}`;
 
       this._setOverlayState(NS.States.GAME_OVER);
     }
@@ -956,6 +981,7 @@
       this.dom.victoryUnlock.textContent = levelNumber === 1
         ? "Level 2 unlocked"
         : "Level 2 complete";
+      this.dom.btnVictoryNext.textContent = levelNumber === 1 ? "Continue to Level 2" : "Replay Level 2";
       this.storage.recordLevelCompletion(
         levelNumber,
         this.state.score,
@@ -968,7 +994,7 @@
       this.dom.victorySubtitle.textContent = levelNumber === 2
         ? "Both elevation bases sealed · Opposite-polarity bridges stable."
         : "Flywheel activated · Polarity matched · Elevation path sealed.";
-      this.dom.btnVictoryNext.textContent = levelNumber === 1 ? "Continue to Level 2" : "Replay Level 1";
+      this.dom.btnVictoryNext.textContent = levelNumber === 1 ? "Continue to Level 2" : "Replay Level 2";
       this._setOverlayState(NS.States.VICTORY);
     }
 
