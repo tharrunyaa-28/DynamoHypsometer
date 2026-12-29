@@ -48,6 +48,8 @@
       this.selectedIndex = -1;
       this.draggingBlock = null;
       this.matchedPairs.clear();
+      this.bridgeStability = 1;
+      this.bridgeJitter = 0;
     }
 
     cycleSelection() {
@@ -163,6 +165,11 @@
 
       // Animate existing locked bridges expanding into stable platforms
       for (const br of this.bridges) {
+        br.stability = this.bridgeStability;
+        if (this.bridgeJitter > 0) {
+          br.a.x += (Math.random() - 0.5) * this.bridgeJitter;
+          br.b.x += (Math.random() - 0.5) * this.bridgeJitter;
+        }
         if (br.progress < 1) {
           br.progress = Math.min(1, br.progress + dt * 2.6);
         }
@@ -262,6 +269,15 @@
 
       this.links = newLinks;
       this.matchedPairs = currentMatches;
+    }
+
+    applyBridgeShock(strength, duration) {
+      this.bridgeStability = Math.max(0.35, 1 - strength);
+      this.bridgeJitter = duration > 0 ? 2.8 : 0;
+      window.setTimeout(() => {
+        this.bridgeStability = 1;
+        this.bridgeJitter = 0;
+      }, duration * 1000);
     }
 
     resolveSolidCollisions(solids) {

@@ -34,6 +34,8 @@
       this.feedbackColor = "#94a3b8";
       this.ringPulse = 0;
       this.sparkPhase = 0;
+      this.backspinTimer = 0;
+      this.backspinStrength = 0;
     }
 
     /**
@@ -77,10 +79,18 @@
       if (!this.engaged) {
         this.engaged = true;
       }
+
       this.angularVel += this.targetDir * (amount || 2.8);
       const maxBoost = this.maxAngularVel * 1.45;
       this.angularVel = Math.max(-maxBoost, Math.min(maxBoost, this.angularVel));
       this._emitFeedback("TURBINE BOOST!", "#fde047");
+    }
+
+    applyBackspin(strength, duration) {
+      this.backspinStrength = strength;
+      this.backspinTimer = duration;
+      this.angularVel = -Math.abs(strength) * this.targetDir;
+      this._emitFeedback("BACKSPIN SPIKE · COUNTER TORQUE", "#fb7185");
     }
 
     /**
@@ -106,6 +116,11 @@
       this.sparkPhase += dt * 18;
       if (this.feedbackTimer > 0) this.feedbackTimer = Math.max(0, this.feedbackTimer - dt);
       if (this.ringPulse > 0) this.ringPulse = Math.max(0, this.ringPulse - dt * 2.2);
+      if (this.backspinTimer > 0) {
+        this.backspinTimer = Math.max(0, this.backspinTimer - dt);
+        this.angularVel -= this.targetDir * this.backspinStrength * dt * 0.45;
+        if (this.backspinTimer === 0) this.backspinStrength = 0;
+      }
 
       // Realistic angular acceleration with inertia & bearing friction
       if (this.engaged) {

@@ -94,6 +94,10 @@
         hint: ""
       };
       this._steamAccum = 0;
+      this.level2HazardTimer = 9;
+      this.level2WarningTimer = 0;
+      this.level2WarningText = "";
+      this.level2PlatformPhase = 0;
 
       this._bindUI();
       this._bindEvents();
@@ -330,6 +334,10 @@
       this.spawner.reset();
       this.particles.clear();
       this.entities.length = 0;
+      this.level2HazardTimer = 9;
+      this.level2WarningTimer = 0;
+      this.level2WarningText = "";
+      this.level2PlatformPhase = 0;
       this._seedLevelObstacles(levelNumber);
       this.input.reset();
       this._hudCache = {
@@ -370,7 +378,9 @@
         this.entities.push(
           { kind: "icicle", x: 220, y: 410, vx: 0, vy: 0, radius: 18, rot: 0, rotSpeed: 0, static: true },
           { kind: "icicle", x: 540, y: 470, vx: 0, vy: 0, radius: 18, rot: 0, rotSpeed: 0, static: true },
-          { kind: "mine", x: cfg.WORLD_WIDTH * 0.5, y: 580, vx: 0, vy: 0, radius: 20, rot: 0, rotSpeed: 0, static: true, swayPhase: 0, swayAmp: 0 }
+          { kind: "mine", x: cfg.WORLD_WIDTH * 0.5, y: 580, vx: 0, vy: 0, radius: 20, rot: 0, rotSpeed: 0, static: true, swayPhase: 0, swayAmp: 0 },
+          { kind: "boulder", x: 140, y: 340, vx: 0, vy: 34, radius: 21, rot: 0, rotSpeed: 0.7, static: false, movingHazard: true, baseX: 140, swayAmp: 58, swaySpeed: 1.35 },
+          { kind: "mine", x: 620, y: 680, vx: 0, vy: 28, radius: 20, rot: 0, rotSpeed: 0, static: false, movingHazard: true, baseX: 620, swayAmp: 52, swaySpeed: 1.7, swayPhase: 0 }
         );
       }
     }
@@ -472,8 +482,7 @@
         this.coils.update(dt);
         this.polarityBlocks.update(dt);
         this.polarityBlocks.resolveSolidCollisions([
-          ...this.polarityBlocks.getSolidBridges(),
-          ...this.world.getSolidPlatforms()
+          ...this._getChangingPlatformSolids()
         ]);
         this.barometricTubes.update(dt, this.player, this.state.altitudeM);
         this.elevationTracker.update(dt);
@@ -614,6 +623,7 @@
       // Level 1 is calm: static obstacles teach the controls without random pressure.
       if (this.state.levelNumber > 1) {
         this.spawner.update(dt, this.state.altitudeM, this.state.climbSpeed, this.entities);
+        this._updateLevel2Hazards(dt);
       }
 
       // Update entities & check collisions
@@ -624,6 +634,49 @@
       this.state.shakeMag = Math.max(0, this.state.shakeMag - dt * 24);
 
       this._syncHUD();
+    }
+
+    _updateLevel2Hazards(dt) {
+      this.level2WarningTimer = Math.max(0, this.level2WarningTimer - dt);
+      this.level2PlatformPhase += dt;
+
+      this.level2HazardTimer -= dt;
+      if (this.level2HazardTimer <= 0) {
+        this.level2HazardTimer = 11 + Math.random() * 4;
+        this.level2WarningText = "WARNING · BACKSPIN TORQUE SPIKE";
+        this.level2WarningTimer = 2.1;
+        this.particles.spawnCallout(
+          this.flywheel.x,
+          this.flywheel.y - 118,
+          "TORQUE SPIKE INCOMING",
+          "#fb7185",
+          2.1
+        );
+        window.setTimeout(() => {
+          if (this.state.mode !== NS.States.PLAYING || this.state.levelNumber !== 2) return;
+          this.flywheel.applyBackspin(2.4 + Math.random() * 1.2, 1.35);
+          this.polarityBlocks.applyBridgeShock(0.34, 1.35);
+          this.state.shakeMag = Math.max(this.state.shakeMag, 12);
+          this.audio.playImpact();
+        }, 2100);
+      }
+
+      for (const entity of this.entities) {
+        if (!entity.movingHazard) continue;
+        entity.x = entity.baseX + Math.sin(this.state.timeSec * entity.swaySpeed) * entity.swayAmp;
+        entity.y += entity.vy * dt;
+      }
+    }
+
+    _getChangingPlatformSolids() {
+      const solids = [
+        ...this._getChangingPlatformSolids()
+      ];
+      if (this.state.levelNumber !== 2) return solids;
+      const shift = Math.round(Math.sin(this.level2PlatformPhase * 0.78) * 18);
+      return solids.map((solid) => solid.kind === "environment"
+        ? { ...solid, y: solid.y + shift }
+        : solid);
     }
 
     _resolvePlayerSolids(previous) {
@@ -1023,6 +1076,23 @@
       // Draw brass gondola rig & particles
       this.player.render(ctx, this.state.timeSec);
       this.particles.render(ctx);
+
+      if (this.level2WarningTimer > 0 && this.state.levelNumber === 2) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, this.level2WarningTimer);
+        ctx.fillStyle = "rgba(127, 29, 29, 0.84)";
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(230, 118, 300, 42, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fecaca";
+        ctx.font = "800 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(this.level2WarningText, 380, 144);
+        ctx.restore();
+      }
 
       // Flanking diegetic brass instruments (Altimeter & Hypsometer Thermometer)
       if (this.state.mode !== NS.States.TITLE) {
