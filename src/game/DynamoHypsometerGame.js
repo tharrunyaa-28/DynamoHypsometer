@@ -463,8 +463,8 @@
             e.kind === "mine"
               ? "Short-circuited by an arc mine."
               : e.kind === "icicle"
-              ? "Struck by falling glacier ice."
-              : "Hull breached by an alpine boulder.",
+              ? "Struck by falling ice shard."
+              : "Hull breached by falling pit debris.",
             false
           );
         }

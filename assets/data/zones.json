@@ -5,39 +5,39 @@
   "notes": "Reference dataset mirroring src/config/constants.js for external tooling or modding. Runtime constants live in constants.js so file:// execution never hits CORS errors.",
   "zones": [
     {
-      "id": "meadow",
-      "name": "Alpine Meadow",
+      "id": "tailrace",
+      "name": "Tailrace Sump",
       "minAltitude": 0,
       "maxAltitude": 1000,
-      "description": "Warm valley thermals and steady atmospheric pressure."
+      "description": "Deep discharge pit with roaring tailrace cascades and heavy concrete buttresses."
     },
     {
-      "id": "timberline",
-      "name": "Cloud Timberline",
+      "id": "runner",
+      "name": "Runner Gallery",
       "minAltitude": 1000,
       "maxAltitude": 2500,
-      "description": "Swirling cloud strata and lateral crosswind gusts."
+      "description": "Massive spinning hydro-turbine runners, steel catwalks, and spray plumes."
     },
     {
-      "id": "glacier",
-      "name": "Glacier Ridge",
+      "id": "penstock",
+      "name": "Penstock Manifold",
       "minAltitude": 2500,
       "maxAltitude": 4200,
-      "description": "Rapidly dropping boiling point, falling icicles, and boulders."
+      "description": "High-pressure flanged pipes, brass valve wheels, and rushing coolant sluices."
     },
     {
-      "id": "stratosphere",
-      "name": "Stratosphere Spire",
+      "id": "dynamo",
+      "name": "Dynamo Hall",
       "minAltitude": 4200,
       "maxAltitude": 6000,
-      "description": "Thin indigo air, aurora ribbons, and high-voltage arc mines."
+      "description": "Copper generator stators, amber bulkhead beacons, and static arc hazards."
     },
     {
-      "id": "summit",
-      "name": "Summit Endless",
+      "id": "spillway",
+      "name": "Spillway Crown",
       "minAltitude": 6000,
       "maxAltitude": null,
-      "description": "Thin upper atmosphere above the weather line. Climb for eternity."
+      "description": "Upper intake chamber illuminated by roaring aqua spillway light."
     }
   ]
 }

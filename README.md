@@ -6,7 +6,7 @@ An atmospheric HTML5 Canvas Alpine ascent game built with pure HTML, CSS, and mo
 
 - **Real Hypsometric Physics**: Atmospheric pressure drops with altitude (`HypsometerModel.js`), lowering the water boiling-point sweet spot on the live right-hand thermometer gauge.
 - **Tactile Steam-Dynamo Loop**: Heat the boiler into the glowing sweet spot band, then vent steam to trigger a radial shockwave that calibrates readings, boosts your dynamo combo (`×1`–`×8`), and clears boulders, icicles, and arc mines.
-- **5 Atmospheric Altitude Zones**: Smoothly interpolating sky gradients, parallax mountain ridges, clouds, snowfall, twinkling stars, and high-altitude aurora ribbons (*Alpine Meadow*, *Cloud Timberline*, *Glacier Ridge*, *Stratosphere Spire*, *Summit Endless*).
+- **5 Hydroelectric Turbine Pit Sectors**: Multi-layer vertical shaft parallax with procedural brushed-steel, concrete, and hazard-chevron textures, colossal rotating hydro-turbine runner wheels, interlocking brass gears, flanged penstock pipes with aqua sight-tubes, industrial catwalk platforms, bulkhead lamp cones, cascading waterfalls, splash foam, and rising hydro mist (*Tailrace Sump*, *Runner Gallery*, *Penstock Manifold*, *Dynamo Hall*, *Spillway Crown*).
 - **Responsive DPR-Aware Canvas**: Scales sharply up to 2× DPR on desktop, tablet, and mobile portrait viewports with safe-area padding and touch controls.
 - **Zero-Dependency Procedural Audio**: Synthesized Web Audio steam jets, burner flame hiss, brass bell chimes, turbine chords, and overheat warnings (with persistent mute toggle).
 - **Fixed-Timestep Engine & Object Pooling**: Smooth 60 Hz physics decoupled from display refresh rate, plus pooled particles for minimal garbage collection.

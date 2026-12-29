@@ -206,15 +206,24 @@
     },
 
     _drawBoulder(ctx, e) {
-      ctx.rotate(e.rot);
       const r = e.radius;
+      // Subtle warm arcade danger halo so falling debris reads instantly over steel
+      const warn = ctx.createRadialGradient(0, 0, r * 0.45, 0, 0, r * 1.45);
+      warn.addColorStop(0, "rgba(251, 146, 60, 0.28)");
+      warn.addColorStop(1, "rgba(251, 146, 60, 0)");
+      ctx.fillStyle = warn;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(e.rot);
       const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 3, 0, 0, r * 1.15);
-      grad.addColorStop(0, "#9aa5b1");
-      grad.addColorStop(0.55, "#52606d");
-      grad.addColorStop(1, "#262f38");
+      grad.addColorStop(0, "#b8c4cf");
+      grad.addColorStop(0.55, "#5c6c7b");
+      grad.addColorStop(1, "#242e38");
       ctx.fillStyle = grad;
-      ctx.strokeStyle = "#cbd2d9";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "#fdba74";
+      ctx.lineWidth = 2;
 
       ctx.beginPath();
       const verts = 7;
@@ -242,13 +251,22 @@
 
     _drawIcicle(ctx, e) {
       const r = e.radius;
+      // Sharp cyan-white backlight rim for fast arcade readability
+      const halo = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.5);
+      halo.addColorStop(0, "rgba(56, 189, 248, 0.35)");
+      halo.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
       const grad = ctx.createLinearGradient(-r * 0.6, -r * 1.2, r * 0.6, r * 1.4);
-      grad.addColorStop(0, "#f0f9ff");
+      grad.addColorStop(0, "#ffffff");
       grad.addColorStop(0.45, "#7dd3fc");
       grad.addColorStop(1, "#0284c7");
       ctx.fillStyle = grad;
-      ctx.strokeStyle = "#e0f2fe";
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "#f0f9ff";
+      ctx.lineWidth = 2;
 
       ctx.beginPath();
       ctx.moveTo(-r * 0.72, -r * 1.05);

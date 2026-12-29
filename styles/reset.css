@@ -7,20 +7,22 @@
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
 
-  /* Brass, Slate & Alpine Palette */
-  --brass-light: #f9db88;
-  --brass: #d49635;
-  --brass-dark: #855612;
-  --slate-deep: rgba(11, 22, 36, 0.84);
-  --slate-glass: rgba(16, 33, 52, 0.68);
-  --slate-border: rgba(244, 202, 108, 0.38);
+  /* Hydroelectric Turbine Pit — Industrial Arcade Palette */
+  --brass-light: #ffe08a;
+  --brass: #f5a623;
+  --brass-dark: #8a5610;
+  --steel-light: #6b88a8;
+  --steel: #274059;
+  --slate-deep: rgba(10, 22, 34, 0.88);
+  --slate-glass: rgba(13, 30, 46, 0.74);
+  --slate-border: rgba(251, 191, 36, 0.45);
 
-  --ink-light: #f7f4eb;
-  --ink-muted: rgba(235, 229, 212, 0.76);
-  --steam-teal: #5eead4;
-  --dynamo-cyan: #38bdf8;
+  --ink-light: #f0f9ff;
+  --ink-muted: rgba(214, 232, 245, 0.78);
+  --steam-teal: #2dd4bf;
+  --dynamo-cyan: #22d3ee;
   --ember: #fb923c;
-  --danger: #f87171;
+  --danger: #fb7185;
   --success: #4ade80;
 
   --shadow-lg: 0 22px 60px rgba(4, 10, 20, 0.55);

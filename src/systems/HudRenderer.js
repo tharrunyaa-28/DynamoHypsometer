@@ -21,20 +21,37 @@
       const pKpa = NS.HypsometerModel.pressureAtAltitude(altitudeM);
 
       ctx.save();
-      // Backplate glass pill
-      ctx.fillStyle = "rgba(10, 22, 36, 0.72)";
-      ctx.strokeStyle = "rgba(249, 219, 136, 0.55)";
-      ctx.lineWidth = 1.6;
+      // Bolted industrial steel housing plate
+      const plateGrad = ctx.createLinearGradient(cx - 26, 0, cx + 26, 0);
+      plateGrad.addColorStop(0, "rgba(15, 29, 44, 0.92)");
+      plateGrad.addColorStop(0.5, "rgba(24, 46, 68, 0.9)");
+      plateGrad.addColorStop(1, "rgba(11, 22, 34, 0.92)");
+      ctx.fillStyle = plateGrad;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.72)";
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(cx - 24, top - 28, 48, barH + 108, 22);
+      ctx.roundRect(cx - 25, top - 30, 50, barH + 112, 16);
       ctx.fill();
       ctx.stroke();
 
+      // Corner brass rivets
+      ctx.fillStyle = "#eab252";
+      [
+        [cx - 18, top - 23],
+        [cx + 18, top - 23],
+        [cx - 18, top + barH + 74],
+        [cx + 18, top + barH + 74]
+      ].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
       // Altimeter label
-      ctx.fillStyle = "#f9db88";
-      ctx.font = "700 9px system-ui, sans-serif";
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 9.5px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("ALT", cx, top - 11);
+      ctx.fillText("HEAD", cx, top - 11);
 
       // Vertical barometric track
       const nextStep = Math.ceil((altitudeM + 1) / 250) * 250;
@@ -106,22 +123,39 @@
       const normCrit = NS.HypsometerModel.normalizeTemp(band.criticalC);
 
       ctx.save();
-      // Backplate glass pill
-      ctx.fillStyle = "rgba(10, 22, 36, 0.72)";
+      // Bolted industrial steel housing plate
+      const plateGrad = ctx.createLinearGradient(cx - 26, 0, cx + 26, 0);
+      plateGrad.addColorStop(0, "rgba(15, 29, 44, 0.92)");
+      plateGrad.addColorStop(0.5, "rgba(24, 46, 68, 0.9)");
+      plateGrad.addColorStop(1, "rgba(11, 22, 34, 0.92)");
+      ctx.fillStyle = plateGrad;
       ctx.strokeStyle = player.overheating
-        ? "rgba(248, 113, 113, 0.9)"
+        ? "rgba(251, 113, 133, 0.95)"
         : player.inSweetSpot
-        ? "rgba(94, 234, 212, 0.9)"
-        : "rgba(249, 219, 136, 0.55)";
-      ctx.lineWidth = player.inSweetSpot || player.overheating ? 2.2 : 1.6;
+        ? "rgba(45, 212, 191, 0.95)"
+        : "rgba(251, 191, 36, 0.72)";
+      ctx.lineWidth = player.inSweetSpot || player.overheating ? 2.4 : 1.8;
       ctx.beginPath();
-      ctx.roundRect(cx - 24, top - 28, 48, tubeH + 108, 22);
+      ctx.roundRect(cx - 25, top - 30, 50, tubeH + 112, 16);
       ctx.fill();
       ctx.stroke();
 
+      // Corner brass rivets
+      ctx.fillStyle = "#eab252";
+      [
+        [cx - 18, top - 23],
+        [cx + 18, top - 23],
+        [cx - 18, top + tubeH + 74],
+        [cx + 18, top + tubeH + 74]
+      ].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
       // Label
-      ctx.fillStyle = "#f9db88";
-      ctx.font = "700 9px system-ui, sans-serif";
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 9.5px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("BOIL", cx, top - 11);
 
