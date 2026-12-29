@@ -156,6 +156,13 @@
       }
     }
 
+    cancelPointerSteering() {
+      this.dragActive = false;
+      this.dragPointerId = null;
+      this.dragSteerX = 0;
+      this.dragSteerY = 0;
+    }
+
     setTouchControl(name, active) {
       if (name === "tube") {
         if (active) this.bus.emit("input:tubeActivate");

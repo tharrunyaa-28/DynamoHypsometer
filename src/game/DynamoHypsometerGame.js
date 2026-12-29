@@ -159,11 +159,13 @@
           const tubeIndex = this.barometricTubes.hitTest(wx, wy);
           if (tubeIndex >= 0) {
             this.audio.unlock();
+            this.input.cancelPointerSteering();
             this._activateBarometricTube(tubeIndex);
             return;
           }
           if (this.flywheel.containsPoint(wx, wy)) {
             this.audio.unlock();
+            this.input.cancelPointerSteering();
             if (e.button === 2 || e.shiftKey) {
               this._reverseFlywheel();
             } else {
@@ -174,6 +176,7 @@
           const hitCoil = this.coils.hitTest(wx, wy);
           if (hitCoil) {
             this.audio.unlock();
+            this.input.cancelPointerSteering();
             if (e.button === 2 || e.shiftKey) {
               this._flipCoil(hitCoil.id);
             } else {
@@ -183,6 +186,7 @@
           }
           if (this.polarityBlocks.startDrag(wx, wy)) {
             this.audio.unlock();
+            this.input.cancelPointerSteering();
             this.polarityBlocks.hoverIndex = this.polarityBlocks.selectedIndex;
           }
         });
@@ -528,9 +532,6 @@
         this.flywheel.update(dt);
         this.coils.update(dt);
         this.polarityBlocks.update(dt);
-        if (input.polaritySwitch) {
-          this.polarityBlocks.switchSelectedPolarity();
-        }
         this.polarityBlocks.resolveSolidCollisions([
           ...this._getChangingPlatformSolids()
         ]);
@@ -556,6 +557,10 @@
       const input = this.input.sample();
       const cfg = NS.Config;
       const previousPlayer = { x: this.player.x, y: this.player.y };
+
+      if (input.polaritySwitch) {
+        this.polarityBlocks.switchSelectedPolarity();
+      }
 
       // Crosswind gusts strengthen gently with altitude
       const zInfo = NS.HypsometerModel.zoneAtAltitude(this.state.altitudeM);
@@ -729,7 +734,8 @@
 
     _getChangingPlatformSolids() {
       const solids = [
-        ...this._getChangingPlatformSolids()
+        ...this.polarityBlocks.getSolidBridges(),
+        ...this.world.getSolidPlatforms()
       ];
       if (this.state.levelNumber !== 2) return solids;
       const shift = Math.round(Math.sin(this.level2PlatformPhase * 0.78) * 18);

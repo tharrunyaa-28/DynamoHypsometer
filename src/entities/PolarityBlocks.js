@@ -50,6 +50,7 @@
       this.matchedPairs.clear();
       this.bridgeStability = 1;
       this.bridgeJitter = 0;
+      this.bridgeShockTimer = 0;
     }
 
     cycleSelection() {
@@ -183,6 +184,13 @@
       }
 
       // Animate existing locked bridges expanding into stable platforms
+      if (this.bridgeShockTimer > 0) {
+        this.bridgeShockTimer = Math.max(0, this.bridgeShockTimer - dt);
+        if (this.bridgeShockTimer === 0) {
+          this.bridgeStability = 1;
+          this.bridgeJitter = 0;
+        }
+      }
       for (const br of this.bridges) {
         br.stability = this.bridgeStability;
         if (this.bridgeJitter > 0) {
@@ -293,10 +301,7 @@
     applyBridgeShock(strength, duration) {
       this.bridgeStability = Math.max(0.35, 1 - strength);
       this.bridgeJitter = duration > 0 ? 2.8 : 0;
-      window.setTimeout(() => {
-        this.bridgeStability = 1;
-        this.bridgeJitter = 0;
-      }, duration * 1000);
+      this.bridgeShockTimer = duration;
     }
 
     resolveSolidCollisions(solids) {
