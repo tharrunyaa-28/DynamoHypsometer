@@ -25,6 +25,7 @@
       this.flywheel = new NS.FlywheelMechanism();
       this.coils = new NS.CoilSystem(this.flywheel);
       this.polarityBlocks = new NS.PolarityBlocks(this.bus);
+      this.elevationTracker = new NS.ElevationTracker();
       this.world = new NS.WorldRenderer();
       this.particles = new NS.ParticleSystem();
       this.spawner = new NS.Spawner();
@@ -244,6 +245,7 @@
       this.flywheel.toggle();
       this.coils.reset();
       this.polarityBlocks.reset();
+      this.elevationTracker.reset();
       this.spawner.reset();
       this.particles.clear();
       this.entities.length = 0;
@@ -344,6 +346,7 @@
         this.flywheel.update(dt);
         this.coils.update(dt);
         this.polarityBlocks.update(dt);
+        this.elevationTracker.update(dt);
         this.world.update(dt, 42);
         this.particles.update(dt);
         this._steamAccum += dt;
@@ -445,6 +448,21 @@
       this.flywheel.update(dt);
       this.coils.update(dt);
       this.polarityBlocks.update(dt);
+      const measurement = this.elevationTracker.recordBridges(this.polarityBlocks.bridges);
+      if (measurement.measured) {
+        const latest = this.polarityBlocks.bridges[this.polarityBlocks.bridges.length - 1];
+        this.audio.playCollect("beacon");
+        const points = this.state.addScore(measurement.completed ? 500 : 250, true);
+        this.particles.spawnSparks(latest.cx, latest.y, measurement.completed ? 24 : 16, "#fde047", 230);
+        this.particles.spawnCallout(
+          latest.cx,
+          latest.y - 52,
+          `${measurement.completed ? "PATH COMPLETE" : "ELEVATION MEASURED"} +${points}`,
+          measurement.completed ? "#86efac" : "#fde047",
+          1.2
+        );
+      }
+      this.elevationTracker.update(dt);
 
       // Solid platform collision: player can land/stand on completed polarity bridges
       const pFeet = this.player.y + 26;
@@ -697,6 +715,11 @@
 
       // Interactive positive/negative polarity blocks
       this.polarityBlocks.render(ctx, this.state.timeSec);
+
+      // Hypsometer measurement lines and required vertical-path progress
+      if (this.state.mode !== NS.States.TITLE) {
+        this.elevationTracker.render(ctx, this.state.timeSec);
+      }
 
       // Interactive main dynamo flywheel mounted in the turbine pit shaft
       this.flywheel.render(ctx, this.state.timeSec);

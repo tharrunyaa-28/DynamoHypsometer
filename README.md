@@ -5,6 +5,7 @@ An atmospheric HTML5 Canvas Alpine ascent game built with pure HTML, CSS, and mo
 ## Features
 
 - **Real Hypsometric Physics**: Atmospheric pressure drops with altitude (`HypsometerModel.js`), lowering the water boiling-point sweet spot on the live right-hand thermometer gauge.
+- **Vertical Bridge Survey**: Lock opposite-polarity blocks into bridge platforms to build the required elevation path. Completed steps display an animated ΔH measurement, boiling-point shift, and survey progress.
 - **Tactile Steam-Dynamo Loop**: Heat the boiler into the glowing sweet spot band, then vent steam to trigger a radial shockwave that calibrates readings, boosts your dynamo combo (`×1`–`×8`), and clears boulders, icicles, and arc mines.
 - **5 Hydroelectric Turbine Pit Sectors**: Multi-layer vertical shaft parallax with procedural brushed-steel, concrete, and hazard-chevron textures, colossal rotating hydro-turbine runner wheels, interlocking brass gears, flanged penstock pipes with aqua sight-tubes, industrial catwalk platforms, bulkhead lamp cones, cascading waterfalls, splash foam, and rising hydro mist (*Tailrace Sump*, *Runner Gallery*, *Penstock Manifold*, *Dynamo Hall*, *Spillway Crown*).
 - **Responsive DPR-Aware Canvas**: Scales sharply up to 2× DPR on desktop, tablet, and mobile portrait viewports with safe-area padding and touch controls.
@@ -19,6 +20,7 @@ An atmospheric HTML5 Canvas Alpine ascent game built with pure HTML, CSS, and mo
 | Steer left / right | `A` / `D` or `◀` / `▶` | Left / Right buttons or drag |
 | Burner throttle (heat & climb) | `Space` / `W` / `▲` | Hold **Burn** |
 | Vent steam / Dynamo pulse | `E` / `Shift` / `F` | Tap **Vent** |
+| Select / move polarity block | `B` / `I` `J` `K` `L` | Drag a block |
 | Pause / Resume | `P` / `Esc` | Pause button |
 | Mute / Unmute | `M` | Sound button |
 
