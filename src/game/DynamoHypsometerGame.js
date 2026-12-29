@@ -122,6 +122,7 @@
       this.bus.on("input:coilFlipAll", () => this._flipAllCoils());
       this.bus.on("input:blockCycle", () => this.polarityBlocks.cycleSelection());
       this.bus.on("input:blockNudge", ({ dx, dy }) => this.polarityBlocks.nudgeSelected(dx, dy));
+      this.bus.on("input:blockPolarity", () => this.polarityBlocks.switchSelectedPolarity());
       this.bus.on("input:tubeActivate", () => this._activateBarometricTube());
       this.bus.on("blocks:matched", ({ x, y }) => {
         this.state.polarityMatched = true;
@@ -172,13 +173,15 @@
           }
           if (this.polarityBlocks.startDrag(wx, wy)) {
             this.audio.unlock();
+            this.polarityBlocks.hoverIndex = this.polarityBlocks.selectedIndex;
           }
         });
         global.addEventListener("pointermove", (e) => {
-          if (!this.polarityBlocks.draggingBlock) return;
           const rect = this.canvas.getBoundingClientRect();
           const wx = (e.clientX - rect.left - this.viewport.offsetX) / this.viewport.scale;
           const wy = (e.clientY - rect.top - this.viewport.offsetY) / this.viewport.scale;
+          this.polarityBlocks.hoverAt(wx, wy);
+          if (!this.polarityBlocks.draggingBlock) return;
           this.polarityBlocks.moveDrag(wx, wy);
         });
         global.addEventListener("pointerup", () => this.polarityBlocks.endDrag());
@@ -481,6 +484,9 @@
         this.flywheel.update(dt);
         this.coils.update(dt);
         this.polarityBlocks.update(dt);
+        if (input.polaritySwitch) {
+          this.polarityBlocks.switchSelectedPolarity();
+        }
         this.polarityBlocks.resolveSolidCollisions([
           ...this._getChangingPlatformSolids()
         ]);

@@ -61,6 +61,23 @@
       b.labelTimer = 1.0;
     }
 
+    switchSelectedPolarity() {
+      if (this.selectedIndex < 0 || this.selectedIndex >= this.blocks.length) {
+        this.cycleSelection();
+      }
+      const b = this.blocks[this.selectedIndex];
+      if (b.locked) return false;
+      b.polarity *= -1;
+      b.label = b.polarity > 0 ? "POSITIVE +" : "NEGATIVE −";
+      b.labelColor = b.polarity > 0 ? "#fde047" : "#38bdf8";
+      b.labelTimer = 1.2;
+      return true;
+    }
+
+    hoverAt(wx, wy) {
+      this.hoverIndex = this.hitTest(wx, wy)?.index ?? -1;
+    }
+
     nudgeSelected(dx, dy) {
       if (this.selectedIndex < 0 || this.selectedIndex >= this.blocks.length) {
         this.selectedIndex = 0;
@@ -399,10 +416,19 @@
         const b = this.blocks[i];
         const isPos = b.polarity > 0;
         const isSelected = i === this.selectedIndex;
+        const isHovered = i === this.hoverIndex;
         const half = b.size * 0.5;
 
         ctx.save();
         ctx.translate(b.x, b.y);
+
+        if (isHovered) {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([3, 4]);
+          ctx.strokeRect(-half - 10, -half - 10, b.size + 20, b.size + 20);
+          ctx.setLineDash([]);
+        }
 
         // Selection dashed bracket ring
         if (isSelected) {

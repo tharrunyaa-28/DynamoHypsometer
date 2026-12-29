@@ -20,6 +20,8 @@
         pulseQueued: false
       };
       this.pulseQueued = false;
+      this.jumpQueued = false;
+      this.polaritySwitchQueued = false;
 
       // Active 2D steering drag on canvas (smooth touch/pointer navigation)
       this.dragActive = false;
@@ -82,6 +84,9 @@
         }
         if (code === "KeyV") {
           this.bus.emit("input:tubeActivate");
+        }
+        if (code === "KeyX") {
+          this.polaritySwitchQueued = true;
         }
         if (code === "Space") {
           this.jumpQueued = true;
@@ -211,13 +216,14 @@
         moveY < -0.25;
 
       const pulse = this.pulseQueued || this.touch.pulseQueued;
-      this.pulseQueued = false;
-      this.jumpQueued = false;
-      this.touch.pulseQueued = false;
-
       const jump = this.jumpQueued;
+      const polaritySwitch = this.polaritySwitchQueued;
+      this.pulseQueued = false;
+      this.touch.pulseQueued = false;
       this.jumpQueued = false;
-      return { steer, moveY, burner, pulse, jump };
+      this.polaritySwitchQueued = false;
+
+      return { steer, moveY, burner, pulse, jump, polaritySwitch };
     }
 
     reset() {
@@ -228,6 +234,7 @@
       this.touch.pulseQueued = false;
       this.pulseQueued = false;
       this.jumpQueued = false;
+      this.polaritySwitchQueued = false;
       this.dragActive = false;
       this.dragPointerId = null;
       this.dragSteerX = 0;

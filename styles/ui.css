@@ -327,6 +327,19 @@
   transform: translateY(0) scale(0.97);
 }
 
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.icon-btn:focus-visible,
+.touch-btn:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(94, 234, 212, 0.18);
+}
+
+#game-canvas:hover {
+  cursor: default;
+}
+
 .btn-secondary {
   display: inline-flex;
   align-items: center;
