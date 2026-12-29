@@ -133,6 +133,25 @@
           <button id="btn-play" class="btn-primary" type="button">Launch Ascent</button>
         </div>
 
+        <div class="level-select" aria-label="Level selection">
+          <button id="btn-level-1" class="level-card level-card--active" type="button">
+            <span class="level-card__number">01</span>
+            <span>
+              <strong>Calm Turbine Pit</strong>
+              <small>Learn flywheel, polarity, and survey mechanics</small>
+            </span>
+          </button>
+          <button id="btn-level-2" class="level-card" type="button">
+            <span class="level-card__number">02</span>
+            <span>
+              <strong>Dual-Lane Surge</strong>
+              <small id="level-2-status">Locked · complete Level 1</small>
+            </span>
+          </button>
+        </div>
+
+        <button id="btn-instructions" class="btn-secondary" type="button">How to Play</button>
+
         <div class="controls-grid" aria-label="Controls">
           <div class="control-item">
             <span class="keycap">WASD / ◀▶▲▼</span>
@@ -158,6 +177,22 @@
             <span class="keycap">DRAG</span>
             <span>Move / Match Blocks</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="overlay-instructions" class="overlay hidden" role="dialog" aria-labelledby="instructions-heading">
+      <div class="panel instructions-panel">
+        <h2 id="instructions-heading" class="panel__title">Survey Instructions</h2>
+        <p class="panel__subtitle">Activate the flywheel, pair opposite polarities, build stable bridges, then lock two boiling-point pressure readings.</p>
+        <div class="instructions-grid">
+          <div><strong>Move</strong><span>WASD / arrows / pointer drag</span></div>
+          <div><strong>Flywheel</strong><span>R / T or click / right-click</span></div>
+          <div><strong>Blocks</strong><span>B select · X switch · I/J/K/L move</span></div>
+          <div><strong>Measure</strong><span>Heat boiler, then press V or tap Tube</span></div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-instructions-close" class="btn-primary" type="button">Ready</button>
         </div>
       </div>
     </section>

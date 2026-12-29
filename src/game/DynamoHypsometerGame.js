@@ -53,9 +53,15 @@
         overlayPause: document.getElementById("overlay-pause"),
         overlayGameOver: document.getElementById("overlay-gameover"),
         overlayVictory: document.getElementById("overlay-victory"),
+        overlayInstructions: document.getElementById("overlay-instructions"),
         bestScoreTitle: document.getElementById("best-score-title"),
         bestAltTitle: document.getElementById("best-alt-title"),
         btnPlay: document.getElementById("btn-play"),
+        btnLevel1: document.getElementById("btn-level-1"),
+        btnLevel2: document.getElementById("btn-level-2"),
+        level2Status: document.getElementById("level-2-status"),
+        btnInstructions: document.getElementById("btn-instructions"),
+        btnInstructionsClose: document.getElementById("btn-instructions-close"),
         btnResume: document.getElementById("btn-resume"),
         btnRestartPause: document.getElementById("btn-restart-pause"),
         btnRetry: document.getElementById("btn-retry"),
@@ -219,6 +225,10 @@
 
     _bindUI() {
       this.dom.btnPlay.addEventListener("click", () => this.startRun());
+      this.dom.btnLevel1.addEventListener("click", () => this.startRun(1));
+      this.dom.btnLevel2.addEventListener("click", () => this.startRun(2));
+      this.dom.btnInstructions.addEventListener("click", () => this._showInstructions());
+      this.dom.btnInstructionsClose.addEventListener("click", () => this._hideInstructions());
       this.dom.btnRetry.addEventListener("click", () => this.startRun(this.state.levelNumber));
       this.dom.btnRestartPause.addEventListener("click", () => this.startRun(this.state.levelNumber));
       this.dom.btnResume.addEventListener("click", () => this.togglePause());
@@ -255,6 +265,14 @@
       bindTouchBtn("touch-burner", "burner");
       bindTouchBtn("touch-pulse", "pulse");
       bindTouchBtn("touch-tube", "tube");
+    }
+
+    _showInstructions() {
+      this.dom.overlayInstructions.classList.remove("hidden");
+    }
+
+    _hideInstructions() {
+      this.dom.overlayInstructions.classList.add("hidden");
     }
 
     _activateBarometricTube(index) {
@@ -470,6 +488,12 @@
     _syncBestStrip() {
       this.dom.bestScoreTitle.textContent = this.storage.data.highScore.toLocaleString();
       this.dom.bestAltTitle.textContent = `${this.storage.data.bestAltitude.toLocaleString()} m`;
+      const level2Unlocked = this.storage.isLevelUnlocked(2);
+      this.dom.btnLevel2.disabled = !level2Unlocked;
+      this.dom.btnLevel2.classList.toggle("level-card--locked", !level2Unlocked);
+      this.dom.level2Status.textContent = level2Unlocked
+        ? "Unlocked · dual-lane timed challenge"
+        : "Locked · complete Level 1";
     }
 
     _setOverlayState(mode) {
@@ -477,6 +501,7 @@
       this.dom.overlayPause.classList.toggle("hidden", mode !== NS.States.PAUSED);
       this.dom.overlayGameOver.classList.toggle("hidden", mode !== NS.States.GAME_OVER);
       this.dom.overlayVictory.classList.toggle("hidden", mode !== NS.States.VICTORY);
+      this.dom.overlayInstructions.classList.toggle("hidden", true);
       this.dom.hudBar.classList.toggle("hidden", mode === NS.States.TITLE);
       this.dom.touchControls.classList.toggle("touch-controls--active", mode === NS.States.PLAYING);
     }
@@ -991,6 +1016,7 @@
       this.dom.victoryUnlock.textContent = levelNumber === 1
         ? "Level 2 unlocked"
         : "Level 2 complete";
+      this._syncBestStrip();
       this.dom.btnVictoryNext.textContent = levelNumber === 1 ? "Continue to Level 2" : "Replay Level 2";
       this.storage.recordLevelCompletion(
         levelNumber,

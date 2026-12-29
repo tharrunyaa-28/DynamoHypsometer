@@ -16,6 +16,17 @@ test("game loads and Level 1 controls respond", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("main menu, level selection, and instructions are accessible", async ({ page }) => {
+  await page.goto("http://localhost:8000", { waitUntil: "networkidle" });
+  await expect(page.locator("#overlay-title")).toBeVisible();
+  await page.click("#btn-instructions");
+  await expect(page.locator("#overlay-instructions")).toBeVisible();
+  await page.click("#btn-instructions-close");
+  await expect(page.locator("#overlay-instructions")).not.toBeVisible();
+  await page.click("#btn-level-1");
+  await expect(page.locator("#hud-level")).toHaveText("1");
+});
+
 test("Level 1 and Level 2 state APIs are available", async ({ page }) => {
   await page.goto("http://localhost:8000", { waitUntil: "networkidle" });
   await page.evaluate(() => {
