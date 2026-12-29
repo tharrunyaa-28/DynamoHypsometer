@@ -22,6 +22,7 @@
 
       this.state = new NS.GameState();
       this.player = new NS.PlayerRig();
+      this.flywheel = new NS.FlywheelMechanism();
       this.world = new NS.WorldRenderer();
       this.particles = new NS.ParticleSystem();
       this.spawner = new NS.Spawner();
@@ -79,6 +80,8 @@
       this.bus.on("input:gesture", () => this.audio.unlock());
       this.bus.on("input:pauseToggle", () => this.togglePause());
       this.bus.on("input:muteToggle", () => this.toggleMute());
+      this.bus.on("input:flywheelToggle", () => this._toggleFlywheel());
+      this.bus.on("input:flywheelReverse", () => this._reverseFlywheel());
       this.bus.on("input:confirm", () => {
         if (this.state.mode === NS.States.TITLE || this.state.mode === NS.States.GAME_OVER) {
           this.startRun();
@@ -86,6 +89,31 @@
           this.togglePause();
         }
       });
+
+      // Mouse interaction directly on the main flywheel (click: toggle, shift/right-click: reverse)
+      if (this.canvas) {
+        this.canvas.addEventListener("pointerdown", (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const wx = (e.clientX - rect.left - this.viewport.offsetX) / this.viewport.scale;
+          const wy = (e.clientY - rect.top - this.viewport.offsetY) / this.viewport.scale;
+          if (this.flywheel.containsPoint(wx, wy)) {
+            this.audio.unlock();
+            if (e.button === 2 || e.shiftKey) {
+              this._reverseFlywheel();
+            } else {
+              this._toggleFlywheel();
+            }
+          }
+        });
+        this.canvas.addEventListener("contextmenu", (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const wx = (e.clientX - rect.left - this.viewport.offsetX) / this.viewport.scale;
+          const wy = (e.clientY - rect.top - this.viewport.offsetY) / this.viewport.scale;
+          if (this.flywheel.containsPoint(wx, wy)) {
+            e.preventDefault();
+          }
+        });
+      }
 
       document.addEventListener("visibilitychange", () => {
         if (document.hidden && this.state.mode === NS.States.PLAYING) {
@@ -129,11 +157,31 @@
       bindTouchBtn("touch-pulse", "pulse");
     }
 
+    _toggleFlywheel() {
+      this.flywheel.toggle();
+      this.audio.playSteamPulse(this.flywheel.engaged);
+      this.particles.spawnSparks(
+        this.flywheel.x,
+        this.flywheel.y,
+        this.flywheel.engaged ? 14 : 8,
+        this.flywheel.engaged ? "#2dd4bf" : "#fb923c",
+        180
+      );
+    }
+
+    _reverseFlywheel() {
+      this.flywheel.reverse();
+      this.audio.playCollect("gear");
+      this.particles.spawnSparks(this.flywheel.x, this.flywheel.y, 16, "#38bdf8", 210);
+    }
+
     startRun() {
       this.audio.unlock();
       this.state.resetRun();
       this.state.mode = NS.States.PLAYING;
       this.player.reset();
+      this.flywheel.reset();
+      this.flywheel.toggle();
       this.spawner.reset();
       this.particles.clear();
       this.entities.length = 0;
@@ -230,7 +278,8 @@
 
       // Live scenic bobbing backdrop on Title & Game Over screens
       if (this.state.mode !== NS.States.PLAYING) {
-        this.player.update(dt, { steer: 0, burner: false, pulse: false }, 0, this.state.altitudeM, true);
+        this.player.update(dt, { steer: 0, moveY: 0, burner: false, pulse: false }, 0, this.state.altitudeM, true);
+        this.flywheel.update(dt);
         this.world.update(dt, 42);
         this.particles.update(dt);
         this._steamAccum += dt;
@@ -328,7 +377,8 @@
         }
       }
 
-      // World scrolling & spawning
+      // World scrolling, flywheel inertia & spawning
+      this.flywheel.update(dt);
       this.world.update(dt, this.state.climbSpeed);
       this.spawner.update(dt, this.state.altitudeM, this.state.climbSpeed, this.entities);
 
@@ -352,6 +402,7 @@
       this.particles.spawnRing(p.x, p.y, radius, sweetSpot ? "#5eead4" : "#bae6fd");
 
       if (sweetSpot) {
+        this.flywheel.boost(2.8);
         this.state.shakeMag = Math.max(this.state.shakeMag, 8.5);
         this.state.bumpCombo();
         this.state.calibrations += 1;
@@ -554,6 +605,9 @@
         this.state.altitudeM,
         this.state.windForce
       );
+
+      // Interactive main dynamo flywheel mounted in the turbine pit shaft
+      this.flywheel.render(ctx, this.state.timeSec);
 
       // Draw entities behind player
       for (let i = 0; i < this.entities.length; i++) {

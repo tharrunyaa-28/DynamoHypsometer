@@ -80,6 +80,12 @@
         if (code === "KeyE" || code === "ShiftLeft" || code === "ShiftRight" || code === "KeyF") {
           this.pulseQueued = true;
         }
+        if (code === "KeyR" || code === "KeyQ") {
+          this.bus.emit("input:flywheelToggle");
+        }
+        if (code === "KeyT") {
+          this.bus.emit("input:flywheelReverse");
+        }
         if (code === "KeyP" || code === "Escape") {
           this.bus.emit("input:pauseToggle");
         }
