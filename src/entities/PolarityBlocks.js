@@ -28,13 +28,14 @@
       const baseY = cfg.WORLD_HEIGHT * 0.78;
 
       this.blocks = [
-        { id: 1, polarity: 1, x: cx - 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, label: "", labelColor: "#fde047", labelTimer: 0 },
-        { id: 2, polarity: -1, x: cx - 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, label: "", labelColor: "#38bdf8", labelTimer: 0 },
-        { id: 3, polarity: 1, x: cx + 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, label: "", labelColor: "#fde047", labelTimer: 0 },
-        { id: 4, polarity: -1, x: cx + 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, label: "", labelColor: "#38bdf8", labelTimer: 0 }
+        { id: 1, polarity: 1, x: cx - 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 2, polarity: -1, x: cx - 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 },
+        { id: 3, polarity: 1, x: cx + 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 4, polarity: -1, x: cx + 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 }
       ];
 
       this.links = [];
+      this.bridges = [];
       this.selectedIndex = -1;
       this.draggingBlock = null;
       this.matchedPairs.clear();
@@ -54,6 +55,7 @@
         this.selectedIndex = 0;
       }
       const b = this.blocks[this.selectedIndex];
+      if (b.locked) return;
       b.x += dx * 24;
       b.y += dy * 24;
       this._clampBlock(b);
@@ -72,12 +74,32 @@
 
     startDrag(wx, wy) {
       const hit = this.hitTest(wx, wy);
-      if (!hit) return false;
+      if (!hit || hit.block.locked) return false;
       this.selectedIndex = hit.index;
       this.draggingBlock = hit.block;
       this.dragOffsetX = hit.block.x - wx;
       this.dragOffsetY = hit.block.y - wy;
       return true;
+    }
+
+    /**
+     * Return solid bounding rectangles for all completed bridges (used for collision).
+     */
+    getSolidBridges() {
+      const solids = [];
+      for (const br of this.bridges) {
+        if (br.progress < 0.85) continue;
+        const left = Math.min(br.a.x, br.b.x) - br.a.size * 0.5;
+        const right = Math.max(br.a.x, br.b.x) + br.b.size * 0.5;
+        solids.push({
+          x: left,
+          y: br.y - 11,
+          w: right - left,
+          h: 22,
+          bridge: br
+        });
+      }
+      return solids;
     }
 
     moveDrag(wx, wy) {
@@ -117,7 +139,25 @@
         this._clampBlock(b);
       }
 
-      // Opposite-polarity attraction/match & same-polarity repulsion rules
+      // Animate existing locked bridges expanding into stable platforms
+      for (const br of this.bridges) {
+        if (br.progress < 1) {
+          br.progress = Math.min(1, br.progress + dt * 2.6);
+        }
+        if (br.bannerTimer > 0) {
+          br.bannerTimer = Math.max(0, br.bannerTimer - dt);
+        }
+        // Keep locked blocks aligned neatly at bridge ends
+        const halfGap = 52;
+        const targetAx = br.cx - halfGap * br.dir;
+        const targetBx = br.cx + halfGap * br.dir;
+        br.a.x += (targetAx - br.a.x) * Math.min(1, dt * 10);
+        br.a.y += (br.y - br.a.y) * Math.min(1, dt * 10);
+        br.b.x += (targetBx - br.b.x) * Math.min(1, dt * 10);
+        br.b.y += (br.y - br.b.y) * Math.min(1, dt * 10);
+      }
+
+      // Opposite-polarity attraction/lock & same-polarity repulsion rules
       const newLinks = [];
       const currentMatches = new Set();
 
@@ -125,6 +165,8 @@
         for (let j = i + 1; j < this.blocks.length; j++) {
           const a = this.blocks[i];
           const b = this.blocks[j];
+          if (a.locked && b.locked) continue;
+
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const dist = Math.hypot(dx, dy) || 0.001;
@@ -133,32 +175,48 @@
           const key = `${a.id}-${b.id}`;
 
           if (a.polarity !== b.polarity) {
-            // COMPATIBLE: snap & connect within 82px
-            if (dist < 84) {
-              const targetDist = 48;
-              if (dist > targetDist) {
-                const pull = (dist - targetDist) * 3.5 * dt;
-                if (this.draggingBlock !== a) { a.x += nx * pull; a.y += ny * pull; }
-                if (this.draggingBlock !== b) { b.x -= nx * pull; b.y -= ny * pull; }
+            // COMPATIBLE: lock into a stable bridge platform when within 92px
+            if (!a.locked && !b.locked && dist < 92) {
+              const cx = (a.x + b.x) * 0.5;
+              const cy = (a.y + b.y) * 0.5;
+              const dir = b.x >= a.x ? 1 : -1;
+
+              a.locked = true;
+              b.locked = true;
+              a.vx = 0; a.vy = 0;
+              b.vx = 0; b.vy = 0;
+              a.flash = 1;
+              b.flash = 1;
+              a.label = "LOCKED";
+              a.labelColor = "#5eead4";
+              a.labelTimer = 1.4;
+              b.label = "LOCKED";
+              b.labelColor = "#5eead4";
+              b.labelTimer = 1.4;
+
+              if (this.draggingBlock === a || this.draggingBlock === b) {
+                this.draggingBlock = null;
               }
+
+              this.bridges.push({
+                key,
+                a,
+                b,
+                cx,
+                y: cy,
+                dir,
+                progress: 0.05,
+                bannerTimer: 2.2
+              });
+
               newLinks.push({ a, b });
               currentMatches.add(key);
 
-              if (!this.matchedPairs.has(key)) {
-                a.flash = 1;
-                b.flash = 1;
-                a.label = "MATCHED!";
-                a.labelColor = "#5eead4";
-                a.labelTimer = 1.25;
-                if (this.bus) {
-                  this.bus.emit("blocks:matched", {
-                    x: (a.x + b.x) * 0.5,
-                    y: (a.y + b.y) * 0.5
-                  });
-                }
+              if (!this.matchedPairs.has(key) && this.bus) {
+                this.bus.emit("blocks:matched", { x: cx, y: cy });
               }
             }
-          } else {
+          } else if (!a.locked && !b.locked) {
             // INCOMPATIBLE: repel apart within 72px so same-polarity blocks stay separate
             if (dist < 72) {
               const push = (72 - dist) * 18;
@@ -186,6 +244,58 @@
 
     render(ctx, timeSec) {
       ctx.save();
+
+      // Completed & expanding stable bridge platforms between locked blocks
+      for (const br of this.bridges) {
+        const halfSpan = 52 * br.progress;
+        const leftX = br.cx - halfSpan;
+        const w = halfSpan * 2;
+        const y = br.y;
+
+        ctx.save();
+        // Under-bridge glowing teal energy cushion
+        const glowGrad = ctx.createLinearGradient(0, y - 14, 0, y + 18);
+        glowGrad.addColorStop(0, "rgba(94, 234, 212, 0)");
+        glowGrad.addColorStop(0.5, "rgba(94, 234, 212, 0.34)");
+        glowGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(leftX, y - 14, w, 32);
+
+        // Solid steel bridge deck
+        ctx.fillStyle = "#162a3e";
+        ctx.strokeStyle = "#5eead4";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(leftX, y - 9, w, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bright top walkway strip with animated energy scanline
+        ctx.fillStyle = "rgba(240, 253, 250, 0.72)";
+        ctx.fillRect(leftX + 4, y - 7, Math.max(0, w - 8), 3);
+
+        if (br.progress >= 0.99) {
+          const scanX = leftX + ((timeSec * 85) % Math.max(10, w - 16));
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.fillRect(scanX, y - 8, 12, 4);
+
+          // Small completed bridge status badge
+          ctx.fillStyle = "rgba(9, 22, 34, 0.86)";
+          ctx.strokeStyle = "rgba(94, 234, 212, 0.85)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(br.cx - 46, y - 34, 92, 18, 9);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#5eead4";
+          ctx.font = "800 8.5px ui-monospace, Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("BRIDGE LOCKED", br.cx, y - 25);
+        }
+        ctx.restore();
+      }
 
       // Glowing energy links between matched opposite-polarity blocks
       for (const link of this.links) {

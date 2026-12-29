@@ -445,6 +445,21 @@
       this.flywheel.update(dt);
       this.coils.update(dt);
       this.polarityBlocks.update(dt);
+
+      // Solid platform collision: player can land/stand on completed polarity bridges
+      const pFeet = this.player.y + 26;
+      for (const br of this.polarityBlocks.getSolidBridges()) {
+        if (
+          this.player.x >= br.x - 10 &&
+          this.player.x <= br.x + br.w + 10 &&
+          this.player.vy >= 0 &&
+          pFeet >= br.y &&
+          pFeet <= br.y + br.h + 14
+        ) {
+          this.player.y = br.y - 26;
+          this.player.vy = 0;
+        }
+      }
       if (this.coils.resonance) {
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.05 * dt);
         this.state.score += 18 * dt * this.state.combo;
