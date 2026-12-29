@@ -86,6 +86,7 @@
       if (b.locked) return;
       b.x += dx * 24;
       b.y += dy * 24;
+      b.moveCount = (b.moveCount || 0) + 1;
       this._clampBlock(b);
     }
 
@@ -144,6 +145,7 @@
 
     moveDrag(wx, wy) {
       if (!this.draggingBlock) return false;
+      this.draggingBlock.moveCount = (this.draggingBlock.moveCount || 0) + 1;
       this.draggingBlock.x = wx + this.dragOffsetX;
       this.draggingBlock.y = wy + this.dragOffsetY;
       this._clampBlock(this.draggingBlock);

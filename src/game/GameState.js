@@ -32,6 +32,9 @@
       this.flywheelActivated = false;
       this.polarityMatched = false;
       this.staticObstaclesCleared = false;
+      this.successfulPairs = 0;
+      this.bridgeMoves = 0;
+      this.measurementsCompleted = 0;
     }
 
     addScore(basePoints, applyCombo) {

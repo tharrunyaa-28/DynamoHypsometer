@@ -72,6 +72,11 @@
         statBest: document.getElementById("stat-best"),
         victoryScore: document.getElementById("victory-score"),
         victoryElevation: document.getElementById("victory-elevation"),
+        victoryPairs: document.getElementById("victory-pairs"),
+        victoryBridges: document.getElementById("victory-bridges"),
+        victoryMeasurements: document.getElementById("victory-measurements"),
+        victoryTime: document.getElementById("victory-time"),
+        victoryUnlock: document.getElementById("victory-unlock"),
         btnVictoryNext: document.getElementById("btn-victory-next"),
         btnVictoryTitle: document.getElementById("btn-victory-title"),
         victoryLabel: document.querySelector("#overlay-victory .record-badge"),
@@ -126,9 +131,10 @@
       this.bus.on("input:tubeActivate", () => this._activateBarometricTube());
       this.bus.on("blocks:matched", ({ x, y }) => {
         this.state.polarityMatched = true;
+        this.state.successfulPairs += 1;
         this.audio.playCollect("beacon");
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.25);
-        const pts = this.state.addScore(150, true);
+        const pts = this.state.addScore(150 + Math.max(0, 75 - this.state.bridgeMoves * 5), true);
         this.particles.spawnSparks(x, y, 16, "#5eead4", 210);
         this.particles.spawnCallout(x, y - 24, `POLARITY MATCH +${pts}`, "#5eead4", 1.08);
       });
@@ -323,6 +329,16 @@
     }
 
     startRun(levelNumber = 1) {
+      if (!this.storage.isLevelUnlocked(levelNumber)) {
+        this.particles.spawnCallout(
+          NS.Config.WORLD_WIDTH * 0.5,
+          NS.Config.WORLD_HEIGHT * 0.32,
+          "COMPLETE LEVEL 1 TO UNLOCK LEVEL 2",
+          "#fb7185",
+          1.8
+        );
+        return;
+      }
       this.audio.unlock();
       this.state.resetRun();
       this.state.levelNumber = levelNumber;
@@ -602,6 +618,7 @@
       this.barometricTubes.update(dt, this.player, this.state.altitudeM);
       const measurement = this.elevationTracker.recordBridges(this.polarityBlocks.bridges);
       if (measurement.measured) {
+        this.state.measurementsCompleted += 1;
         const latest = this.polarityBlocks.bridges[this.polarityBlocks.bridges.length - 1];
         this.audio.playCollect("beacon");
         const points = this.state.addScore(measurement.completed ? 500 : 250, true);
@@ -615,6 +632,13 @@
         );
       }
       this.elevationTracker.update(dt);
+
+      if (this.state.levelNumber === 2 && this.elevationTracker.completed) {
+        this.state.measurementsCompleted = Math.max(
+          this.state.measurementsCompleted,
+          this.elevationTracker.tubeReadings
+        );
+      }
 
       if (this.elevationTracker.completed) {
         this._completeLevel1();
@@ -915,6 +939,30 @@
       this.dom.victoryScore.textContent = Math.floor(this.state.score).toLocaleString();
       this.dom.victoryElevation.textContent = `${Math.floor(this.state.altitudeM).toLocaleString()} m`;
       const levelNumber = this.state.levelNumber;
+      this.state.bridgeMoves = this.polarityBlocks.blocks.reduce(
+        (total, block) => total + (block.moveCount || 0),
+        0
+      );
+      const timeRemaining = levelNumber === 2 ? Math.max(0, Math.ceil(this.state.levelTimer)) : 0;
+      const bridgeCount = this.elevationTracker.bridgeCount;
+      const efficiencyBonus = Math.max(0, (levelNumber === 2 ? 75 : 45) - this.state.bridgeMoves) * 10;
+      const objectiveBonus = levelNumber === 2 ? timeRemaining * 25 : 500;
+      this.state.addScore(efficiencyBonus + objectiveBonus, false);
+      this.dom.victoryScore.textContent = Math.floor(this.state.score).toLocaleString();
+      this.dom.victoryPairs.textContent = String(this.state.successfulPairs);
+      this.dom.victoryBridges.textContent = String(bridgeCount);
+      this.dom.victoryMeasurements.textContent = String(this.elevationTracker.tubeReadings);
+      this.dom.victoryTime.textContent = levelNumber === 2 ? `${timeRemaining}s` : "N/A";
+      this.dom.victoryUnlock.textContent = levelNumber === 1
+        ? "Level 2 unlocked"
+        : "Level 2 complete";
+      this.storage.recordLevelCompletion(
+        levelNumber,
+        this.state.score,
+        this.elevationTracker.tubeReadings,
+        bridgeCount,
+        timeRemaining
+      );
       this.dom.victoryLabel.textContent = `Level ${levelNumber} Complete`;
       this.dom.victoryHeading.textContent = levelNumber === 2 ? "Dual-Lane Survey Complete" : "Survey Synchronized";
       this.dom.victorySubtitle.textContent = levelNumber === 2

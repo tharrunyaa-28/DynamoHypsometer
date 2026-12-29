@@ -10,6 +10,9 @@
     highScore: 0,
     bestAltitude: 0,
     totalCalibrations: 0,
+    unlockedLevel: 1,
+    completedLevels: [],
+    bestLevelScores: {},
     muted: false
   };
 
@@ -60,6 +63,32 @@
     setMuted(muted) {
       this.data.muted = Boolean(muted);
       this.save();
+    }
+
+    recordLevelCompletion(levelNumber, score, measurements, bridges, timeRemaining) {
+      const completed = new Set(this.data.completedLevels || []);
+      completed.add(levelNumber);
+      this.data.completedLevels = Array.from(completed).sort((a, b) => a - b);
+      this.data.unlockedLevel = Math.max(
+        this.data.unlockedLevel || 1,
+        levelNumber >= 2 ? 2 : levelNumber + 1
+      );
+      const key = String(levelNumber);
+      const previous = this.data.bestLevelScores[key] || 0;
+      this.data.bestLevelScores[key] = Math.max(previous, score);
+      this.data.lastLevelSummary = {
+        levelNumber,
+        score,
+        measurements,
+        bridges,
+        timeRemaining,
+        completedAt: new Date().toISOString()
+      };
+      this.save();
+    }
+
+    isLevelUnlocked(levelNumber) {
+      return levelNumber <= (this.data.unlockedLevel || 1);
     }
   }
 
