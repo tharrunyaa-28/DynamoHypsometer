@@ -1,0 +1,43 @@
+{
+  "title": "Dynamo Hypsometer",
+  "seaLevelPressureKPa": 101.325,
+  "seaLevelBoilingC": 100.0,
+  "notes": "Reference dataset mirroring src/config/constants.js for external tooling or modding. Runtime constants live in constants.js so file:// execution never hits CORS errors.",
+  "zones": [
+    {
+      "id": "meadow",
+      "name": "Alpine Meadow",
+      "minAltitude": 0,
+      "maxAltitude": 1000,
+      "description": "Warm valley thermals and steady atmospheric pressure."
+    },
+    {
+      "id": "timberline",
+      "name": "Cloud Timberline",
+      "minAltitude": 1000,
+      "maxAltitude": 2500,
+      "description": "Swirling cloud strata and lateral crosswind gusts."
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier Ridge",
+      "minAltitude": 2500,
+      "maxAltitude": 4200,
+      "description": "Rapidly dropping boiling point, falling icicles, and boulders."
+    },
+    {
+      "id": "stratosphere",
+      "name": "Stratosphere Spire",
+      "minAltitude": 4200,
+      "maxAltitude": 6000,
+      "description": "Thin indigo air, aurora ribbons, and high-voltage arc mines."
+    },
+    {
+      "id": "summit",
+      "name": "Summit Endless",
+      "minAltitude": 6000,
+      "maxAltitude": null,
+      "description": "Thin upper atmosphere above the weather line. Climb for eternity."
+    }
+  ]
+}

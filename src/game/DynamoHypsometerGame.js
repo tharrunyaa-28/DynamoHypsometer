@@ -1,0 +1,584 @@
+/**
+ * @fileoverview Main game orchestrator connecting viewport, fixed-timestep loop,
+ * input, procedural audio, hypsometer physics, entities, particles, and DOM HUD.
+ */
+(function (global) {
+  "use strict";
+
+  const NS = (global.DynamoHypsometer = global.DynamoHypsometer || {});
+
+  class DynamoHypsometerGame {
+    constructor() {
+      this.canvas = document.getElementById("game-canvas");
+      this.bus = new NS.EventBus();
+      this.storage = new NS.Storage();
+      this.viewport = new NS.CanvasViewport(
+        this.canvas,
+        NS.Config.WORLD_WIDTH,
+        NS.Config.WORLD_HEIGHT
+      );
+      this.input = new NS.InputManager(this.canvas, this.bus);
+      this.audio = new NS.AudioSystem(this.storage.data.muted);
+
+      this.state = new NS.GameState();
+      this.player = new NS.PlayerRig();
+      this.world = new NS.WorldRenderer();
+      this.particles = new NS.ParticleSystem();
+      this.spawner = new NS.Spawner();
+      this.entities = [];
+
+      // Cache DOM references to avoid querying inside loop
+      this.dom = {
+        hudBar: document.getElementById("hud-bar"),
+        hudAltitude: document.getElementById("hud-altitude"),
+        hudScore: document.getElementById("hud-score"),
+        hudCombo: document.getElementById("hud-combo"),
+        hudZone: document.getElementById("hud-zone"),
+        hudHull: document.getElementById("hud-hull"),
+        touchControls: document.getElementById("touch-controls"),
+        overlayTitle: document.getElementById("overlay-title"),
+        overlayPause: document.getElementById("overlay-pause"),
+        overlayGameOver: document.getElementById("overlay-gameover"),
+        bestScoreTitle: document.getElementById("best-score-title"),
+        bestAltTitle: document.getElementById("best-alt-title"),
+        btnPlay: document.getElementById("btn-play"),
+        btnResume: document.getElementById("btn-resume"),
+        btnRestartPause: document.getElementById("btn-restart-pause"),
+        btnRetry: document.getElementById("btn-retry"),
+        btnMenuOver: document.getElementById("btn-menu-over"),
+        btnPause: document.getElementById("btn-pause"),
+        btnMute: document.getElementById("btn-mute"),
+        iconSoundOn: document.getElementById("icon-sound-on"),
+        iconSoundOff: document.getElementById("icon-sound-off"),
+        overRecord: document.getElementById("over-record"),
+        overReason: document.getElementById("over-reason"),
+        statScore: document.getElementById("stat-score"),
+        statAltitude: document.getElementById("stat-altitude"),
+        statCalibrations: document.getElementById("stat-calibrations"),
+        statBest: document.getElementById("stat-best")
+      };
+
+      // Last rendered HUD integers (dirty check avoids unnecessary DOM writes)
+      this._hudCache = { alt: -1, score: -1, combo: -1, hull: -1, zone: -1 };
+      this._steamAccum = 0;
+
+      this._bindUI();
+      this._bindEvents();
+      this._syncMuteIcon();
+      this._syncBestStrip();
+      this._setOverlayState(NS.States.TITLE);
+
+      this.loop = new NS.GameLoop(
+        (dt) => this.update(dt),
+        (alpha, frameDt) => this.render(alpha, frameDt)
+      );
+      this.loop.start();
+    }
+
+    _bindEvents() {
+      this.bus.on("input:gesture", () => this.audio.unlock());
+      this.bus.on("input:pauseToggle", () => this.togglePause());
+      this.bus.on("input:muteToggle", () => this.toggleMute());
+      this.bus.on("input:confirm", () => {
+        if (this.state.mode === NS.States.TITLE || this.state.mode === NS.States.GAME_OVER) {
+          this.startRun();
+        } else if (this.state.mode === NS.States.PAUSED) {
+          this.togglePause();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && this.state.mode === NS.States.PLAYING) {
+          this.togglePause();
+        }
+      });
+    }
+
+    _bindUI() {
+      this.dom.btnPlay.addEventListener("click", () => this.startRun());
+      this.dom.btnRetry.addEventListener("click", () => this.startRun());
+      this.dom.btnRestartPause.addEventListener("click", () => this.startRun());
+      this.dom.btnResume.addEventListener("click", () => this.togglePause());
+      this.dom.btnPause.addEventListener("click", () => this.togglePause());
+      this.dom.btnMute.addEventListener("click", () => this.toggleMute());
+      this.dom.btnMenuOver.addEventListener("click", () => this.returnToTitle());
+
+      // Touch button bindings (pointer events work seamlessly on mobile & mouse testing)
+      const bindTouchBtn = (id, controlName) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const down = (e) => {
+          e.preventDefault();
+          el.classList.add("touch-btn--active");
+          this.input.setTouchControl(controlName, true);
+        };
+        const up = (e) => {
+          e.preventDefault();
+          el.classList.remove("touch-btn--active");
+          this.input.setTouchControl(controlName, false);
+        };
+        el.addEventListener("pointerdown", down);
+        el.addEventListener("pointerup", up);
+        el.addEventListener("pointerleave", up);
+        el.addEventListener("pointercancel", up);
+      };
+
+      bindTouchBtn("touch-left", "left");
+      bindTouchBtn("touch-right", "right");
+      bindTouchBtn("touch-burner", "burner");
+      bindTouchBtn("touch-pulse", "pulse");
+    }
+
+    startRun() {
+      this.audio.unlock();
+      this.state.resetRun();
+      this.state.mode = NS.States.PLAYING;
+      this.player.reset();
+      this.spawner.reset();
+      this.particles.clear();
+      this.entities.length = 0;
+      this.input.reset();
+      this._hudCache = { alt: -1, score: -1, combo: -1, hull: -1, zone: -1 };
+      this._setOverlayState(NS.States.PLAYING);
+      this._syncHUD();
+
+      // Welcoming ignition burst
+      this.particles.spawnSteam(this.player.x, this.player.y + 18, 12, 0, 55);
+      this.particles.spawnCallout(this.player.x, this.player.y - 115, "ASCENT STARTED", "#fde68a", 1.05);
+    }
+
+    returnToTitle() {
+      this.audio.setBurnerLevel(false, 0);
+      this.state.resetRun();
+      this.state.mode = NS.States.TITLE;
+      this.player.reset();
+      this.particles.clear();
+      this.entities.length = 0;
+      this._syncBestStrip();
+      this._setOverlayState(NS.States.TITLE);
+    }
+
+    togglePause() {
+      if (this.state.mode === NS.States.PLAYING) {
+        this.state.mode = NS.States.PAUSED;
+        this.audio.setBurnerLevel(false, 0);
+        this.input.reset();
+        this._setOverlayState(NS.States.PAUSED);
+      } else if (this.state.mode === NS.States.PAUSED) {
+        this.state.mode = NS.States.PLAYING;
+        this._setOverlayState(NS.States.PLAYING);
+      }
+    }
+
+    toggleMute() {
+      this.audio.unlock();
+      const next = !this.audio.muted;
+      this.audio.setMuted(next);
+      this.storage.setMuted(next);
+      this._syncMuteIcon();
+    }
+
+    _syncMuteIcon() {
+      const muted = this.audio.muted;
+      this.dom.iconSoundOn.classList.toggle("hidden", muted);
+      this.dom.iconSoundOff.classList.toggle("hidden", !muted);
+      this.dom.btnMute.setAttribute("aria-label", muted ? "Unmute audio" : "Mute audio");
+    }
+
+    _syncBestStrip() {
+      this.dom.bestScoreTitle.textContent = this.storage.data.highScore.toLocaleString();
+      this.dom.bestAltTitle.textContent = `${this.storage.data.bestAltitude.toLocaleString()} m`;
+    }
+
+    _setOverlayState(mode) {
+      this.dom.overlayTitle.classList.toggle("hidden", mode !== NS.States.TITLE);
+      this.dom.overlayPause.classList.toggle("hidden", mode !== NS.States.PAUSED);
+      this.dom.overlayGameOver.classList.toggle("hidden", mode !== NS.States.GAME_OVER);
+      this.dom.hudBar.classList.toggle("hidden", mode === NS.States.TITLE);
+      this.dom.touchControls.classList.toggle("touch-controls--active", mode === NS.States.PLAYING);
+    }
+
+    _endRun(reason) {
+      this.state.mode = NS.States.GAME_OVER;
+      this.state.overReason = reason;
+      this.audio.setBurnerLevel(false, 0);
+      this.audio.playGameOver();
+
+      const isRecord = this.storage.updateRecords(
+        this.state.score,
+        this.state.altitudeM,
+        this.state.calibrations
+      );
+      this.state.isNewRecord = isRecord;
+
+      this.dom.overRecord.classList.toggle("hidden", !isRecord);
+      this.dom.overReason.textContent = reason;
+      this.dom.statScore.textContent = Math.floor(this.state.score).toLocaleString();
+      this.dom.statAltitude.textContent = `${Math.floor(this.state.altitudeM).toLocaleString()} m`;
+      this.dom.statCalibrations.textContent = String(this.state.calibrations);
+      this.dom.statBest.textContent = this.storage.data.highScore.toLocaleString();
+
+      this._setOverlayState(NS.States.GAME_OVER);
+    }
+
+    update(dt) {
+      this.state.timeSec += dt;
+
+      if (this.state.mode === NS.States.PAUSED) {
+        return;
+      }
+
+      // Live scenic bobbing backdrop on Title & Game Over screens
+      if (this.state.mode !== NS.States.PLAYING) {
+        this.player.update(dt, { steer: 0, burner: false, pulse: false }, 0, this.state.altitudeM, true);
+        this.world.update(dt, 42);
+        this.particles.update(dt);
+        this._steamAccum += dt;
+        if (this._steamAccum > 0.14) {
+          this._steamAccum = 0;
+          this.particles.spawnSteam(this.player.x - 17, this.player.y - 18, 1, -8, -22, "rgba(241, 245, 249, 0.55)");
+        }
+        return;
+      }
+
+      // Micro hit-stop freeze on heavy impact for tactile punch
+      if (this.state.hitStopTimer > 0) {
+        this.state.hitStopTimer = Math.max(0, this.state.hitStopTimer - dt);
+        this.state.shakeMag = Math.max(0, this.state.shakeMag - dt * 28);
+        return;
+      }
+
+      const input = this.input.sample();
+      const cfg = NS.Config;
+
+      // Crosswind gusts strengthen gently with altitude
+      const zInfo = NS.HypsometerModel.zoneAtAltitude(this.state.altitudeM);
+      this.state.windPhase += dt * (0.45 + zInfo.index * 0.1);
+      this.state.windForce = Math.sin(this.state.windPhase) * zInfo.current.windStrength;
+
+      // Compute climb speed based on burner throttle & boiler temperature
+      const tempRatio = NS.HypsometerModel.normalizeTemp(this.player.tempC);
+      const targetClimb = input.burner
+        ? cfg.BASE_CLIMB_SPEED + cfg.BURNER_CLIMB_BONUS * (0.45 + 0.55 * tempRatio)
+        : Math.max(cfg.MIN_CLIMB_SPEED, cfg.BASE_CLIMB_SPEED * (0.42 + 0.65 * tempRatio));
+      this.state.climbSpeed += (targetClimb - this.state.climbSpeed) * Math.min(1, dt * 4);
+
+      this.state.altitudeM += this.state.climbSpeed * dt * 0.58;
+      this.state.score += this.state.climbSpeed * dt * 0.14 * this.state.combo;
+
+      // Zone transition fanfare!
+      if (zInfo.index > this.state.zoneIndex) {
+        this.state.zoneIndex = zInfo.index;
+        this.audio.playZoneUp();
+        this.particles.spawnCallout(
+          cfg.WORLD_WIDTH * 0.5,
+          cfg.WORLD_HEIGHT * 0.28,
+          `ZONE ${zInfo.current.numeral}: ${zInfo.current.name.toUpperCase()}`,
+          "#f9db88",
+          1.22
+        );
+        this.state.addScore(200, false);
+      }
+
+      // Update player physics & boiler thermodynamics
+      this.player.update(dt, input, this.state.windForce, this.state.altitudeM, false);
+      this.audio.setBurnerLevel(this.player.burnerActive, tempRatio);
+
+      // Ambient steam puffing from left exhaust pipe
+      this._steamAccum += dt;
+      const puffGap = this.player.inSweetSpot ? 0.055 : 0.13;
+      if (this._steamAccum >= puffGap) {
+        this._steamAccum = 0;
+        this.particles.spawnSteam(
+          this.player.x - 17,
+          this.player.y - 18,
+          this.player.inSweetSpot ? 2 : 1,
+          -this.state.windForce * 0.35,
+          -35,
+          this.player.inSweetSpot ? "rgba(153, 246, 228, 0.8)" : "rgba(241, 245, 249, 0.7)"
+        );
+      }
+
+      // Combo decay timer
+      if (this.state.combo > 1) {
+        this.state.comboTimer -= dt;
+        if (this.state.comboTimer <= 0) {
+          this.state.resetCombo();
+        }
+      }
+
+      // Overheat pressure stress handling
+      if (this.player.overheating) {
+        this.audio.playOverheatTick();
+        this.player.overheatTimer += dt;
+        if (this.player.overheatTimer >= 1.15) {
+          this.player.overheatTimer = 0;
+          this.player.tempC -= 14;
+          this._damagePlayer("Boiler over-pressurized!", true);
+        }
+      } else {
+        this.player.overheatTimer = Math.max(0, this.player.overheatTimer - dt * 1.4);
+      }
+
+      // Steam-Vent Dynamo Pulse action!
+      if (input.pulse) {
+        const res = this.player.triggerPulse(this.state.altitudeM);
+        if (res.fired) {
+          this._handlePulse(res.sweetSpot);
+        }
+      }
+
+      // World scrolling & spawning
+      this.world.update(dt, this.state.climbSpeed);
+      this.spawner.update(dt, this.state.altitudeM, this.state.climbSpeed, this.entities);
+
+      // Update entities & check collisions
+      this._updateEntities(dt);
+
+      // Particles & screen shake decay
+      this.particles.update(dt);
+      this.state.shakeMag = Math.max(0, this.state.shakeMag - dt * 24);
+
+      this._syncHUD();
+    }
+
+    _handlePulse(sweetSpot) {
+      const p = this.player;
+      const cfg = NS.Config;
+      this.audio.playSteamPulse(sweetSpot);
+      this.particles.spawnSteam(p.x, p.y, sweetSpot ? 22 : 10, 0, -20, sweetSpot ? "rgba(153, 246, 228, 0.9)" : "rgba(226, 232, 240, 0.78)");
+
+      const radius = sweetSpot ? cfg.PULSE_RADIUS : cfg.PULSE_RADIUS * 0.62;
+      this.particles.spawnRing(p.x, p.y, radius, sweetSpot ? "#5eead4" : "#bae6fd");
+
+      if (sweetSpot) {
+        this.state.shakeMag = Math.max(this.state.shakeMag, 8.5);
+        this.state.bumpCombo();
+        this.state.calibrations += 1;
+        const pts = this.state.addScore(150, true);
+        this.particles.spawnSparks(p.x, p.y, 18, "#5eead4", 260);
+        this.particles.spawnCallout(p.x, p.y - 68, `CALIBRATED +${pts}`, "#5eead4", 1.2);
+      } else {
+        this.state.shakeMag = Math.max(this.state.shakeMag, 3);
+        this.particles.spawnCallout(p.x, p.y - 54, "VENTED", "#cbd5e1", 0.9);
+      }
+
+      // Shockwave clears nearby hazards and grants bonus salvage points
+      let cleared = 0;
+      for (let i = this.entities.length - 1; i >= 0; i--) {
+        const e = this.entities[i];
+        if (e.kind !== "boulder" && e.kind !== "icicle" && e.kind !== "mine") continue;
+        const dist = Math.hypot(e.x - p.x, e.y - p.y);
+        if (dist <= radius + e.radius) {
+          this.particles.spawnSparks(e.x, e.y, 10, "#fde68a", 200);
+          this.entities.splice(i, 1);
+          cleared++;
+        }
+      }
+      if (cleared > 0) {
+        const bonus = this.state.addScore(cleared * 75, true);
+        this.particles.spawnCallout(p.x, p.y - 96, `CLEARED ${cleared} (+${bonus})`, "#fde68a", 1.05);
+      }
+    }
+
+    _updateEntities(dt) {
+      const cfg = NS.Config;
+      const p = this.player;
+
+      for (let i = this.entities.length - 1; i >= 0; i--) {
+        const e = this.entities[i];
+        e.y += (e.vy + (this.state.climbSpeed - cfg.BASE_CLIMB_SPEED) * 0.48) * dt;
+        e.x += (e.vx || 0) * dt;
+        if (e.rotSpeed) e.rot += e.rotSpeed * dt;
+
+        if (e.kind === "mine") {
+          e.swayPhase += dt * 1.9;
+          e.x = e.baseX + Math.sin(e.swayPhase) * e.swayAmp;
+        }
+
+        // Cull off-screen
+        if (e.y > cfg.WORLD_HEIGHT + 90) {
+          this.entities.splice(i, 1);
+          continue;
+        }
+
+        // Beacon milestone crossing check
+        if (e.kind === "beacon") {
+          if (!e.collected && Math.abs(e.y - p.y) < 32) {
+            e.collected = true;
+            this.state.calibrations += 1;
+            this.state.bumpCombo();
+            const bonus = this.state.addScore(p.inSweetSpot ? 350 : 180, true);
+            this.audio.playCollect("beacon");
+            this.particles.spawnRing(p.x, e.y, 130, "#5eead4");
+            this.particles.spawnSparks(p.x, e.y, 20, "#fde68a", 240);
+            this.particles.spawnCallout(
+              p.x,
+              e.y - 36,
+              `${e.milestoneM}m SURVEY +${bonus}`,
+              "#5eead4",
+              1.18
+            );
+            // Crossing a milestone while in sweet spot repairs 1 hull pip!
+            if (p.inSweetSpot && p.hull < cfg.MAX_HULL) {
+              p.hull += 1;
+              this.particles.spawnCallout(p.x, e.y - 68, "+1 HULL", "#86efac", 1.0);
+            }
+          }
+          continue;
+        }
+
+        // Circle-circle collision against player gondola
+        const dist = Math.hypot(e.x - p.x, e.y - p.y);
+        const hitDist = e.radius + p.radius * 0.84;
+        if (dist > hitDist) continue;
+
+        if (e.kind === "gear") {
+          this.audio.playCollect("gear");
+          p.dynamoCharge = Math.min(1, p.dynamoCharge + 0.18);
+          this.state.bumpCombo();
+          const pts = this.state.addScore(100, true);
+          this.particles.spawnSparks(e.x, e.y, 12, "#fde047", 170);
+          this.particles.spawnCallout(e.x, e.y - 18, `+${pts}`, "#fde68a", 0.98);
+          this.entities.splice(i, 1);
+        } else if (e.kind === "coal") {
+          this.audio.playCollect("coal");
+          p.tempC = Math.min(cfg.MAX_TEMP_C, p.tempC + 8.5);
+          const pts = this.state.addScore(60, true);
+          this.particles.spawnSparks(e.x, e.y, 10, "#fb923c", 160);
+          this.particles.spawnCallout(e.x, e.y - 18, `+8°C  +${pts}`, "#fdba74", 0.92);
+          this.entities.splice(i, 1);
+        } else if (e.kind === "coolant") {
+          this.audio.playCollect("coolant");
+          p.tempC = Math.max(cfg.MIN_TEMP_C, p.tempC - 9.5);
+          const pts = this.state.addScore(60, true);
+          this.particles.spawnSteam(e.x, e.y, 8, 0, -25, "rgba(165, 243, 252, 0.88)");
+          this.particles.spawnCallout(e.x, e.y - 18, `-9°C  +${pts}`, "#7dd3fc", 0.92);
+          this.entities.splice(i, 1);
+        } else {
+          // Hazard impact!
+          this.particles.spawnSparks(e.x, e.y, 18, "#f87171", 230);
+          this.entities.splice(i, 1);
+          this._damagePlayer(
+            e.kind === "mine"
+              ? "Short-circuited by an arc mine."
+              : e.kind === "icicle"
+              ? "Struck by falling glacier ice."
+              : "Hull breached by an alpine boulder.",
+            false
+          );
+        }
+      }
+    }
+
+    _damagePlayer(reason, isOverheat) {
+      if (!isOverheat && this.player.invulnTimer > 0) return;
+      this.player.hull = Math.max(0, this.player.hull - 1);
+      this.player.invulnTimer = NS.Config.INVULN_DURATION;
+      this.state.resetCombo();
+      this.state.shakeMag = 13;
+      this.state.hitStopTimer = 0.04;
+      this.audio.playImpact();
+
+      this.particles.spawnSteam(this.player.x, this.player.y, 14, 0, -10, "rgba(254, 202, 202, 0.8)");
+      this.particles.spawnCallout(
+        this.player.x,
+        this.player.y - 68,
+        isOverheat ? "OVERHEAT!" : "HULL HIT!",
+        "#f87171",
+        1.15
+      );
+
+      if (this.player.hull <= 0) {
+        this._syncHUD();
+        this._endRun(reason);
+      }
+    }
+
+    _syncHUD() {
+      const alt = Math.floor(this.state.altitudeM);
+      const score = Math.floor(this.state.score);
+      const combo = this.state.combo;
+      const hull = this.player.hull;
+      const zone = this.state.zoneIndex;
+
+      if (alt !== this._hudCache.alt) {
+        this._hudCache.alt = alt;
+        this.dom.hudAltitude.textContent = `${alt.toLocaleString()} m`;
+      }
+      if (score !== this._hudCache.score) {
+        this._hudCache.score = score;
+        this.dom.hudScore.textContent = score.toLocaleString();
+      }
+      if (combo !== this._hudCache.combo) {
+        this._hudCache.combo = combo;
+        this.dom.hudCombo.textContent = `×${combo}`;
+      }
+      if (zone !== this._hudCache.zone) {
+        this._hudCache.zone = zone;
+        const z = NS.Config.ZONES[zone];
+        this.dom.hudZone.textContent = `${z.numeral} · ${z.name}`;
+      }
+      if (hull !== this._hudCache.hull) {
+        this._hudCache.hull = hull;
+        const pips = this.dom.hudHull.children;
+        for (let i = 0; i < pips.length; i++) {
+          pips[i].classList.toggle("hull-pip--empty", i >= hull);
+        }
+      }
+    }
+
+    render(_alpha, _frameDt) {
+      const vp = this.viewport;
+      const ctx = vp.ctx;
+      const cfg = NS.Config;
+
+      // Full-bleed responsive Alpine sky & mountain parallax backdrop
+      this.world.renderBackdrop(
+        ctx,
+        vp.cssWidth,
+        vp.cssHeight,
+        this.state.altitudeM,
+        this.state.timeSec
+      );
+
+      const shakeX = this.state.shakeMag > 0.2 ? (Math.random() - 0.5) * this.state.shakeMag : 0;
+      const shakeY = this.state.shakeMag > 0.2 ? (Math.random() - 0.5) * this.state.shakeMag : 0;
+
+      vp.beginWorld(shakeX, shakeY);
+
+      this.world.renderPlayfieldGuides(
+        ctx,
+        cfg.WORLD_WIDTH,
+        cfg.WORLD_HEIGHT,
+        this.state.altitudeM,
+        this.state.windForce
+      );
+
+      // Draw entities behind player
+      for (let i = 0; i < this.entities.length; i++) {
+        NS.EntityRenderer.draw(ctx, this.entities[i], this.state.timeSec);
+      }
+
+      // Draw brass gondola rig & particles
+      this.player.render(ctx, this.state.timeSec);
+      this.particles.render(ctx);
+
+      // Flanking diegetic brass instruments (Altimeter & Hypsometer Thermometer)
+      if (this.state.mode !== NS.States.TITLE) {
+        NS.HudRenderer.render(
+          ctx,
+          this.player,
+          this.state.altitudeM,
+          cfg.WORLD_WIDTH,
+          cfg.WORLD_HEIGHT,
+          this.state.timeSec
+        );
+      }
+
+      vp.endWorld();
+    }
+  }
+
+  NS.DynamoHypsometerGame = DynamoHypsometerGame;
+})(window);

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Dynamo Hypsometer">
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7d37a"/>
+      <stop offset="50%" stop-color="#c98e2c"/>
+      <stop offset="100%" stop-color="#7c5215"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17324f"/>
+      <stop offset="100%" stop-color="#2f668c"/>
+    </linearGradient>
+    <linearGradient id="mercury" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#d94e2a"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ffe18c"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#sky)" stroke="url(#brass)" stroke-width="3"/>
+  <circle cx="32" cy="34" r="19" fill="none" stroke="url(#brass)" stroke-width="3.5" stroke-dasharray="5 3"/>
+  <rect x="27" y="13" width="10" height="28" rx="5" fill="#0d1e30" stroke="url(#brass)" stroke-width="2.5"/>
+  <circle cx="32" cy="43" r="8" fill="#0d1e30" stroke="url(#brass)" stroke-width="2.5"/>
+  <rect x="30" y="22" width="4" height="19" rx="2" fill="url(#mercury)"/>
+  <circle cx="32" cy="43" r="5" fill="url(#mercury)"/>
+  <path d="M12 29 L19 32 L12 35" fill="none" stroke="#ffd875" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 29 L45 32 L52 35" fill="none" stroke="#ffd875" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="25" y1="21" x2="29" y2="21" stroke="#fff3c4" stroke-width="1.6"/>
+  <line x1="25" y1="26" x2="29" y2="26" stroke="#fff3c4" stroke-width="1.6"/>
+  <line x1="25" y1="31" x2="29" y2="31" stroke="#fff3c4" stroke-width="1.6"/>
+</svg>

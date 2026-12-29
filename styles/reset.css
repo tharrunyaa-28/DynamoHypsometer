@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Dynamo Hypsometer — Reset & Design Tokens
+   ========================================================================== */
+
+:root {
+  --font-display: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* Brass, Slate & Alpine Palette */
+  --brass-light: #f9db88;
+  --brass: #d49635;
+  --brass-dark: #855612;
+  --slate-deep: rgba(11, 22, 36, 0.84);
+  --slate-glass: rgba(16, 33, 52, 0.68);
+  --slate-border: rgba(244, 202, 108, 0.38);
+
+  --ink-light: #f7f4eb;
+  --ink-muted: rgba(235, 229, 212, 0.76);
+  --steam-teal: #5eead4;
+  --dynamo-cyan: #38bdf8;
+  --ember: #fb923c;
+  --danger: #f87171;
+  --success: #4ade80;
+
+  --shadow-lg: 0 22px 60px rgba(4, 10, 20, 0.55);
+  --shadow-sm: 0 6px 18px rgba(4, 10, 20, 0.35);
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #0e1e30;
+  color: var(--ink-light);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--brass-light);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
