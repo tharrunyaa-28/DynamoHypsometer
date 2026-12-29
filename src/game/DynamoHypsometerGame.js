@@ -24,6 +24,7 @@
       this.player = new NS.PlayerRig();
       this.flywheel = new NS.FlywheelMechanism();
       this.coils = new NS.CoilSystem(this.flywheel);
+      this.polarityBlocks = new NS.PolarityBlocks(this.bus);
       this.world = new NS.WorldRenderer();
       this.particles = new NS.ParticleSystem();
       this.spawner = new NS.Spawner();
@@ -85,6 +86,15 @@
       this.bus.on("input:flywheelReverse", () => this._reverseFlywheel());
       this.bus.on("input:coilToggle", (id) => this._toggleCoil(id));
       this.bus.on("input:coilFlipAll", () => this._flipAllCoils());
+      this.bus.on("input:blockCycle", () => this.polarityBlocks.cycleSelection());
+      this.bus.on("input:blockNudge", ({ dx, dy }) => this.polarityBlocks.nudgeSelected(dx, dy));
+      this.bus.on("blocks:matched", ({ x, y }) => {
+        this.audio.playCollect("beacon");
+        this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.25);
+        const pts = this.state.addScore(150, true);
+        this.particles.spawnSparks(x, y, 16, "#5eead4", 210);
+        this.particles.spawnCallout(x, y - 24, `POLARITY MATCH +${pts}`, "#5eead4", 1.08);
+      });
       this.bus.on("input:confirm", () => {
         if (this.state.mode === NS.States.TITLE || this.state.mode === NS.States.GAME_OVER) {
           this.startRun();
@@ -116,8 +126,21 @@
             } else {
               this._toggleCoil(hitCoil.id);
             }
+            return;
+          }
+          if (this.polarityBlocks.startDrag(wx, wy)) {
+            this.audio.unlock();
           }
         });
+        global.addEventListener("pointermove", (e) => {
+          if (!this.polarityBlocks.draggingBlock) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const wx = (e.clientX - rect.left - this.viewport.offsetX) / this.viewport.scale;
+          const wy = (e.clientY - rect.top - this.viewport.offsetY) / this.viewport.scale;
+          this.polarityBlocks.moveDrag(wx, wy);
+        });
+        global.addEventListener("pointerup", () => this.polarityBlocks.endDrag());
+        global.addEventListener("pointercancel", () => this.polarityBlocks.endDrag());
         this.canvas.addEventListener("contextmenu", (e) => {
           const rect = this.canvas.getBoundingClientRect();
           const wx = (e.clientX - rect.left - this.viewport.offsetX) / this.viewport.scale;
@@ -220,6 +243,7 @@
       this.flywheel.reset();
       this.flywheel.toggle();
       this.coils.reset();
+      this.polarityBlocks.reset();
       this.spawner.reset();
       this.particles.clear();
       this.entities.length = 0;
@@ -319,6 +343,7 @@
         this.player.update(dt, { steer: 0, moveY: 0, burner: false, pulse: false }, 0, this.state.altitudeM, true);
         this.flywheel.update(dt);
         this.coils.update(dt);
+        this.polarityBlocks.update(dt);
         this.world.update(dt, 42);
         this.particles.update(dt);
         this._steamAccum += dt;
@@ -416,9 +441,10 @@
         }
       }
 
-      // World scrolling, flywheel inertia, coil induction & spawning
+      // World scrolling, flywheel inertia, coil induction, polarity blocks & spawning
       this.flywheel.update(dt);
       this.coils.update(dt);
+      this.polarityBlocks.update(dt);
       if (this.coils.resonance) {
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.05 * dt);
         this.state.score += 18 * dt * this.state.combo;
@@ -653,6 +679,9 @@
 
       // Connected copper coil assemblies & power conduits behind main flywheel
       this.coils.render(ctx, this.state.timeSec);
+
+      // Interactive positive/negative polarity blocks
+      this.polarityBlocks.render(ctx, this.state.timeSec);
 
       // Interactive main dynamo flywheel mounted in the turbine pit shaft
       this.flywheel.render(ctx, this.state.timeSec);
