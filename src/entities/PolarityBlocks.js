@@ -22,16 +22,25 @@
       this.reset();
     }
 
-    reset() {
+    reset(levelNumber = 1) {
       const cfg = NS.Config;
       const cx = cfg.WORLD_WIDTH * 0.5;
       const baseY = cfg.WORLD_HEIGHT * 0.78;
 
-      this.blocks = [
-        { id: 1, polarity: 1, x: cx - 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
-        { id: 2, polarity: -1, x: cx - 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 },
-        { id: 3, polarity: 1, x: cx + 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
-        { id: 4, polarity: -1, x: cx + 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 }
+      this.blocks = levelNumber === 2 ? [
+        { id: 1, polarity: 1, lane: "left", x: 170, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 2, polarity: -1, lane: "left", x: 270, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 },
+        { id: 3, polarity: 1, lane: "left", x: 170, y: baseY + 76, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 4, polarity: -1, lane: "left", x: 270, y: baseY + 126, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 },
+        { id: 5, polarity: 1, lane: "right", x: 490, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 6, polarity: -1, lane: "right", x: 590, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 },
+        { id: 7, polarity: 1, lane: "right", x: 490, y: baseY + 76, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 8, polarity: -1, lane: "right", x: 590, y: baseY + 126, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 }
+      ] : [
+        { id: 1, polarity: 1, lane: "left", x: cx - 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 2, polarity: -1, lane: "left", x: cx - 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 },
+        { id: 3, polarity: 1, lane: "right", x: cx + 55, y: baseY + 26, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#fde047", labelTimer: 0 },
+        { id: 4, polarity: -1, lane: "right", x: cx + 155, y: baseY - 24, size: 42, vx: 0, vy: 0, flash: 0, locked: false, label: "", labelColor: "#38bdf8", labelTimer: 0 }
       ];
 
       this.links = [];

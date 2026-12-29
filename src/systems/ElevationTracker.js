@@ -19,11 +19,24 @@
       this.totalElevationM = 0;
       this.requiredBridges = 2;
       this.requiredTubeReadings = 2;
+      this.levelNumber = 1;
+      this.laneRequired = 1;
+      this.laneCounts = { left: 0, right: 0 };
       this.bridgeCount = 0;
       this.tubeReadings = 0;
       this.completed = false;
       this.bannerText = "";
       this.bannerTimer = 0;
+    }
+
+    configureLevel(levelNumber) {
+      this.reset();
+      this.levelNumber = levelNumber;
+      if (levelNumber === 2) {
+        this.requiredBridges = 4;
+        this.requiredTubeReadings = 2;
+        this.laneRequired = 2;
+      }
     }
 
     recordTubeReading(pressureKpa, boilingC) {
@@ -34,8 +47,10 @@
       this.tubeReadings += 1;
       this.bannerText = `PRESSURE LOCKED · ${pressureKpa.toFixed(1)} kPa`;
       this.bannerTimer = 2.1;
+      const lanesComplete = this.levelNumber === 1 ||
+        (this.laneCounts.left >= this.laneRequired && this.laneCounts.right >= this.laneRequired);
       const pathCompleted = this.bridgeCount >= this.requiredBridges &&
-        this.tubeReadings >= this.requiredTubeReadings;
+        lanesComplete && this.tubeReadings >= this.requiredTubeReadings;
 
       if (pathCompleted) {
         this.completed = true;
@@ -59,6 +74,8 @@
       const prevCount = this.bridgeCount;
       this.bridgeCount = bridges.length;
       const latest = bridges[bridges.length - 1];
+      const lane = latest.cx < NS.Config.WORLD_WIDTH * 0.5 ? "left" : "right";
+      if (this.levelNumber === 2) this.laneCounts[lane] += 1;
 
       if (prevCount === 0) {
         this.bannerText = "DATUM SET · BUILD NEXT BRIDGE";
@@ -85,6 +102,8 @@
 
       const justCompleted = !this.completed &&
         this.bridgeCount >= this.requiredBridges &&
+        (this.levelNumber === 1 ||
+          (this.laneCounts.left >= this.laneRequired && this.laneCounts.right >= this.laneRequired)) &&
         this.tubeReadings >= this.requiredTubeReadings;
       if (justCompleted) {
         this.completed = true;

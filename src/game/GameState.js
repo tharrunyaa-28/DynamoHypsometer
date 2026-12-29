@@ -28,6 +28,7 @@
       this.isNewRecord = false;
       this.overReason = "";
       this.levelNumber = 1;
+      this.levelTimer = 0;
       this.flywheelActivated = false;
       this.polarityMatched = false;
       this.staticObstaclesCleared = false;

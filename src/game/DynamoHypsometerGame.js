@@ -73,7 +73,10 @@
         victoryScore: document.getElementById("victory-score"),
         victoryElevation: document.getElementById("victory-elevation"),
         btnVictoryNext: document.getElementById("btn-victory-next"),
-        btnVictoryTitle: document.getElementById("btn-victory-title")
+        btnVictoryTitle: document.getElementById("btn-victory-title"),
+        victoryLabel: document.querySelector("#overlay-victory .record-badge"),
+        victoryHeading: document.getElementById("victory-heading"),
+        victorySubtitle: document.querySelector("#overlay-victory .panel__subtitle")
       };
 
       // Last rendered HUD integers (dirty check avoids unnecessary DOM writes)
@@ -201,7 +204,9 @@
       this.dom.btnPause.addEventListener("click", () => this.togglePause());
       this.dom.btnMute.addEventListener("click", () => this.toggleMute());
       this.dom.btnMenuOver.addEventListener("click", () => this.returnToTitle());
-      this.dom.btnVictoryNext.addEventListener("click", () => this.startRun());
+      this.dom.btnVictoryNext.addEventListener("click", () => this.startRun(
+        this.state.levelNumber === 1 ? 2 : 1
+      ));
       this.dom.btnVictoryTitle.addEventListener("click", () => this.returnToTitle());
 
       // Touch button bindings (pointer events work seamlessly on mobile & mouse testing)
@@ -310,20 +315,22 @@
       }
     }
 
-    startRun() {
+    startRun(levelNumber = 1) {
       this.audio.unlock();
       this.state.resetRun();
+      this.state.levelNumber = levelNumber;
+      this.state.levelTimer = levelNumber === 2 ? 75 : 0;
       this.state.mode = NS.States.PLAYING;
       this.player.reset();
       this.flywheel.reset();
       this.coils.reset();
-      this.polarityBlocks.reset();
+      this.polarityBlocks.reset(levelNumber);
       this.barometricTubes.reset();
-      this.elevationTracker.reset();
+      this.elevationTracker.configureLevel(levelNumber);
       this.spawner.reset();
       this.particles.clear();
       this.entities.length = 0;
-      this._seedLevel1Obstacles();
+      this._seedLevelObstacles(levelNumber);
       this.input.reset();
       this._hudCache = {
         alt: -1,
@@ -347,18 +354,25 @@
       this.particles.spawnCallout(
         NS.Config.WORLD_WIDTH * 0.5,
         150,
-        "LEVEL 1 · ACTIVATE THE FLYWHEEL",
+        `LEVEL ${levelNumber} · ACTIVATE THE FLYWHEEL`,
         "#5eead4",
         2.2
       );
     }
 
-    _seedLevel1Obstacles() {
+    _seedLevelObstacles(levelNumber) {
       const cfg = NS.Config;
       this.entities.push(
         { kind: "boulder", x: cfg.PLAY_MARGIN_X + 74, y: 520, vx: 0, vy: 0, radius: 24, rot: 0.35, rotSpeed: 0, static: true },
         { kind: "mine", x: cfg.WORLD_WIDTH - cfg.PLAY_MARGIN_X - 72, y: 620, vx: 0, vy: 0, radius: 20, rot: 0, rotSpeed: 0, static: true, swayPhase: 0, swayAmp: 0 }
       );
+      if (levelNumber === 2) {
+        this.entities.push(
+          { kind: "icicle", x: 220, y: 410, vx: 0, vy: 0, radius: 18, rot: 0, rotSpeed: 0, static: true },
+          { kind: "icicle", x: 540, y: 470, vx: 0, vy: 0, radius: 18, rot: 0, rotSpeed: 0, static: true },
+          { kind: "mine", x: cfg.WORLD_WIDTH * 0.5, y: 580, vx: 0, vy: 0, radius: 20, rot: 0, rotSpeed: 0, static: true, swayPhase: 0, swayAmp: 0 }
+        );
+      }
     }
 
     returnToTitle() {
@@ -438,6 +452,14 @@
 
     update(dt) {
       this.state.timeSec += dt;
+
+      if (this.state.mode === NS.States.PLAYING && this.state.levelNumber === 2) {
+        this.state.levelTimer = Math.max(0, this.state.levelTimer - dt);
+        if (this.state.levelTimer <= 0) {
+          this._endRun("Level 2 timing window expired.");
+          return;
+        }
+      }
 
       if (this.state.mode === NS.States.PAUSED) {
         return;
@@ -833,6 +855,13 @@
       this.dom.overRecord.classList.toggle("hidden", !this.state.isNewRecord);
       this.dom.victoryScore.textContent = Math.floor(this.state.score).toLocaleString();
       this.dom.victoryElevation.textContent = `${Math.floor(this.state.altitudeM).toLocaleString()} m`;
+      const levelNumber = this.state.levelNumber;
+      this.dom.victoryLabel.textContent = `Level ${levelNumber} Complete`;
+      this.dom.victoryHeading.textContent = levelNumber === 2 ? "Dual-Lane Survey Complete" : "Survey Synchronized";
+      this.dom.victorySubtitle.textContent = levelNumber === 2
+        ? "Both elevation bases sealed · Opposite-polarity bridges stable."
+        : "Flywheel activated · Polarity matched · Elevation path sealed.";
+      this.dom.btnVictoryNext.textContent = levelNumber === 1 ? "Continue to Level 2" : "Replay Level 1";
       this._setOverlayState(NS.States.VICTORY);
     }
 
@@ -862,6 +891,9 @@
         guidance = "Guide: heat to the boiling band and activate a tube.";
       } else if (tracker.completed) {
         guidance = "Guide complete — Level 1 surveyed.";
+      }
+      if (this.state.levelNumber === 2) {
+        guidance = `Guide: complete ${tracker.laneRequired} bridges in both lanes · ${Math.ceil(this.state.levelTimer)}s`;
       }
       const measurementText = tracker.bannerTimer > 0
         ? tracker.bannerText
@@ -896,9 +928,9 @@
         this._hudCache.zone = zone;
         this.dom.hudZone.textContent = `${z.numeral} · ${z.name}`;
       }
-      if (zone !== this._hudCache.level) {
-        this._hudCache.level = zone;
-        this.dom.hudLevel.textContent = z.numeral;
+      if (this.state.levelNumber !== this._hudCache.level) {
+        this._hudCache.level = this.state.levelNumber;
+        this.dom.hudLevel.textContent = String(this.state.levelNumber);
       }
       if (hull !== this._hudCache.hull) {
         this._hudCache.hull = hull;
@@ -912,9 +944,9 @@
           tracker.tubeReadings !== this._hudCache.tubeReadings) {
         this._hudCache.bridgeCount = tracker.bridgeCount;
         this._hudCache.tubeReadings = tracker.tubeReadings;
-        this.dom.objectives.textContent =
-          `${tracker.bridgeCount}/${tracker.requiredBridges} bridges · ` +
-          `${tracker.tubeReadings}/${tracker.requiredTubeReadings} tubes`;
+          this.dom.objectives.textContent = this.state.levelNumber === 2
+            ? `L ${tracker.laneCounts.left}/${tracker.laneRequired} · R ${tracker.laneCounts.right}/${tracker.laneRequired} bridges · ${tracker.tubeReadings}/${tracker.requiredTubeReadings} tubes`
+            : `${tracker.bridgeCount}/${tracker.requiredBridges} bridges · ${tracker.tubeReadings}/${tracker.requiredTubeReadings} tubes`;
       }
       if (polarityKey !== this._hudCache.polarity) {
         this._hudCache.polarity = polarityKey;
