@@ -86,6 +86,12 @@
         if (code === "KeyT") {
           this.bus.emit("input:flywheelReverse");
         }
+        if (code === "KeyC") {
+          this.bus.emit("input:coilFlipAll");
+        }
+        if (code === "Digit1" || code === "Digit2" || code === "Digit3" || code === "Digit4") {
+          this.bus.emit("input:coilToggle", Number(code.slice(5)));
+        }
         if (code === "KeyP" || code === "Escape") {
           this.bus.emit("input:pauseToggle");
         }

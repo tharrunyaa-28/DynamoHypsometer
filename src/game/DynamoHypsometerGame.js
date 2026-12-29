@@ -23,6 +23,7 @@
       this.state = new NS.GameState();
       this.player = new NS.PlayerRig();
       this.flywheel = new NS.FlywheelMechanism();
+      this.coils = new NS.CoilSystem(this.flywheel);
       this.world = new NS.WorldRenderer();
       this.particles = new NS.ParticleSystem();
       this.spawner = new NS.Spawner();
@@ -82,6 +83,8 @@
       this.bus.on("input:muteToggle", () => this.toggleMute());
       this.bus.on("input:flywheelToggle", () => this._toggleFlywheel());
       this.bus.on("input:flywheelReverse", () => this._reverseFlywheel());
+      this.bus.on("input:coilToggle", (id) => this._toggleCoil(id));
+      this.bus.on("input:coilFlipAll", () => this._flipAllCoils());
       this.bus.on("input:confirm", () => {
         if (this.state.mode === NS.States.TITLE || this.state.mode === NS.States.GAME_OVER) {
           this.startRun();
@@ -103,13 +106,23 @@
             } else {
               this._toggleFlywheel();
             }
+            return;
+          }
+          const hitCoil = this.coils.hitTest(wx, wy);
+          if (hitCoil) {
+            this.audio.unlock();
+            if (e.button === 2 || e.shiftKey) {
+              this._flipCoil(hitCoil.id);
+            } else {
+              this._toggleCoil(hitCoil.id);
+            }
           }
         });
         this.canvas.addEventListener("contextmenu", (e) => {
           const rect = this.canvas.getBoundingClientRect();
           const wx = (e.clientX - rect.left - this.viewport.offsetX) / this.viewport.scale;
           const wy = (e.clientY - rect.top - this.viewport.offsetY) / this.viewport.scale;
-          if (this.flywheel.containsPoint(wx, wy)) {
+          if (this.flywheel.containsPoint(wx, wy) || this.coils.hitTest(wx, wy)) {
             e.preventDefault();
           }
         });
@@ -175,6 +188,30 @@
       this.particles.spawnSparks(this.flywheel.x, this.flywheel.y, 16, "#38bdf8", 210);
     }
 
+    _toggleCoil(id) {
+      const c = this.coils.toggleCoil(id);
+      if (!c) return;
+      this.audio.playCollect(c.active ? "gear" : "coolant");
+      this.particles.spawnSparks(c.x, c.y, 10, c.polarity > 0 ? "#fde047" : "#38bdf8", 160);
+    }
+
+    _flipCoil(id) {
+      const c = this.coils.flipCoilPolarity(id);
+      if (!c) return;
+      this.audio.playCollect("gear");
+      this.particles.spawnSparks(c.x, c.y, 14, c.polarity > 0 ? "#fde047" : "#38bdf8", 190);
+    }
+
+    _flipAllCoils() {
+      this.coils.flipAllActive();
+      this.audio.playCollect("beacon");
+      for (const c of this.coils.coils) {
+        if (c.active) {
+          this.particles.spawnSparks(c.x, c.y, 10, c.polarity > 0 ? "#fde047" : "#38bdf8", 165);
+        }
+      }
+    }
+
     startRun() {
       this.audio.unlock();
       this.state.resetRun();
@@ -182,6 +219,7 @@
       this.player.reset();
       this.flywheel.reset();
       this.flywheel.toggle();
+      this.coils.reset();
       this.spawner.reset();
       this.particles.clear();
       this.entities.length = 0;
@@ -280,6 +318,7 @@
       if (this.state.mode !== NS.States.PLAYING) {
         this.player.update(dt, { steer: 0, moveY: 0, burner: false, pulse: false }, 0, this.state.altitudeM, true);
         this.flywheel.update(dt);
+        this.coils.update(dt);
         this.world.update(dt, 42);
         this.particles.update(dt);
         this._steamAccum += dt;
@@ -377,8 +416,13 @@
         }
       }
 
-      // World scrolling, flywheel inertia & spawning
+      // World scrolling, flywheel inertia, coil induction & spawning
       this.flywheel.update(dt);
+      this.coils.update(dt);
+      if (this.coils.resonance) {
+        this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.05 * dt);
+        this.state.score += 18 * dt * this.state.combo;
+      }
       this.world.update(dt, this.state.climbSpeed);
       this.spawner.update(dt, this.state.altitudeM, this.state.climbSpeed, this.entities);
 
@@ -403,6 +447,7 @@
 
       if (sweetSpot) {
         this.flywheel.boost(2.8);
+        this.coils.triggerSurge();
         this.state.shakeMag = Math.max(this.state.shakeMag, 8.5);
         this.state.bumpCombo();
         this.state.calibrations += 1;
@@ -605,6 +650,9 @@
         this.state.altitudeM,
         this.state.windForce
       );
+
+      // Connected copper coil assemblies & power conduits behind main flywheel
+      this.coils.render(ctx, this.state.timeSec);
 
       // Interactive main dynamo flywheel mounted in the turbine pit shaft
       this.flywheel.render(ctx, this.state.timeSec);
