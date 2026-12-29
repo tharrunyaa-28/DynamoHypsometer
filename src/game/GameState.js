@@ -27,6 +27,10 @@
       this.timeSec = 0;
       this.isNewRecord = false;
       this.overReason = "";
+      this.levelNumber = 1;
+      this.flywheelActivated = false;
+      this.polarityMatched = false;
+      this.staticObstaclesCleared = false;
     }
 
     addScore(basePoints, applyCombo) {

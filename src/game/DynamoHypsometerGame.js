@@ -52,6 +52,7 @@
         overlayTitle: document.getElementById("overlay-title"),
         overlayPause: document.getElementById("overlay-pause"),
         overlayGameOver: document.getElementById("overlay-gameover"),
+        overlayVictory: document.getElementById("overlay-victory"),
         bestScoreTitle: document.getElementById("best-score-title"),
         bestAltTitle: document.getElementById("best-alt-title"),
         btnPlay: document.getElementById("btn-play"),
@@ -68,7 +69,11 @@
         statScore: document.getElementById("stat-score"),
         statAltitude: document.getElementById("stat-altitude"),
         statCalibrations: document.getElementById("stat-calibrations"),
-        statBest: document.getElementById("stat-best")
+        statBest: document.getElementById("stat-best"),
+        victoryScore: document.getElementById("victory-score"),
+        victoryElevation: document.getElementById("victory-elevation"),
+        btnVictoryNext: document.getElementById("btn-victory-next"),
+        btnVictoryTitle: document.getElementById("btn-victory-title")
       };
 
       // Last rendered HUD integers (dirty check avoids unnecessary DOM writes)
@@ -112,6 +117,7 @@
       this.bus.on("input:blockNudge", ({ dx, dy }) => this.polarityBlocks.nudgeSelected(dx, dy));
       this.bus.on("input:tubeActivate", () => this._activateBarometricTube());
       this.bus.on("blocks:matched", ({ x, y }) => {
+        this.state.polarityMatched = true;
         this.audio.playCollect("beacon");
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.25);
         const pts = this.state.addScore(150, true);
@@ -119,7 +125,7 @@
         this.particles.spawnCallout(x, y - 24, `POLARITY MATCH +${pts}`, "#5eead4", 1.08);
       });
       this.bus.on("input:confirm", () => {
-        if (this.state.mode === NS.States.TITLE || this.state.mode === NS.States.GAME_OVER) {
+        if (this.state.mode === NS.States.TITLE || this.state.mode === NS.States.GAME_OVER || this.state.mode === NS.States.VICTORY) {
           this.startRun();
         } else if (this.state.mode === NS.States.PAUSED) {
           this.togglePause();
@@ -195,6 +201,8 @@
       this.dom.btnPause.addEventListener("click", () => this.togglePause());
       this.dom.btnMute.addEventListener("click", () => this.toggleMute());
       this.dom.btnMenuOver.addEventListener("click", () => this.returnToTitle());
+      this.dom.btnVictoryNext.addEventListener("click", () => this.startRun());
+      this.dom.btnVictoryTitle.addEventListener("click", () => this.returnToTitle());
 
       // Touch button bindings (pointer events work seamlessly on mobile & mouse testing)
       const bindTouchBtn = (id, controlName) => {
@@ -260,6 +268,7 @@
     }
 
     _toggleFlywheel() {
+      this.state.flywheelActivated = true;
       this.flywheel.toggle();
       this.audio.playSteamPulse(this.flywheel.engaged);
       this.particles.spawnSparks(
@@ -307,7 +316,6 @@
       this.state.mode = NS.States.PLAYING;
       this.player.reset();
       this.flywheel.reset();
-      this.flywheel.toggle();
       this.coils.reset();
       this.polarityBlocks.reset();
       this.barometricTubes.reset();
@@ -315,6 +323,7 @@
       this.spawner.reset();
       this.particles.clear();
       this.entities.length = 0;
+      this._seedLevel1Obstacles();
       this.input.reset();
       this._hudCache = {
         alt: -1,
@@ -335,6 +344,21 @@
       // Welcoming ignition burst
       this.particles.spawnSteam(this.player.x, this.player.y + 18, 12, 0, 55);
       this.particles.spawnCallout(this.player.x, this.player.y - 115, "ASCENT STARTED", "#fde68a", 1.05);
+      this.particles.spawnCallout(
+        NS.Config.WORLD_WIDTH * 0.5,
+        150,
+        "LEVEL 1 · ACTIVATE THE FLYWHEEL",
+        "#5eead4",
+        2.2
+      );
+    }
+
+    _seedLevel1Obstacles() {
+      const cfg = NS.Config;
+      this.entities.push(
+        { kind: "boulder", x: cfg.PLAY_MARGIN_X + 74, y: 520, vx: 0, vy: 0, radius: 24, rot: 0.35, rotSpeed: 0, static: true },
+        { kind: "mine", x: cfg.WORLD_WIDTH - cfg.PLAY_MARGIN_X - 72, y: 620, vx: 0, vy: 0, radius: 20, rot: 0, rotSpeed: 0, static: true, swayPhase: 0, swayAmp: 0 }
+      );
     }
 
     returnToTitle() {
@@ -384,6 +408,7 @@
       this.dom.overlayTitle.classList.toggle("hidden", mode !== NS.States.TITLE);
       this.dom.overlayPause.classList.toggle("hidden", mode !== NS.States.PAUSED);
       this.dom.overlayGameOver.classList.toggle("hidden", mode !== NS.States.GAME_OVER);
+      this.dom.overlayVictory.classList.toggle("hidden", mode !== NS.States.VICTORY);
       this.dom.hudBar.classList.toggle("hidden", mode === NS.States.TITLE);
       this.dom.touchControls.classList.toggle("touch-controls--active", mode === NS.States.PLAYING);
     }
@@ -533,6 +558,11 @@
       this.flywheel.update(dt);
       this.coils.update(dt);
       this.polarityBlocks.update(dt);
+      this.polarityBlocks.resolveSolidCollisions([
+        ...this.polarityBlocks.getSolidBridges(),
+        ...this.world.getSolidPlatforms()
+      ]);
+      this.barometricTubes.update(dt, this.player, this.state.altitudeM);
       const measurement = this.elevationTracker.recordBridges(this.polarityBlocks.bridges);
       if (measurement.measured) {
         const latest = this.polarityBlocks.bridges[this.polarityBlocks.bridges.length - 1];
@@ -549,12 +579,20 @@
       }
       this.elevationTracker.update(dt);
 
+      if (this.elevationTracker.completed) {
+        this._completeLevel1();
+        return;
+      }
+
       if (this.coils.resonance) {
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.05 * dt);
         this.state.score += 18 * dt * this.state.combo;
       }
       this.world.update(dt, this.state.climbSpeed);
-      this.spawner.update(dt, this.state.altitudeM, this.state.climbSpeed, this.entities);
+      // Level 1 is calm: static obstacles teach the controls without random pressure.
+      if (this.state.levelNumber > 1) {
+        this.spawner.update(dt, this.state.altitudeM, this.state.climbSpeed, this.entities);
+      }
 
       // Update entities & check collisions
       this._updateEntities(dt);
@@ -672,11 +710,13 @@
 
       for (let i = this.entities.length - 1; i >= 0; i--) {
         const e = this.entities[i];
-        e.y += (e.vy + (this.state.climbSpeed - cfg.BASE_CLIMB_SPEED) * 0.48) * dt;
-        e.x += (e.vx || 0) * dt;
+        if (!e.static) {
+          e.y += (e.vy + (this.state.climbSpeed - cfg.BASE_CLIMB_SPEED) * 0.48) * dt;
+          e.x += (e.vx || 0) * dt;
+        }
         if (e.rotSpeed) e.rot += e.rotSpeed * dt;
 
-        if (e.kind === "mine") {
+        if (e.kind === "mine" && !e.static) {
           e.swayPhase += dt * 1.9;
           e.x = e.baseX + Math.sin(e.swayPhase) * e.swayAmp;
         }
@@ -780,6 +820,22 @@
       }
     }
 
+    _completeLevel1() {
+      if (this.state.mode !== NS.States.PLAYING) return;
+      this.state.mode = NS.States.VICTORY;
+      this.state.isNewRecord = this.storage.updateRecords(
+        this.state.score,
+        this.state.altitudeM,
+        this.state.calibrations
+      );
+      this.audio.playZoneUp();
+      this.particles.spawnRing(this.player.x, this.player.y, 260, "#5eead4");
+      this.dom.overRecord.classList.toggle("hidden", !this.state.isNewRecord);
+      this.dom.victoryScore.textContent = Math.floor(this.state.score).toLocaleString();
+      this.dom.victoryElevation.textContent = `${Math.floor(this.state.altitudeM).toLocaleString()} m`;
+      this._setOverlayState(NS.States.VICTORY);
+    }
+
     _syncHUD() {
       const alt = Math.floor(this.state.altitudeM);
       const score = Math.floor(this.state.score);
@@ -796,6 +852,17 @@
         : "Polarity: none";
       const polarityKey = selected ? (selected.polarity > 0 ? "positive" : "negative") : "none";
       const lockedBlocks = this.polarityBlocks.blocks.filter((block) => block.locked).length;
+      let guidance = "Guide: click the flywheel to activate it.";
+      if (this.state.flywheelActivated && !this.state.polarityMatched) {
+        guidance = "Guide: drag opposite polarity blocks together.";
+      } else if (this.state.polarityMatched && tracker.bridgeCount < tracker.requiredBridges) {
+        guidance = "Guide: match another opposite pair to build the next bridge.";
+      } else if (tracker.bridgeCount >= tracker.requiredBridges &&
+                 tracker.tubeReadings < tracker.requiredTubeReadings) {
+        guidance = "Guide: heat to the boiling band and activate a tube.";
+      } else if (tracker.completed) {
+        guidance = "Guide complete — Level 1 surveyed.";
+      }
       const measurementText = tracker.bannerTimer > 0
         ? tracker.bannerText
         : tracker.completed
@@ -858,9 +925,9 @@
         this._hudCache.measurement = measurementText;
         this.dom.measurement.textContent = measurementText;
       }
-      if (hint !== this._hudCache.hint) {
-        this._hudCache.hint = hint;
-        this.dom.hint.textContent = hint;
+      if (guidance !== this._hudCache.hint) {
+        this._hudCache.hint = guidance;
+        this.dom.hint.textContent = guidance;
       }
 
       this.dom.progressFill.style.width = `${progress * 100}%`;

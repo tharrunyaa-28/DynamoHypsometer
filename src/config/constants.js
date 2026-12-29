@@ -59,6 +59,8 @@
     MILESTONE_STEP_M: 250,
     COMBO_TIMEOUT: 6.0,
     MAX_COMBO: 8,
+    LEVEL_1_REQUIRED_BRIDGES: 2,
+    LEVEL_1_REQUIRED_TUBE_READINGS: 2,
 
     // Hydroelectric turbine shaft sector palettes & hazard scaling
     ZONES: [
@@ -162,6 +164,7 @@
     TITLE: "title",
     PLAYING: "playing",
     PAUSED: "paused",
-    GAME_OVER: "gameover"
+    GAME_OVER: "gameover",
+    VICTORY: "victory"
   });
 })(window);

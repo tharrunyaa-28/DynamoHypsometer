@@ -162,6 +162,29 @@
       </div>
     </section>
 
+    <!-- Level 1 Victory -->
+    <section id="overlay-victory" class="overlay hidden" role="dialog" aria-labelledby="victory-heading">
+      <div class="panel">
+        <div class="record-badge">Level 1 Complete</div>
+        <h2 id="victory-heading" class="panel__title">Survey Synchronized</h2>
+        <p class="panel__subtitle">Flywheel activated · Polarity matched · Elevation path sealed.</p>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-card__label">Final Score</div>
+            <div id="victory-score" class="stat-card__value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Elevation</div>
+            <div id="victory-elevation" class="stat-card__value stat-card__value--accent">0 m</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-victory-next" class="btn-primary" type="button">Replay Level 1</button>
+          <button id="btn-victory-title" class="btn-secondary" type="button">Title</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Game Over Overlay -->
     <section id="overlay-gameover" class="overlay hidden" role="dialog" aria-labelledby="gameover-heading">
       <div class="panel">
