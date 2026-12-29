@@ -19,6 +19,10 @@
     <div class="hud-layer">
       <header id="hud-bar" class="hud-top hidden">
         <div class="hud-group">
+          <div class="hud-pill hud-pill--level" aria-label="Current level">
+            <span class="hud-pill__label">Level</span>
+            <span id="hud-level" class="hud-pill__value">I</span>
+          </div>
           <div class="hud-pill" aria-label="Altitude">
             <span class="hud-pill__label">Alt</span>
             <span id="hud-altitude" class="hud-pill__value">0 m</span>
@@ -66,6 +70,21 @@
           </button>
         </div>
       </header>
+
+      <section id="arcade-objective" class="arcade-objective" aria-label="Current objective">
+        <div class="arcade-objective__heading">
+          <span id="hud-objective-title" class="arcade-objective__title">Complete the vertical survey</span>
+          <span id="hud-measurement" class="arcade-objective__measurement">Awaiting first reading</span>
+        </div>
+        <div class="arcade-objective__progress" aria-label="Elevation path progress">
+          <span id="hud-progress-fill" class="arcade-objective__progress-fill"></span>
+        </div>
+        <div class="arcade-objective__details">
+          <span id="hud-objectives">0/2 bridges · 0/2 tubes</span>
+          <span id="hud-polarity" class="polarity-status">Polarity: none</span>
+        </div>
+        <div id="hud-hint" class="arcade-objective__hint">Drag opposite blocks together to build a bridge.</div>
+      </section>
 
       <!-- Responsive Touch Controls -->
       <div class="hud-bottom">

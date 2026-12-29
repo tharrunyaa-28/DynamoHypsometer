@@ -35,11 +35,19 @@
       // Cache DOM references to avoid querying inside loop
       this.dom = {
         hudBar: document.getElementById("hud-bar"),
+        hudLevel: document.getElementById("hud-level"),
         hudAltitude: document.getElementById("hud-altitude"),
         hudScore: document.getElementById("hud-score"),
         hudCombo: document.getElementById("hud-combo"),
         hudZone: document.getElementById("hud-zone"),
         hudHull: document.getElementById("hud-hull"),
+        arcadeObjective: document.getElementById("arcade-objective"),
+        objectiveTitle: document.getElementById("hud-objective-title"),
+        measurement: document.getElementById("hud-measurement"),
+        progressFill: document.getElementById("hud-progress-fill"),
+        objectives: document.getElementById("hud-objectives"),
+        polarity: document.getElementById("hud-polarity"),
+        hint: document.getElementById("hud-hint"),
         touchControls: document.getElementById("touch-controls"),
         overlayTitle: document.getElementById("overlay-title"),
         overlayPause: document.getElementById("overlay-pause"),
@@ -64,7 +72,19 @@
       };
 
       // Last rendered HUD integers (dirty check avoids unnecessary DOM writes)
-      this._hudCache = { alt: -1, score: -1, combo: -1, hull: -1, zone: -1 };
+      this._hudCache = {
+        alt: -1,
+        score: -1,
+        combo: -1,
+        hull: -1,
+        zone: -1,
+        level: -1,
+        bridgeCount: -1,
+        tubeReadings: -1,
+        polarity: "",
+        measurement: "",
+        hint: ""
+      };
       this._steamAccum = 0;
 
       this._bindUI();
@@ -296,7 +316,19 @@
       this.particles.clear();
       this.entities.length = 0;
       this.input.reset();
-      this._hudCache = { alt: -1, score: -1, combo: -1, hull: -1, zone: -1 };
+      this._hudCache = {
+        alt: -1,
+        score: -1,
+        combo: -1,
+        hull: -1,
+        zone: -1,
+        level: -1,
+        bridgeCount: -1,
+        tubeReadings: -1,
+        polarity: "",
+        measurement: "",
+        hint: ""
+      };
       this._setOverlayState(NS.States.PLAYING);
       this._syncHUD();
 
@@ -754,6 +786,32 @@
       const combo = this.state.combo;
       const hull = this.player.hull;
       const zone = this.state.zoneIndex;
+      const z = NS.Config.ZONES[zone];
+      const tracker = this.elevationTracker;
+      const selected = this.polarityBlocks.selectedIndex >= 0
+        ? this.polarityBlocks.blocks[this.polarityBlocks.selectedIndex]
+        : null;
+      const polarityText = selected
+        ? `Polarity: ${selected.polarity > 0 ? "+" : "−"} ${selected.polarity > 0 ? "positive" : "negative"}`
+        : "Polarity: none";
+      const polarityKey = selected ? (selected.polarity > 0 ? "positive" : "negative") : "none";
+      const lockedBlocks = this.polarityBlocks.blocks.filter((block) => block.locked).length;
+      const measurementText = tracker.bannerTimer > 0
+        ? tracker.bannerText
+        : tracker.completed
+        ? "Vertical path complete"
+        : "Awaiting next measurement";
+      const completedSteps = tracker.bridgeCount + tracker.tubeReadings;
+      const requiredSteps = tracker.requiredBridges + tracker.requiredTubeReadings;
+      const progress = Math.min(1, completedSteps / requiredSteps);
+      let hint = "Drag opposite blocks together to build a bridge.";
+      if (this.player.inSweetSpot) {
+        hint = "Boiling point reached — activate a barometric tube.";
+      } else if (this.polarityBlocks.blocks.some((block) => block.locked)) {
+        hint = "Build another bridge, then lock two tube readings.";
+      } else if (selected) {
+        hint = `Move the ${selected.polarity > 0 ? "positive" : "negative"} block toward its opposite.`;
+      }
 
       if (alt !== this._hudCache.alt) {
         this._hudCache.alt = alt;
@@ -769,8 +827,11 @@
       }
       if (zone !== this._hudCache.zone) {
         this._hudCache.zone = zone;
-        const z = NS.Config.ZONES[zone];
         this.dom.hudZone.textContent = `${z.numeral} · ${z.name}`;
+      }
+      if (zone !== this._hudCache.level) {
+        this._hudCache.level = zone;
+        this.dom.hudLevel.textContent = z.numeral;
       }
       if (hull !== this._hudCache.hull) {
         this._hudCache.hull = hull;
@@ -779,6 +840,38 @@
           pips[i].classList.toggle("hull-pip--empty", i >= hull);
         }
       }
+
+      if (tracker.bridgeCount !== this._hudCache.bridgeCount ||
+          tracker.tubeReadings !== this._hudCache.tubeReadings) {
+        this._hudCache.bridgeCount = tracker.bridgeCount;
+        this._hudCache.tubeReadings = tracker.tubeReadings;
+        this.dom.objectives.textContent =
+          `${tracker.bridgeCount}/${tracker.requiredBridges} bridges · ` +
+          `${tracker.tubeReadings}/${tracker.requiredTubeReadings} tubes`;
+      }
+      if (polarityKey !== this._hudCache.polarity) {
+        this._hudCache.polarity = polarityKey;
+        this.dom.polarity.textContent = polarityText;
+        this.dom.polarity.dataset.polarity = polarityKey;
+      }
+      if (measurementText !== this._hudCache.measurement) {
+        this._hudCache.measurement = measurementText;
+        this.dom.measurement.textContent = measurementText;
+      }
+      if (hint !== this._hudCache.hint) {
+        this._hudCache.hint = hint;
+        this.dom.hint.textContent = hint;
+      }
+
+      this.dom.progressFill.style.width = `${progress * 100}%`;
+      this.dom.arcadeObjective.classList.toggle("arcade-objective--complete", tracker.completed);
+      this.dom.objectiveTitle.textContent = tracker.completed
+        ? "Vertical survey complete"
+        : "Complete the vertical survey";
+      this.dom.objectiveTitle.setAttribute(
+        "aria-label",
+        `${lockedBlocks} polarity blocks locked`
+      );
     }
 
     render(_alpha, _frameDt) {
