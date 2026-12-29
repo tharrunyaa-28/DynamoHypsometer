@@ -21,11 +21,13 @@
       };
       this.pulseQueued = false;
 
-      // Active horizontal steering drag on canvas (optional smooth touch steer)
+      // Active 2D steering drag on canvas (smooth touch/pointer navigation)
       this.dragActive = false;
       this.dragPointerId = null;
       this.dragOriginX = 0;
-      this.dragSteer = 0;
+      this.dragOriginY = 0;
+      this.dragSteerX = 0;
+      this.dragSteerY = 0;
 
       this._onKeyDown = this._handleKeyDown.bind(this);
       this._onKeyUp = this._handleKeyUp.bind(this);
@@ -102,20 +104,25 @@
       this.dragActive = true;
       this.dragPointerId = e.pointerId;
       this.dragOriginX = e.clientX;
-      this.dragSteer = 0;
+      this.dragOriginY = e.clientY;
+      this.dragSteerX = 0;
+      this.dragSteerY = 0;
     }
 
     _handlePointerMove(e) {
       if (!this.dragActive || e.pointerId !== this.dragPointerId) return;
       const dx = e.clientX - this.dragOriginX;
-      this.dragSteer = Math.max(-1, Math.min(1, dx / 72));
+      const dy = e.clientY - this.dragOriginY;
+      this.dragSteerX = Math.max(-1, Math.min(1, dx / 72));
+      this.dragSteerY = Math.max(-1, Math.min(1, dy / 72));
     }
 
     _handlePointerUp(e) {
       if (e.pointerId === this.dragPointerId) {
         this.dragActive = false;
         this.dragPointerId = null;
-        this.dragSteer = 0;
+        this.dragSteerX = 0;
+        this.dragSteerY = 0;
       }
     }
 
@@ -134,32 +141,51 @@
     }
 
     /**
-     * Sample current frame's movement and action state.
-     * @returns {{ steer: number, burner: boolean, pulse: boolean }}
+     * Sample current frame's 4-directional movement and action state.
+     * Diagonal input is normalized so movement speed stays consistent.
+     * @returns {{ steer: number, moveY: number, burner: boolean, pulse: boolean }}
      */
     sample() {
       let steer = 0;
+      let moveY = 0;
+
       if (this.keys.has("ArrowLeft") || this.keys.has("KeyA") || this.touch.left) {
         steer -= 1;
       }
       if (this.keys.has("ArrowRight") || this.keys.has("KeyD") || this.touch.right) {
         steer += 1;
       }
-      if (steer === 0 && this.dragActive && Math.abs(this.dragSteer) > 0.08) {
-        steer = this.dragSteer;
+      if (this.keys.has("ArrowUp") || this.keys.has("KeyW") || this.touch.burner) {
+        moveY -= 1;
+      }
+      if (this.keys.has("ArrowDown") || this.keys.has("KeyS")) {
+        moveY += 1;
+      }
+
+      if (steer === 0 && moveY === 0 && this.dragActive) {
+        if (Math.abs(this.dragSteerX) > 0.08) steer = this.dragSteerX;
+        if (Math.abs(this.dragSteerY) > 0.08) moveY = this.dragSteerY;
+      }
+
+      // Normalize diagonal movement vector so diagonal speed matches cardinal speed
+      const mag = Math.hypot(steer, moveY);
+      if (mag > 1) {
+        steer /= mag;
+        moveY /= mag;
       }
 
       const burner =
         this.keys.has("Space") ||
         this.keys.has("ArrowUp") ||
         this.keys.has("KeyW") ||
-        this.touch.burner;
+        this.touch.burner ||
+        moveY < -0.25;
 
       const pulse = this.pulseQueued || this.touch.pulseQueued;
       this.pulseQueued = false;
       this.touch.pulseQueued = false;
 
-      return { steer, burner, pulse };
+      return { steer, moveY, burner, pulse };
     }
 
     reset() {
@@ -171,7 +197,8 @@
       this.pulseQueued = false;
       this.dragActive = false;
       this.dragPointerId = null;
-      this.dragSteer = 0;
+      this.dragSteerX = 0;
+      this.dragSteerY = 0;
     }
   }
 

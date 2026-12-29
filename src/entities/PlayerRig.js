@@ -18,8 +18,12 @@
       this.x = cfg.WORLD_WIDTH * 0.5;
       this.y = cfg.WORLD_HEIGHT * cfg.PLAYER_START_Y_RATIO;
       this.vx = 0;
+      this.vy = 0;
       this.tilt = 0;
+      this.scaleX = 1;
+      this.scaleY = 1;
       this.radius = cfg.PLAYER_RADIUS;
+      this.movementState = "idle";
 
       this.hull = cfg.MAX_HULL;
       this.invulnTimer = 0;
@@ -63,37 +67,60 @@
         return;
       }
 
-      // Horizontal physics with wind drift
-      const accel = input.steer * cfg.PLAYER_ACCEL_X + windForce;
-      this.vx += accel * dt;
+      // Horizontal physics with turbine crosswind drift
+      const accelX = input.steer * cfg.PLAYER_ACCEL_X + windForce;
+      this.vx += accelX * dt;
       this.vx *= Math.exp(-cfg.PLAYER_DRAG_X * dt);
       this.vx = Math.max(-cfg.PLAYER_MAX_SPEED_X, Math.min(cfg.PLAYER_MAX_SPEED_X, this.vx));
       this.x += this.vx * dt;
 
-      // Soft horizontal playfield boundaries (leaving room for left/right brass instruments)
-      const minX = cfg.PLAY_MARGIN_X + 34;
-      const maxX = cfg.WORLD_WIDTH - cfg.PLAY_MARGIN_X - 34;
+      // Vertical physics for smooth Up/Down shaft navigation
+      const moveY = input.moveY || 0;
+      const accelY = moveY * cfg.PLAYER_ACCEL_Y;
+      this.vy += accelY * dt;
+      this.vy *= Math.exp(-cfg.PLAYER_DRAG_Y * dt);
+      this.vy = Math.max(-cfg.PLAYER_MAX_SPEED_Y, Math.min(cfg.PLAYER_MAX_SPEED_Y, this.vy));
+      this.y += this.vy * dt;
+
+      // 4-sided shaft boundary restrictions (keeping full envelope inside view)
+      const minX = cfg.PLAY_MARGIN_X + 36;
+      const maxX = cfg.WORLD_WIDTH - cfg.PLAY_MARGIN_X - 36;
       if (this.x < minX) {
         this.x = minX;
-        this.vx = Math.max(0, -this.vx * 0.35);
+        this.vx = Math.max(0, -this.vx * 0.32);
       } else if (this.x > maxX) {
         this.x = maxX;
-        this.vx = Math.min(0, -this.vx * 0.35);
+        this.vx = Math.min(0, -this.vx * 0.32);
       }
 
-      // Smooth bank angle matching velocity
+      const minY = cfg.PLAY_MIN_Y;
+      const maxY = cfg.PLAY_MAX_Y;
+      if (this.y < minY) {
+        this.y = minY;
+        this.vy = Math.max(0, -this.vy * 0.25);
+      } else if (this.y > maxY) {
+        this.y = maxY;
+        this.vy = Math.min(0, -this.vy * 0.25);
+      }
+
+      // Smooth bank angle matching horizontal velocity
       const targetTilt = (this.vx / cfg.PLAYER_MAX_SPEED_X) * 0.24;
       this.tilt += (targetTilt - this.tilt) * Math.min(1, dt * 10);
 
-      // Boiler thermodynamics
+      // Subtle squash/stretch animation driven by vertical thrust
+      const targetScaleY = moveY < -0.2 ? 1.06 : moveY > 0.2 ? 0.94 : 1.0;
+      const targetScaleX = moveY < -0.2 ? 0.96 : moveY > 0.2 ? 1.04 : 1.0;
+      this.scaleX += (targetScaleX - this.scaleX) * Math.min(1, dt * 9);
+      this.scaleY += (targetScaleY - this.scaleY) * Math.min(1, dt * 9);
+
+      // Boiler thermodynamics (descending slightly cools faster for comfort)
       this.burnerActive = input.burner;
       const band = NS.HypsometerModel.sweetSpotBand(altitudeM);
 
       if (this.burnerActive) {
         this.tempC += cfg.BURNER_HEAT_RATE * dt;
       } else {
-        // Higher altitude cools slightly faster (thinner colder air)
-        const chillBonus = Math.min(2.0, altitudeM / 4200);
+        const chillBonus = Math.min(2.0, altitudeM / 4200) + (moveY > 0.2 ? 1.8 : 0);
         this.tempC -= (cfg.PASSIVE_COOL_RATE + chillBonus) * dt;
       }
       this.tempC = Math.max(cfg.MIN_TEMP_C, Math.min(cfg.MAX_TEMP_C, this.tempC));
@@ -102,16 +129,32 @@
       this.overheating = this.tempC >= band.criticalC;
       this.steamGlow += ((this.inSweetSpot ? 1 : 0) - this.steamGlow) * Math.min(1, dt * 8);
 
+      // Track discrete movement state for animation clarity
+      if (this.pulseFlash > 0.25) {
+        this.movementState = "venting";
+      } else if (this.invulnTimer > cfg.INVULN_DURATION - 0.35) {
+        this.movementState = "hurt";
+      } else if (this.burnerActive && moveY < -0.2) {
+        this.movementState = "boosting";
+      } else if (moveY < -0.2) {
+        this.movementState = "climbing";
+      } else if (moveY > 0.2) {
+        this.movementState = "descending";
+      } else if (Math.abs(this.vx) > 36) {
+        this.movementState = this.vx < 0 ? "moving_left" : "moving_right";
+      } else {
+        this.movementState = "idle";
+      }
+
       // Dynamo flywheel spins faster with charge
       this.dynamoCharge = Math.max(0, this.dynamoCharge - cfg.DYNAMO_DECAY_RATE * dt);
       const wheelSpeed = 2.0 + this.dynamoCharge * 18.0 + (this.inSweetSpot ? 3.5 : 0);
       this.wheelAngle += wheelSpeed * dt;
 
-      // Subtle vertical position shifts with burner lift
-      const baseY = cfg.WORLD_HEIGHT * cfg.PLAYER_START_Y_RATIO;
-      const liftOffset = this.burnerActive ? -22 : 12;
-      const bob = Math.sin(this.bobPhase * 1.4) * 4;
-      this.y += (baseY + liftOffset + bob - this.y) * Math.min(1, dt * 4.5);
+      // Subtle hover bob when nearly stationary
+      if (Math.abs(moveY) < 0.05 && Math.abs(this.vy) < 40) {
+        this.y += Math.sin(this.bobPhase * 1.4) * 6 * dt;
+      }
     }
 
     /**
@@ -142,6 +185,7 @@
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.rotate(this.tilt);
+      ctx.scale(this.scaleX, this.scaleY);
       if (blink) ctx.globalAlpha = 0.48;
 
       // Aura glow when boiling in the sweet spot!

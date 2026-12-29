@@ -27,12 +27,17 @@
     SWEET_SPOT_HALF_WIDTH_C: 4.0,
     CRITICAL_OVERHEAT_OFFSET_C: 6.8,
 
-    // Player gondola tuning
+    // Player gondola tuning (smooth 4-directional shaft navigation)
     PLAYER_START_Y_RATIO: 0.68,
     PLAYER_RADIUS: 28,
-    PLAYER_ACCEL_X: 1550,
-    PLAYER_MAX_SPEED_X: 430,
-    PLAYER_DRAG_X: 4.2,
+    PLAYER_ACCEL_X: 1750,
+    PLAYER_MAX_SPEED_X: 450,
+    PLAYER_DRAG_X: 4.8,
+    PLAYER_ACCEL_Y: 1600,
+    PLAYER_MAX_SPEED_Y: 360,
+    PLAYER_DRAG_Y: 5.0,
+    PLAY_MIN_Y: 168,
+    PLAY_MAX_Y: 822,
     MAX_HULL: 4,
     INVULN_DURATION: 1.45,
 
