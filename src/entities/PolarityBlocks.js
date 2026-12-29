@@ -424,6 +424,14 @@
         ctx.save();
         ctx.translate(b.x, b.y);
 
+        const glow = ctx.createRadialGradient(0, 0, half * 0.25, 0, 0, half * 1.65);
+        glow.addColorStop(0, isPos ? "rgba(253,224,71,0.42)" : "rgba(56,189,248,0.42)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, half * 1.65, 0, Math.PI * 2);
+        ctx.fill();
+
         if (isHovered) {
           ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
           ctx.lineWidth = 2.2;

@@ -19,6 +19,9 @@
       this.burnerSource = null;
       this._unlocked = false;
       this._lastTick = 0;
+      this.musicGain = null;
+      this.musicTimer = null;
+      this.musicStep = 0;
     }
 
     unlock() {
@@ -63,7 +66,12 @@
         this.burnerGain.connect(this.masterGain);
         this.burnerSource.start();
 
+        this.musicGain = this.ctx.createGain();
+        this.musicGain.gain.value = 0.035;
+        this.musicGain.connect(this.masterGain);
+
         this._unlocked = true;
+        this.startMusic();
       } catch (_err) {
         // Web Audio blocked or unavailable
       }
@@ -73,6 +81,33 @@
       this.muted = Boolean(muted);
       if (this.masterGain && this.ctx) {
         this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.42, this.ctx.currentTime, 0.04);
+      }
+      if (this.musicGain && this.ctx) {
+        this.musicGain.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.08);
+      }
+    }
+
+    startMusic() {
+      if (!this.ctx || this.musicTimer) return;
+      const melody = [110, 146.83, 164.81, 146.83, 130.81, 164.81, 196, 164.81];
+      this.musicTimer = global.setInterval(() => {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const freq = melody[this.musicStep++ % melody.length];
+        this._playTone(freq, freq, 0.72, "triangle", 0.08, now, this.musicGain);
+        this._playTone(freq * 2, freq * 2, 0.42, "sine", 0.025, now + 0.08, this.musicGain);
+      }, 520);
+    }
+
+    playMechanical(mechanism) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      if (mechanism === "flywheel") {
+        this._playTone(74, 118, 0.22, "sawtooth", 0.12, now);
+        this._playTone(148, 222, 0.16, "triangle", 0.1, now + 0.03);
+      } else if (mechanism === "bridge") {
+        this._playTone(220, 440, 0.18, "square", 0.11, now);
+        this._playTone(880, 660, 0.26, "triangle", 0.11, now + 0.05);
       }
     }
 
@@ -185,7 +220,7 @@
       this._playTone(196, 130.81, 0.65, "sine", 0.2, now + 0.36);
     }
 
-    _playTone(startFreq, endFreq, duration, type, volume, startTime) {
+    _playTone(startFreq, endFreq, duration, type, volume, startTime, destination) {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = type;
@@ -198,7 +233,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
 
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(destination || this.masterGain);
       osc.start(startTime);
       osc.stop(startTime + duration + 0.02);
     }

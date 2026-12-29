@@ -138,6 +138,8 @@
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.25);
         const pts = this.state.addScore(150 + Math.max(0, 75 - this.state.bridgeMoves * 5), true);
         this.particles.spawnSparks(x, y, 16, "#5eead4", 210);
+        this.particles.spawnRing(x, y, 78, "#5eead4");
+        this.audio.playMechanical("bridge");
         this.particles.spawnCallout(x, y - 24, `POLARITY MATCH +${pts}`, "#5eead4", 1.08);
       });
       this.bus.on("input:confirm", () => {
@@ -291,6 +293,7 @@
       this.state.flywheelActivated = true;
       this.flywheel.toggle();
       this.audio.playSteamPulse(this.flywheel.engaged);
+      this.audio.playMechanical("flywheel");
       this.particles.spawnSparks(
         this.flywheel.x,
         this.flywheel.y,
@@ -648,6 +651,7 @@
         this.audio.playCollect("beacon");
         const points = this.state.addScore(measurement.completed ? 500 : 250, true);
         this.particles.spawnSparks(latest.cx, latest.y, measurement.completed ? 24 : 16, "#fde047", 230);
+        this.particles.spawnRing(latest.cx, latest.y, 120, "#fde047");
         this.particles.spawnCallout(
           latest.cx,
           latest.y - 52,
