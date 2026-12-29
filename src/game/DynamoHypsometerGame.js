@@ -25,6 +25,7 @@
       this.flywheel = new NS.FlywheelMechanism();
       this.coils = new NS.CoilSystem(this.flywheel);
       this.polarityBlocks = new NS.PolarityBlocks(this.bus);
+      this.barometricTubes = new NS.BarometricTubeSystem();
       this.elevationTracker = new NS.ElevationTracker();
       this.world = new NS.WorldRenderer();
       this.particles = new NS.ParticleSystem();
@@ -89,6 +90,7 @@
       this.bus.on("input:coilFlipAll", () => this._flipAllCoils());
       this.bus.on("input:blockCycle", () => this.polarityBlocks.cycleSelection());
       this.bus.on("input:blockNudge", ({ dx, dy }) => this.polarityBlocks.nudgeSelected(dx, dy));
+      this.bus.on("input:tubeActivate", () => this._activateBarometricTube());
       this.bus.on("blocks:matched", ({ x, y }) => {
         this.audio.playCollect("beacon");
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.25);
@@ -110,6 +112,12 @@
           const rect = this.canvas.getBoundingClientRect();
           const wx = (e.clientX - rect.left - this.viewport.offsetX) / this.viewport.scale;
           const wy = (e.clientY - rect.top - this.viewport.offsetY) / this.viewport.scale;
+          const tubeIndex = this.barometricTubes.hitTest(wx, wy);
+          if (tubeIndex >= 0) {
+            this.audio.unlock();
+            this._activateBarometricTube(tubeIndex);
+            return;
+          }
           if (this.flywheel.containsPoint(wx, wy)) {
             this.audio.unlock();
             if (e.button === 2 || e.shiftKey) {
@@ -192,6 +200,43 @@
       bindTouchBtn("touch-right", "right");
       bindTouchBtn("touch-burner", "burner");
       bindTouchBtn("touch-pulse", "pulse");
+      bindTouchBtn("touch-tube", "tube");
+    }
+
+    _activateBarometricTube(index) {
+      const selected = index === undefined ? (this.barometricTubes.activeIndex + 1) % this.barometricTubes.tubes.length : index;
+      const result = this.barometricTubes.activate(selected, this.player, this.state.altitudeM);
+      if (!result.activated) return;
+
+      if (result.calibrated) {
+        const reading = this.elevationTracker.recordTubeReading(result.pressureKpa, result.boilingC);
+        const points = this.state.addScore(reading.pathCompleted ? 500 : 200, true);
+        this.state.calibrations += 1;
+        this.audio.playCollect("beacon");
+        this.particles.spawnSparks(
+          this.barometricTubes.tubes[selected].x,
+          this.barometricTubes.tubes[selected].y + 70,
+          18,
+          "#5eead4",
+          220
+        );
+        this.particles.spawnCallout(
+          this.barometricTubes.tubes[selected].x,
+          this.barometricTubes.tubes[selected].y - 36,
+          `PRESSURE LOCKED +${points}`,
+          "#5eead4",
+          1.15
+        );
+      } else if (!result.duplicate) {
+        this.audio.playCollect("coolant");
+        this.particles.spawnCallout(
+          this.barometricTubes.tubes[selected].x,
+          this.barometricTubes.tubes[selected].y - 36,
+          "WAIT FOR BOILING POINT",
+          "#fb923c",
+          1.0
+        );
+      }
     }
 
     _toggleFlywheel() {
@@ -245,6 +290,7 @@
       this.flywheel.toggle();
       this.coils.reset();
       this.polarityBlocks.reset();
+      this.barometricTubes.reset();
       this.elevationTracker.reset();
       this.spawner.reset();
       this.particles.clear();
@@ -346,6 +392,7 @@
         this.flywheel.update(dt);
         this.coils.update(dt);
         this.polarityBlocks.update(dt);
+        this.barometricTubes.update(dt, this.player, this.state.altitudeM);
         this.elevationTracker.update(dt);
         this.world.update(dt, 42);
         this.particles.update(dt);
@@ -718,6 +765,7 @@
 
       // Hypsometer measurement lines and required vertical-path progress
       if (this.state.mode !== NS.States.TITLE) {
+        this.barometricTubes.render(ctx, this.state.timeSec, this.state.altitudeM);
         this.elevationTracker.render(ctx, this.state.timeSec);
       }
 

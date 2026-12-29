@@ -18,10 +18,31 @@
       this.steps = []; // { fromX, fromY, toX, toY, deltaM, deltaTb, progress }
       this.totalElevationM = 0;
       this.requiredBridges = 2;
+      this.requiredTubeReadings = 2;
       this.bridgeCount = 0;
+      this.tubeReadings = 0;
       this.completed = false;
       this.bannerText = "";
       this.bannerTimer = 0;
+    }
+
+    recordTubeReading(pressureKpa, boilingC) {
+      if (this.tubeReadings >= this.requiredTubeReadings) {
+        return { recorded: false, pathCompleted: this.completed };
+      }
+
+      this.tubeReadings += 1;
+      this.bannerText = `PRESSURE LOCKED · ${pressureKpa.toFixed(1)} kPa`;
+      this.bannerTimer = 2.1;
+      const pathCompleted = this.bridgeCount >= this.requiredBridges &&
+        this.tubeReadings >= this.requiredTubeReadings;
+
+      if (pathCompleted) {
+        this.completed = true;
+        this.bannerText = `VERTICAL PATH COMPLETE · ${this.totalElevationM} m`;
+      }
+
+      return { recorded: true, pathCompleted, pressureKpa, boilingC };
     }
 
     /**
@@ -62,7 +83,9 @@
         progress: 0
       });
 
-      const justCompleted = !this.completed && this.bridgeCount >= this.requiredBridges;
+      const justCompleted = !this.completed &&
+        this.bridgeCount >= this.requiredBridges &&
+        this.tubeReadings >= this.requiredTubeReadings;
       if (justCompleted) {
         this.completed = true;
         this.bannerText = `PATH COMPLETE · ΔH ${this.totalElevationM} m`;
@@ -129,7 +152,9 @@
       // 2. Compact vertical survey progress pill (top-left inside play lane)
       const px = NS.Config.PLAY_MARGIN_X + 16;
       const py = 74;
-      const pct = Math.min(1, this.bridgeCount / this.requiredBridges);
+      const completedSteps = this.bridgeCount + this.tubeReadings;
+      const requiredSteps = this.requiredBridges + this.requiredTubeReadings;
+      const pct = Math.min(1, completedSteps / requiredSteps);
 
       ctx.fillStyle = "rgba(9, 20, 32, 0.82)";
       ctx.strokeStyle = this.completed ? "rgba(74, 222, 128, 0.85)" : "rgba(251, 191, 36, 0.55)";
@@ -140,12 +165,12 @@
       ctx.stroke();
 
       ctx.fillStyle = this.completed ? "#86efac" : "#fde68a";
-      ctx.font = "800 9px system-ui, sans-serif";
+      ctx.font = "800 7.6px system-ui, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(
         this.completed
           ? "VERTICAL PATH COMPLETE"
-          : `ELEVATION PATH  ${this.bridgeCount}/${this.requiredBridges}`,
+          : `PATH ${this.bridgeCount}/${this.requiredBridges} BRIDGE · ${this.tubeReadings}/${this.requiredTubeReadings} TUBE`,
         px + 10,
         py + 13
       );

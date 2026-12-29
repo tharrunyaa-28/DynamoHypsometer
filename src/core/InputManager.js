@@ -80,6 +80,9 @@
         if (code === "KeyE" || code === "ShiftLeft" || code === "ShiftRight" || code === "KeyF") {
           this.pulseQueued = true;
         }
+        if (code === "KeyV") {
+          this.bus.emit("input:tubeActivate");
+        }
         if (code === "KeyR" || code === "KeyQ") {
           this.bus.emit("input:flywheelToggle");
         }
@@ -146,6 +149,10 @@
     }
 
     setTouchControl(name, active) {
+      if (name === "tube") {
+        if (active) this.bus.emit("input:tubeActivate");
+        return;
+      }
       if (name === "pulse") {
         if (active) {
           this.touch.pulseQueued = true;
