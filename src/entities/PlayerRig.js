@@ -24,6 +24,8 @@
       this.scaleY = 1;
       this.radius = cfg.PLAYER_RADIUS;
       this.movementState = "idle";
+      this.grounded = false;
+      this.onPlatform = null;
 
       this.hull = cfg.MAX_HULL;
       this.invulnTimer = 0;
@@ -74,10 +76,15 @@
       this.vx = Math.max(-cfg.PLAYER_MAX_SPEED_X, Math.min(cfg.PLAYER_MAX_SPEED_X, this.vx));
       this.x += this.vx * dt;
 
-      // Vertical physics for smooth Up/Down shaft navigation
+      // Vertical physics with controlled thrust and gravity.
       const moveY = input.moveY || 0;
-      const accelY = moveY * cfg.PLAYER_ACCEL_Y;
-      this.vy += accelY * dt;
+      const thrust = moveY * cfg.PLAYER_ACCEL_Y;
+      if (input.jump && this.grounded) {
+        this.vy = cfg.JUMP_VELOCITY;
+        this.grounded = false;
+        this.onPlatform = null;
+      }
+      this.vy += (thrust + cfg.GRAVITY) * dt;
       this.vy *= Math.exp(-cfg.PLAYER_DRAG_Y * dt);
       this.vy = Math.max(-cfg.PLAYER_MAX_SPEED_Y, Math.min(cfg.PLAYER_MAX_SPEED_Y, this.vy));
       this.y += this.vy * dt;

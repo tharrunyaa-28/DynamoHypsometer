@@ -102,6 +102,18 @@
       return solids;
     }
 
+    getSolidBlocks() {
+      return this.blocks
+        .filter((b) => !b.locked)
+        .map((b) => ({
+          x: b.x - b.size * 0.5,
+          y: b.y - b.size * 0.5,
+          w: b.size,
+          h: b.size,
+          block: b
+        }));
+    }
+
     moveDrag(wx, wy) {
       if (!this.draggingBlock) return false;
       this.draggingBlock.x = wx + this.dragOffsetX;
@@ -128,6 +140,7 @@
     }
 
     update(dt) {
+      this._previousPositions = new Map(this.blocks.map((b) => [b.id, { x: b.x, y: b.y }]));
       // Decay velocity & feedback timers
       for (const b of this.blocks) {
         b.x += b.vx * dt;
@@ -240,6 +253,41 @@
 
       this.links = newLinks;
       this.matchedPairs = currentMatches;
+    }
+
+    resolveSolidCollisions(solids) {
+      const half = (b) => b.size * 0.5;
+      for (const b of this.blocks) {
+        if (b.locked) continue;
+        const previous = this._previousPositions.get(b.id) || { x: b.x, y: b.y };
+        for (const solid of solids) {
+          const left = b.x - half(b);
+          const right = b.x + half(b);
+          const top = b.y - half(b);
+          const bottom = b.y + half(b);
+          if (right <= solid.x || left >= solid.x + solid.w || bottom <= solid.y || top >= solid.y + solid.h) continue;
+
+          const prev = previous;
+          const previousBottom = prev.y + half(b);
+          const previousTop = prev.y - half(b);
+          const previousRight = prev.x + half(b);
+          const previousLeft = prev.x - half(b);
+
+          if (b.vy >= 0 && previousBottom <= solid.y + 2) {
+            b.y = solid.y - half(b);
+            b.vy = 0;
+          } else if (b.vy < 0 && previousTop >= solid.y + solid.h - 2) {
+            b.y = solid.y + solid.h + half(b);
+            b.vy = 0;
+          } else if (b.vx > 0 && previousRight <= solid.x + 2) {
+            b.x = solid.x - half(b);
+            b.vx = 0;
+          } else if (b.vx < 0 && previousLeft >= solid.x + solid.w - 2) {
+            b.x = solid.x + solid.w + half(b);
+            b.vx = 0;
+          }
+        }
+      }
     }
 
     render(ctx, timeSec) {

@@ -178,6 +178,25 @@
       this.hazardPattern = ctx.createPattern(haz, "repeat");
     }
 
+    getSolidPlatforms() {
+      const wrapH = 1480;
+      const scrollY = this.scroll * 0.55;
+      const solids = [];
+      for (const pl of this.platforms) {
+        const y = ((pl.yBase + scrollY) % wrapH + wrapH) % wrapH - 120;
+        if (y < -40 || y > NS.Config.WORLD_HEIGHT + 40) continue;
+        const w = Math.max(110, NS.Config.WORLD_WIDTH * pl.wFrac);
+        solids.push({
+          x: pl.side === "left" ? 0 : NS.Config.WORLD_WIDTH - w,
+          y,
+          w,
+          h: 20,
+          kind: "environment"
+        });
+      }
+      return solids;
+    }
+
     update(dt, climbSpeed) {
       this.scroll += climbSpeed * dt;
 

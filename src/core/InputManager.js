@@ -83,6 +83,9 @@
         if (code === "KeyV") {
           this.bus.emit("input:tubeActivate");
         }
+        if (code === "Space") {
+          this.jumpQueued = true;
+        }
         if (code === "KeyR" || code === "KeyQ") {
           this.bus.emit("input:flywheelToggle");
         }
@@ -209,9 +212,12 @@
 
       const pulse = this.pulseQueued || this.touch.pulseQueued;
       this.pulseQueued = false;
+      this.jumpQueued = false;
       this.touch.pulseQueued = false;
 
-      return { steer, moveY, burner, pulse };
+      const jump = this.jumpQueued;
+      this.jumpQueued = false;
+      return { steer, moveY, burner, pulse, jump };
     }
 
     reset() {
@@ -221,6 +227,7 @@
       this.touch.burner = false;
       this.touch.pulseQueued = false;
       this.pulseQueued = false;
+      this.jumpQueued = false;
       this.dragActive = false;
       this.dragPointerId = null;
       this.dragSteerX = 0;

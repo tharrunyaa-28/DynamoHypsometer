@@ -23,6 +23,7 @@ An atmospheric HTML5 Canvas Alpine ascent game built with pure HTML, CSS, and mo
 | Vent steam / Dynamo pulse | `E` / `Shift` / `F` | Tap **Vent** |
 | Select / move polarity block | `B` / `I` `J` `K` `L` | Drag a block |
 | Activate barometric tube | `V` | Tap **Tube** or a glass tube |
+| Jump / rise from a platform | `Space` | Hold **Burn** while grounded |
 | Pause / Resume | `P` / `Esc` | Pause button |
 | Mute / Unmute | `M` | Sound button |
 

@@ -392,6 +392,10 @@
         this.flywheel.update(dt);
         this.coils.update(dt);
         this.polarityBlocks.update(dt);
+        this.polarityBlocks.resolveSolidCollisions([
+          ...this.polarityBlocks.getSolidBridges(),
+          ...this.world.getSolidPlatforms()
+        ]);
         this.barometricTubes.update(dt, this.player, this.state.altitudeM);
         this.elevationTracker.update(dt);
         this.world.update(dt, 42);
@@ -413,6 +417,7 @@
 
       const input = this.input.sample();
       const cfg = NS.Config;
+      const previousPlayer = { x: this.player.x, y: this.player.y };
 
       // Crosswind gusts strengthen gently with altitude
       const zInfo = NS.HypsometerModel.zoneAtAltitude(this.state.altitudeM);
@@ -445,6 +450,7 @@
 
       // Update player physics & boiler thermodynamics
       this.player.update(dt, input, this.state.windForce, this.state.altitudeM, false);
+      this._resolvePlayerSolids(previousPlayer);
       this.audio.setBurnerLevel(this.player.burnerActive, tempRatio);
 
       // Ambient steam puffing from left exhaust pipe
@@ -511,20 +517,6 @@
       }
       this.elevationTracker.update(dt);
 
-      // Solid platform collision: player can land/stand on completed polarity bridges
-      const pFeet = this.player.y + 26;
-      for (const br of this.polarityBlocks.getSolidBridges()) {
-        if (
-          this.player.x >= br.x - 10 &&
-          this.player.x <= br.x + br.w + 10 &&
-          this.player.vy >= 0 &&
-          pFeet >= br.y &&
-          pFeet <= br.y + br.h + 14
-        ) {
-          this.player.y = br.y - 26;
-          this.player.vy = 0;
-        }
-      }
       if (this.coils.resonance) {
         this.player.dynamoCharge = Math.min(1, this.player.dynamoCharge + 0.05 * dt);
         this.state.score += 18 * dt * this.state.combo;
@@ -540,6 +532,65 @@
       this.state.shakeMag = Math.max(0, this.state.shakeMag - dt * 24);
 
       this._syncHUD();
+    }
+
+    _resolvePlayerSolids(previous) {
+      const solids = [
+        ...this.polarityBlocks.getSolidBridges(),
+        ...this.polarityBlocks.getSolidBlocks(),
+        ...this.world.getSolidPlatforms()
+      ];
+      const p = this.player;
+      const r = p.radius;
+
+      p.grounded = false;
+      p.onPlatform = null;
+
+      for (const solid of solids) {
+        const nearestX = Math.max(solid.x, Math.min(p.x, solid.x + solid.w));
+        const nearestY = Math.max(solid.y, Math.min(p.y, solid.y + solid.h));
+        const dx = p.x - nearestX;
+        const dy = p.y - nearestY;
+        if (dx * dx + dy * dy >= r * r) continue;
+
+        const prevBottom = previous.y + r;
+        const prevTop = previous.y - r;
+        const prevRight = previous.x + r;
+        const prevLeft = previous.x - r;
+
+        if (p.vy >= 0 && prevBottom <= solid.y + 2) {
+          p.y = solid.y - r;
+          p.vy = 0;
+          p.grounded = true;
+          p.onPlatform = solid;
+        } else if (p.vy < 0 && prevTop >= solid.y + solid.h - 2) {
+          p.y = solid.y + solid.h + r;
+          p.vy = 0;
+        } else if (p.vx > 0 && prevRight <= solid.x + 2) {
+          p.x = solid.x - r;
+          p.vx = 0;
+        } else if (p.vx < 0 && prevLeft >= solid.x + solid.w - 2) {
+          p.x = solid.x + solid.w + r;
+          p.vx = 0;
+        } else {
+          const left = Math.abs(p.x + r - solid.x);
+          const right = Math.abs(solid.x + solid.w - (p.x - r));
+          const top = Math.abs(p.y + r - solid.y);
+          const bottom = Math.abs(solid.y + solid.h - (p.y - r));
+          const minimum = Math.min(left, right, top, bottom);
+          if (minimum === left) p.x = solid.x - r;
+          else if (minimum === right) p.x = solid.x + solid.w + r;
+          else if (minimum === top) p.y = solid.y - r;
+          else p.y = solid.y + solid.h + r;
+          p.vx *= minimum === left || minimum === right ? 0 : 1;
+          p.vy *= minimum === top || minimum === bottom ? 0 : 1;
+        }
+      }
+
+      const minX = NS.Config.PLAY_MARGIN_X + r;
+      const maxX = NS.Config.WORLD_WIDTH - NS.Config.PLAY_MARGIN_X - r;
+      p.x = Math.max(minX, Math.min(maxX, p.x));
+      p.y = Math.max(NS.Config.PLAY_MIN_Y + r, Math.min(NS.Config.PLAY_MAX_Y - r, p.y));
     }
 
     _handlePulse(sweetSpot) {
